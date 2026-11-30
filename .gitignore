@@ -136,3 +136,7 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# GLSL Studies parity harness output (renders and reports are regenerated)
+**/GlslStudies/Tools~/parity/out/
+__pycache__/

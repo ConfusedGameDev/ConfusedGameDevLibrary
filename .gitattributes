@@ -110,3 +110,12 @@
 # ---- Git LFS: large Unity generated data ----
 LightingData.asset filter=lfs diff=lfs merge=lfs -text
 *.navmesh.asset    filter=lfs diff=lfs merge=lfs -text
+
+# ---- Shader sources and Shader Graph (text) ----
+*.hlsl          text eol=lf
+*.shader        text eol=lf
+*.cginc         text eol=lf
+*.shadergraph   text eol=lf
+*.shadersubgraph text eol=lf
+*.glsl          text eol=lf
+*.py            text eol=lf

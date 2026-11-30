@@ -1,0 +1,9 @@
+{
+  "comment": "Parity cases. 'probe' = GLSL main() written against a collection's lib; 'study' = a standalone upstream study rendered as-is.",
+  "cases": [
+    {"name": "terrace_height", "collection": "sculpt", "probe": "probes/terrace_height.glsl", "width": 512, "height": 512, "gate": "R"},
+    {"name": "leather_height", "collection": "materials", "probe": "probes/leather_height.glsl", "width": 512, "height": 512, "gate": "R"},
+    {"name": "stockinette_study", "collection": "textiles", "study": "01_stockinette_knit_loops", "width": 512, "height": 512, "gate": "RGB"}
+  ],
+  "thresholdDb": 40.0
+}
