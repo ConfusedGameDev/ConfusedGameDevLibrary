@@ -84,6 +84,7 @@ class Collection:
             prefix = f"gs_{ident(self.name)}_" if shared else f"gs_{ident(self.name)}_{ident(study_name(stem))}_"
             u = Unit(rel(path, UPSTREAM), src, prefix, kind, self.struct_names if kind == "module" else ())
             u.stem = stem
+            u.precise = f"{self.name}/{stem}" in load_config().get("precise", [])
             self.units[stem] = u
         return self.units[stem]
 
@@ -312,11 +313,11 @@ def cmd_survey():
     return 0
 
 
-def cmd_probe(path, cname, out):
+def cmd_probe(path, cname, out, name=None):
     """Transpile a parity probe (standalone GLSL) against a collection's generated library."""
     coll = Collection(cname)
     src = read(path)
-    name = ident(os.path.splitext(os.path.basename(path))[0])
+    name = ident(name or os.path.splitext(os.path.basename(path))[0])
     u = Unit(os.path.basename(path), src, f"gsp_{name}_", "standalone", coll.struct_names)
     u.stem = None
     lines, _ = coll.transpile_with_deps(u)

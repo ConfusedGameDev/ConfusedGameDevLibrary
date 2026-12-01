@@ -432,6 +432,190 @@
     "wear/16_water_staining": "bbfd9efd8763f7e61c5745b3cf2cc0abafa5eaed"
   },
   "generated": {
+    "animal/01_human_iris_fibres_responding_to_pupil_dilation": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/01_human_iris_fibres_responding_to_pupil_dilation.hlsl",
+      "prefix": "gs_animal_human_iris_fibres_responding_to_pupil_dilation_",
+      "sha1": "1e5eeae2bd3911a2f53d72679f7ac2ce7646a4bd",
+      "source": "animal/lib/01_human_iris_fibres_responding_to_pupil_dilation.glsl"
+    },
+    "animal/02_compound_eye_facets": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/02_compound_eye_facets.hlsl",
+      "prefix": "gs_animal_compound_eye_facets_",
+      "sha1": "98087a23f912546a96716e60d12639dffd7f0e47",
+      "source": "animal/lib/02_compound_eye_facets.glsl"
+    },
+    "animal/03_gecko_toe_pad_lamellae": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/03_gecko_toe_pad_lamellae.hlsl",
+      "prefix": "gs_animal_gecko_toe_pad_lamellae_",
+      "sha1": "251f5bce6dbe7508f86c9da04b8f4fcdb53b102f",
+      "source": "animal/lib/03_gecko_toe_pad_lamellae.glsl"
+    },
+    "animal/04_ridged_butterfly_wing_scales": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/04_ridged_butterfly_wing_scales.hlsl",
+      "prefix": "gs_animal_ridged_butterfly_wing_scales_",
+      "sha1": "1b0b43bf69b22728aa9f92155b03f269a6a90b30",
+      "source": "animal/lib/04_ridged_butterfly_wing_scales.glsl"
+    },
+    "animal/05_radial_limpet_shell_ribs": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/05_radial_limpet_shell_ribs.hlsl",
+      "prefix": "gs_animal_radial_limpet_shell_ribs_",
+      "sha1": "75338dadf99de74e2a155911a313598dd3dc0ef5",
+      "source": "animal/lib/05_radial_limpet_shell_ribs.glsl"
+    },
+    "animal/06_chambered_nautilus_spiral": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/06_chambered_nautilus_spiral.hlsl",
+      "prefix": "gs_animal_chambered_nautilus_spiral_",
+      "sha1": "d36c7c11e8629b07dca1effc279619262bc054a9",
+      "source": "animal/lib/06_chambered_nautilus_spiral.glsl"
+    },
+    "animal/07_hinged_bivalve_shell_with_growth_lines": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/07_hinged_bivalve_shell_with_growth_lines.hlsl",
+      "prefix": "gs_animal_hinged_bivalve_shell_with_growth_lines_",
+      "sha1": "955636503d6964bf19e295ab663325ac0b7f2621",
+      "source": "animal/lib/07_hinged_bivalve_shell_with_growth_lines.glsl"
+    },
+    "animal/08_sea_urchin_spine_sockets": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/08_sea_urchin_spine_sockets.hlsl",
+      "prefix": "gs_animal_sea_urchin_spine_sockets_",
+      "sha1": "32dd759f63f42755efa641ab3348b151282ff92f",
+      "source": "animal/lib/08_sea_urchin_spine_sockets.glsl"
+    },
+    "animal/09_beetle_wing_cases_opening_along_a_seam": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/09_beetle_wing_cases_opening_along_a_seam.hlsl",
+      "prefix": "gs_animal_beetle_wing_cases_opening_along_a_seam_",
+      "sha1": "bf76e8d66a8c9b95ef07102cd8963a72c3e626da",
+      "source": "animal/lib/09_beetle_wing_cases_opening_along_a_seam.glsl"
+    },
+    "animal/10_suction_cup_with_a_deformable_sealing_rim": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/10_suction_cup_with_a_deformable_sealing_rim.hlsl",
+      "prefix": "gs_animal_suction_cup_with_a_deformable_sealing_rim_",
+      "sha1": "fe7a3d2e14529ed297d198958d8b177c9849675a",
+      "source": "animal/lib/10_suction_cup_with_a_deformable_sealing_rim.glsl"
+    },
+    "animal/11_jointed_insect_antenna": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/11_jointed_insect_antenna.hlsl",
+      "prefix": "gs_animal_jointed_insect_antenna_",
+      "sha1": "c903a2c6751ef6270caaa1236f40c55c82954f1d",
+      "source": "animal/lib/11_jointed_insect_antenna.glsl"
+    },
+    "animal/12_snake_scales": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/12_snake_scales.hlsl",
+      "prefix": "gs_animal_snake_scales_",
+      "sha1": "bbac520650cbf28ed8f912fbe03dd27bbdfa7883",
+      "source": "animal/lib/12_snake_scales.glsl"
+    },
+    "animal/13_fish_scales": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "animal/13_fish_scales.hlsl",
+      "prefix": "gs_animal_fish_scales_",
+      "sha1": "319a252e5ba7c71a0c4652aed1b606f5f5aabc9e",
+      "source": "animal/lib/13_fish_scales.glsl"
+    },
+    "ice/01_ribbed_icicle_growth": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "ice/01_ribbed_icicle_growth.hlsl",
+      "prefix": "gs_ice_ribbed_icicle_growth_",
+      "sha1": "f440925464ad0f58c6a615cc3d43dfe13051375b",
+      "source": "ice/lib/01_ribbed_icicle_growth.glsl"
+    },
+    "ice/02_windward_rime_accretion": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "ice/02_windward_rime_accretion.hlsl",
+      "prefix": "gs_ice_windward_rime_accretion_",
+      "sha1": "95be5a7709a3c9e9bb298d6ec06d1186125bed96",
+      "source": "ice/lib/02_windward_rime_accretion.glsl"
+    },
+    "ice/03_clear_glaze_around_a_wire": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "ice/03_clear_glaze_around_a_wire.hlsl",
+      "prefix": "gs_ice_clear_glaze_around_a_wire_",
+      "sha1": "256ccab8ab4a57b0a23f73a2d79c68b5af5267c9",
+      "source": "ice/lib/03_clear_glaze_around_a_wire.glsl"
+    },
+    "ice/04_needle_ice_lifting_soil": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "ice/04_needle_ice_lifting_soil.hlsl",
+      "prefix": "gs_ice_needle_ice_lifting_soil_",
+      "sha1": "1f2dd17cf582c0e763f69ba0d4589b57fc7648d0",
+      "source": "ice/lib/04_needle_ice_lifting_soil.glsl"
+    },
+    "ice/05_buried_ice_lenses": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "ice/05_buried_ice_lenses.hlsl",
+      "prefix": "gs_ice_buried_ice_lenses_",
+      "sha1": "8f7e73e1bce93642be56b46697f402cc6568c9be",
+      "source": "ice/lib/05_buried_ice_lenses.glsl"
+    },
+    "ice/07_snowmelt_sun_cups": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "ice/07_snowmelt_sun_cups.hlsl",
+      "prefix": "gs_ice_snowmelt_sun_cups_",
+      "sha1": "82bb460a561ec32ce2bea9f845869d81c245e48f",
+      "source": "ice/lib/07_snowmelt_sun_cups.glsl"
+    },
+    "ice/08_penitente_spikes": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "ice/08_penitente_spikes.hlsl",
+      "prefix": "gs_ice_penitente_spikes_",
+      "sha1": "fb96798cc19b2c22bba48bb743f42cedc59225c0",
+      "source": "ice/lib/08_penitente_spikes.glsl"
+    },
+    "ice/09_refrozen_granular_crust": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "ice/09_refrozen_granular_crust.hlsl",
+      "prefix": "gs_ice_refrozen_granular_crust_",
+      "sha1": "f5589f209661f02c4483e322566649d16386b013",
+      "source": "ice/lib/09_refrozen_granular_crust.glsl"
+    },
+    "ice/10_compressed_footprint_with_displaced_snow": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "ice/10_compressed_footprint_with_displaced_snow.hlsl",
+      "prefix": "gs_ice_compressed_footprint_with_displaced_snow_",
+      "sha1": "51018445e3410119e483d0b663dee3cdb5e86f69",
+      "source": "ice/lib/10_compressed_footprint_with_displaced_snow.glsl"
+    },
+    "ice/11_meltwater_channels_incised_into_ice": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "ice/11_meltwater_channels_incised_into_ice.hlsl",
+      "prefix": "gs_ice_meltwater_channels_incised_into_ice_",
+      "sha1": "fcb42d98c55509f1f7f79073587f7124eb0db2ab",
+      "source": "ice/lib/11_meltwater_channels_incised_into_ice.glsl"
+    },
     "materials/00_common": {
       "deps": [],
       "kind": "module",
@@ -439,6 +623,147 @@
       "prefix": "gs_materials_",
       "sha1": "8ed8911dfa5db0f2c5d2197a14a4977657372f9d",
       "source": "materials/lib/00_common.glsl"
+    },
+    "materials/00_fibre": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/00_fibre.hlsl",
+      "prefix": "gs_materials_",
+      "sha1": "59e4eb5de95a3956fb399f2306be12301391613a",
+      "source": "materials/lib/00_fibre.glsl"
+    },
+    "materials/01_feather": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/01_feather.hlsl",
+      "prefix": "gs_materials_feather_",
+      "sha1": "50181ad2ed26a7f9b22136b1bbe4c42b6108d088",
+      "source": "materials/lib/01_feather.glsl"
+    },
+    "materials/02_brocade": {
+      "deps": [
+        "00_common",
+        "00_fibre"
+      ],
+      "kind": "module",
+      "output": "materials/02_brocade.hlsl",
+      "prefix": "gs_materials_brocade_",
+      "sha1": "ae71c6d8828d70b8e45474c6756450e20a03716f",
+      "source": "materials/lib/02_brocade.glsl"
+    },
+    "materials/04_jelly": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/04_jelly.hlsl",
+      "prefix": "gs_materials_jelly_",
+      "sha1": "dd2e1f50346c5434272839a4267c46ef1dd4f106",
+      "source": "materials/lib/04_jelly.glsl"
+    },
+    "materials/05_citrus": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/05_citrus.hlsl",
+      "prefix": "gs_materials_citrus_",
+      "sha1": "32a252e70f7cfab887271d4c1aae9430039cf86b",
+      "source": "materials/lib/05_citrus.glsl"
+    },
+    "materials/06_thinfilm": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/06_thinfilm.hlsl",
+      "prefix": "gs_materials_thinfilm_",
+      "sha1": "e97d1b56a39a96b9341f2f7e46b2b2a2984b2785",
+      "source": "materials/lib/06_thinfilm.glsl"
+    },
+    "materials/07_endgrain": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/07_endgrain.hlsl",
+      "prefix": "gs_materials_endgrain_",
+      "sha1": "399931cdb528249c93a707358723f54216aae65f",
+      "source": "materials/lib/07_endgrain.glsl"
+    },
+    "materials/08_ferrofluid": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/08_ferrofluid.hlsl",
+      "prefix": "gs_materials_ferrofluid_",
+      "sha1": "44a7113b42138d0f1def33fe11fa036be03654f4",
+      "source": "materials/lib/08_ferrofluid.glsl"
+    },
+    "materials/09_frost": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/09_frost.hlsl",
+      "prefix": "gs_materials_frost_",
+      "sha1": "9b56d8e07560af1c33be7668dffaaafd2449fc80",
+      "source": "materials/lib/09_frost.glsl"
+    },
+    "materials/10_opal": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/10_opal.hlsl",
+      "prefix": "gs_materials_opal_",
+      "sha1": "56cd4fc8aa29672c680945b4f4a7b619e6793c4b",
+      "source": "materials/lib/10_opal.glsl"
+    },
+    "materials/11_honeycomb": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/11_honeycomb.hlsl",
+      "prefix": "gs_materials_honeycomb_",
+      "sha1": "f00ddb667527ddcca96237a959493ea498b4039d",
+      "source": "materials/lib/11_honeycomb.glsl"
+    },
+    "materials/12_kelp": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/12_kelp.hlsl",
+      "prefix": "gs_materials_kelp_",
+      "sha1": "fe5e76a3180e2996f8f1f00da7a7102023168523",
+      "source": "materials/lib/12_kelp.glsl"
+    },
+    "materials/13_coral": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/13_coral.hlsl",
+      "prefix": "gs_materials_coral_",
+      "sha1": "e9e524729dcd86aa1859eb7456d2315f0c3a0506",
+      "source": "materials/lib/13_coral.glsl"
+    },
+    "materials/14_wax": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/14_wax.hlsl",
+      "prefix": "gs_materials_wax_",
+      "sha1": "32a8a1eefdfdf68e37d9ad97655d0b0db5ca6e55",
+      "source": "materials/lib/14_wax.glsl"
     },
     "materials/15_leather": {
       "deps": [
@@ -449,6 +774,352 @@
       "prefix": "gs_materials_leather_",
       "sha1": "0dc027ce0d7a10fc542a941d4de62c257ef9205e",
       "source": "materials/lib/15_leather.glsl"
+    },
+    "materials/16_rosette": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/16_rosette.hlsl",
+      "prefix": "gs_materials_rosette_",
+      "sha1": "432f3a5dcd42ab57c2411f9e5c45371e33d05f74",
+      "source": "materials/lib/16_rosette.glsl"
+    },
+    "materials/17_coiling": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/17_coiling.hlsl",
+      "prefix": "gs_materials_coiling_",
+      "sha1": "de12fecd3807940fcf7ed684e5201b3ac70544b0",
+      "source": "materials/lib/17_coiling.glsl"
+    },
+    "materials/18_dew": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/18_dew.hlsl",
+      "prefix": "gs_materials_dew_",
+      "sha1": "5b5c1eedc0ccd1d2010ace1596f07b0d799f9996",
+      "source": "materials/lib/18_dew.glsl"
+    },
+    "materials/19_damascus": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/19_damascus.hlsl",
+      "prefix": "gs_materials_damascus_",
+      "sha1": "cc5c7bbe2c6680d1dec95262a130cdc6f85b8908",
+      "source": "materials/lib/19_damascus.glsl"
+    },
+    "materials/20_gills": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "materials/20_gills.hlsl",
+      "prefix": "gs_materials_gills_",
+      "sha1": "949062e2a2d397bde279a14d37599e2e8a036984",
+      "source": "materials/lib/20_gills.glsl"
+    },
+    "mechanical/01_mating_screw_threads": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "mechanical/01_mating_screw_threads.hlsl",
+      "prefix": "gs_mechanical_mating_screw_threads_",
+      "sha1": "7a6c765a2db1b9bf018b029021d61e526f72c8c6",
+      "source": "mechanical/lib/01_mating_screw_threads.glsl"
+    },
+    "mechanical/02_involute_gear_pair": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "mechanical/02_involute_gear_pair.hlsl",
+      "prefix": "gs_mechanical_involute_gear_pair_",
+      "sha1": "11c110223d87b11a6d5abad46f3917a67f6f817a",
+      "source": "mechanical/lib/02_involute_gear_pair.glsl"
+    },
+    "mechanical/03_ratchet_and_pawl": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "mechanical/03_ratchet_and_pawl.hlsl",
+      "prefix": "gs_mechanical_ratchet_and_pawl_",
+      "sha1": "7a7217ae63bec7e1cee5f5f3cc64642011f9324b",
+      "source": "mechanical/lib/03_ratchet_and_pawl.glsl"
+    },
+    "mechanical/04_roller_chain_links": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "mechanical/04_roller_chain_links.hlsl",
+      "prefix": "gs_mechanical_roller_chain_links_",
+      "sha1": "52badbcfc27a5d55a026e5e4043ab7135437ab74",
+      "source": "mechanical/lib/04_roller_chain_links.glsl"
+    },
+    "mechanical/05_toothed_timing_belt": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "mechanical/05_toothed_timing_belt.hlsl",
+      "prefix": "gs_mechanical_toothed_timing_belt_",
+      "sha1": "49c36663a582df173e480dc257ddd53ecf06c77f",
+      "source": "mechanical/lib/05_toothed_timing_belt.glsl"
+    },
+    "mechanical/06_closed_end_compression_spring": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "mechanical/06_closed_end_compression_spring.hlsl",
+      "prefix": "gs_mechanical_closed_end_compression_spring_",
+      "sha1": "86cf2b428e890cc74e5754fadd43f1686739fb8f",
+      "source": "mechanical/lib/06_closed_end_compression_spring.glsl"
+    },
+    "mechanical/07_caged_ball_bearing": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "mechanical/07_caged_ball_bearing.hlsl",
+      "prefix": "gs_mechanical_caged_ball_bearing_",
+      "sha1": "84e5d2d978b1c49df9c2e7cd3b486078f26a9286",
+      "source": "mechanical/lib/07_caged_ball_bearing.glsl"
+    },
+    "mechanical/08_universal_joint": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "mechanical/08_universal_joint.hlsl",
+      "prefix": "gs_mechanical_universal_joint_",
+      "sha1": "d80a6df23ab4d39d52e150610dae691305429afb",
+      "source": "mechanical/lib/08_universal_joint.glsl"
+    },
+    "mechanical/09_telescoping_tube_with_collar": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "mechanical/09_telescoping_tube_with_collar.hlsl",
+      "prefix": "gs_mechanical_telescoping_tube_with_collar_",
+      "sha1": "5749f264467646ccafc01849c9e6c71029c8c9fa",
+      "source": "mechanical/lib/09_telescoping_tube_with_collar.glsl"
+    },
+    "mechanical/10_cam_and_follower": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "mechanical/10_cam_and_follower.hlsl",
+      "prefix": "gs_mechanical_cam_and_follower_",
+      "sha1": "aa92cdf46be3c714ac6a1d03a864f50057a77af5",
+      "source": "mechanical/lib/10_cam_and_follower.glsl"
+    },
+    "mechanical/11_interleaved_hinge_knuckles": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "mechanical/11_interleaved_hinge_knuckles.hlsl",
+      "prefix": "gs_mechanical_interleaved_hinge_knuckles_",
+      "sha1": "8fba588bfd2f38e56f48658d954ebb81733603e4",
+      "source": "mechanical/lib/11_interleaved_hinge_knuckles.glsl"
+    },
+    "plants/01_bark_lenticels": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/01_bark_lenticels.hlsl",
+      "prefix": "gs_plants_bark_lenticels_",
+      "sha1": "51a1c5d317c9c040e276251865c60a16347a03de",
+      "source": "plants/lib/01_bark_lenticels.glsl"
+    },
+    "plants/02_overlapping_bud_scales": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/02_overlapping_bud_scales.hlsl",
+      "prefix": "gs_plants_overlapping_bud_scales_",
+      "sha1": "035857ebf71c98d294a856b71461f9f46b86a09e",
+      "source": "plants/lib/02_overlapping_bud_scales.glsl"
+    },
+    "plants/03_pine_cone_opening_with_scale_angle": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/03_pine_cone_opening_with_scale_angle.hlsl",
+      "prefix": "gs_plants_pine_cone_opening_with_scale_angle_",
+      "sha1": "a15f2d41023f2c04fe387b7e979e72352eb1d11a",
+      "source": "plants/lib/03_pine_cone_opening_with_scale_angle.glsl"
+    },
+    "plants/04_tendril_coiling_around_a_support": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/04_tendril_coiling_around_a_support.hlsl",
+      "prefix": "gs_plants_tendril_coiling_around_a_support_",
+      "sha1": "ebe18260fceae737683bd16c8ad0beb241b5a016",
+      "source": "plants/lib/04_tendril_coiling_around_a_support.glsl"
+    },
+    "plants/05_buttress_root_flare": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/05_buttress_root_flare.hlsl",
+      "prefix": "gs_plants_buttress_root_flare_",
+      "sha1": "8cb0ccf3ddf55bacde928c64f4a19a545becf919",
+      "source": "plants/lib/05_buttress_root_flare.glsl"
+    },
+    "plants/06_hanging_aerial_roots": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/06_hanging_aerial_roots.hlsl",
+      "prefix": "gs_plants_hanging_aerial_roots_",
+      "sha1": "d218f0a2a00764ff39b257b8d1d38dc5c63d8cdb",
+      "source": "plants/lib/06_hanging_aerial_roots.glsl"
+    },
+    "plants/07_recurved_stem_prickles": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/07_recurved_stem_prickles.hlsl",
+      "prefix": "gs_plants_recurved_stem_prickles_",
+      "sha1": "20d25d3ca0fb98c7a78dd847fe9319b75a57d36c",
+      "source": "plants/lib/07_recurved_stem_prickles.glsl"
+    },
+    "plants/08_winged_samara_seed": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/08_winged_samara_seed.hlsl",
+      "prefix": "gs_plants_winged_samara_seed_",
+      "sha1": "80da3d1973c38f6cefd3f81556a73e7f760c8224",
+      "source": "plants/lib/08_winged_samara_seed.glsl"
+    },
+    "plants/09_packed_pomegranate_arils": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/09_packed_pomegranate_arils.hlsl",
+      "prefix": "gs_plants_packed_pomegranate_arils_",
+      "sha1": "6f15de1ae5153989528f992277be4ca6a85ee046",
+      "source": "plants/lib/09_packed_pomegranate_arils.glsl"
+    },
+    "plants/10_seed_pod_splitting_along_a_seam": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/10_seed_pod_splitting_along_a_seam.hlsl",
+      "prefix": "gs_plants_seed_pod_splitting_along_a_seam_",
+      "sha1": "38fbfad4f1c02bfd6111e60995bb0c2f9ce566a6",
+      "source": "plants/lib/10_seed_pod_splitting_along_a_seam.glsl"
+    },
+    "plants/11_sunflower_seed_head_packing": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/11_sunflower_seed_head_packing.hlsl",
+      "prefix": "gs_plants_sunflower_seed_head_packing_",
+      "sha1": "7c88b053ccd4421585e7283bbb8981a1fa1cadb5",
+      "source": "plants/lib/11_sunflower_seed_head_packing.glsl"
+    },
+    "plants/12_birch_bark": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/12_birch_bark.hlsl",
+      "prefix": "gs_plants_birch_bark_",
+      "sha1": "df7fdcb0f5ba1dda1aa5b89abc9ab82960eeee4b",
+      "source": "plants/lib/12_birch_bark.glsl"
+    },
+    "plants/13_pine_bark_plates": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/13_pine_bark_plates.hlsl",
+      "prefix": "gs_plants_pine_bark_plates_",
+      "sha1": "83a7add50c0befc1fca41b6eaf953bbcd66da6f9",
+      "source": "plants/lib/13_pine_bark_plates.glsl"
+    },
+    "plants/14_rose_petals": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/14_rose_petals.hlsl",
+      "prefix": "gs_plants_rose_petals_",
+      "sha1": "4fd3be0ec3c3d34df2b8037664a7be84a3d85978",
+      "source": "plants/lib/14_rose_petals.glsl"
+    },
+    "plants/15_strawberry": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "plants/15_strawberry.hlsl",
+      "prefix": "gs_plants_strawberry_",
+      "sha1": "2b3612d8b00949303596149f069e79e905429546",
+      "source": "plants/lib/15_strawberry.glsl"
+    },
+    "print/01_folded_paper_crease_with_sheet_thickness": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "print/01_folded_paper_crease_with_sheet_thickness.hlsl",
+      "prefix": "gs_print_folded_paper_crease_with_sheet_thickness_",
+      "sha1": "a4ea3a2b9554bce58319310528194977130881bf",
+      "source": "print/lib/01_folded_paper_crease_with_sheet_thickness.glsl"
+    },
+    "print/02_corrugated_cardboard_cutaway": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "print/02_corrugated_cardboard_cutaway.hlsl",
+      "prefix": "gs_print_corrugated_cardboard_cutaway_",
+      "sha1": "adcb54fc63f7052575f78403435f05e5443573c2",
+      "source": "print/lib/02_corrugated_cardboard_cutaway.glsl"
+    },
+    "print/03_translucent_watermark": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "print/03_translucent_watermark.hlsl",
+      "prefix": "gs_print_translucent_watermark_",
+      "sha1": "80fe389163d266365f297b9f0857adba28ce9f1e",
+      "source": "print/lib/03_translucent_watermark.glsl"
+    },
+    "print/04_letterpress_impression_with_ink_squeeze": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "print/04_letterpress_impression_with_ink_squeeze.hlsl",
+      "prefix": "gs_print_letterpress_impression_with_ink_squeeze_",
+      "sha1": "b0628fc1011ce982ac98e401c4437aa2b267ed0b",
+      "source": "print/lib/04_letterpress_impression_with_ink_squeeze.glsl"
+    },
+    "print/05_offset_halftone_rosette": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "print/05_offset_halftone_rosette.hlsl",
+      "prefix": "gs_print_offset_halftone_rosette_",
+      "sha1": "00a476845934e3528eadd726b66f7d9a6f65439d",
+      "source": "print/lib/05_offset_halftone_rosette.glsl"
+    },
+    "print/06_misregistered_colour_separations": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "print/06_misregistered_colour_separations.hlsl",
+      "prefix": "gs_print_misregistered_colour_separations_",
+      "sha1": "8b859b14cdee0d53cc9797434efc2139b5142632",
+      "source": "print/lib/06_misregistered_colour_separations.glsl"
+    },
+    "print/07_watercolor_pigment_gathering_at_a_drying_edge": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "print/07_watercolor_pigment_gathering_at_a_drying_edge.hlsl",
+      "prefix": "gs_print_watercolor_pigment_gathering_at_a_drying_edge_",
+      "sha1": "0b71c7581707d1cb63315315fcdfd890bd0e9c94",
+      "source": "print/lib/07_watercolor_pigment_gathering_at_a_drying_edge.glsl"
+    },
+    "print/08_watercolor_backrun_bloom": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "print/08_watercolor_backrun_bloom.hlsl",
+      "prefix": "gs_print_watercolor_backrun_bloom_",
+      "sha1": "eb825d85931d4e13c8119b124257231b301030df",
+      "source": "print/lib/08_watercolor_backrun_bloom.glsl"
+    },
+    "print/09_graphite_catching_on_paper_tooth": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "print/09_graphite_catching_on_paper_tooth.hlsl",
+      "prefix": "gs_print_graphite_catching_on_paper_tooth_",
+      "sha1": "2e80f833f02364b13506f2831ab41bfbe445ee73",
+      "source": "print/lib/09_graphite_catching_on_paper_tooth.glsl"
+    },
+    "print/10_dry_brush_bristle_skips": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "print/10_dry_brush_bristle_skips.hlsl",
+      "prefix": "gs_print_dry_brush_bristle_skips_",
+      "sha1": "f485dce6d47d8becabba10512a11b6e5922f05da",
+      "source": "print/lib/10_dry_brush_bristle_skips.glsl"
+    },
+    "print/11_combed_marbling_bands": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "print/11_combed_marbling_bands.hlsl",
+      "prefix": "gs_print_combed_marbling_bands_",
+      "sha1": "be257ac2b1fe26e87f0ee99da4530b30beb8c624",
+      "source": "print/lib/11_combed_marbling_bands.glsl"
     },
     "sculpt/00_common": {
       "deps": [],
@@ -468,6 +1139,278 @@
       "sha1": "842061c80f9f1009a7a36077b4f5cd50be869382",
       "source": "sculpt/lib/01_terrace.glsl"
     },
+    "sculpt/02_polish": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/02_polish.hlsl",
+      "prefix": "gs_sculpt_polish_",
+      "sha1": "38432f57e00881f37851cc4c097e45b89c06df8f",
+      "source": "sculpt/lib/02_polish.glsl"
+    },
+    "sculpt/03_crater": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/03_crater.hlsl",
+      "prefix": "gs_sculpt_crater_",
+      "sha1": "064029177d4f98465f21af819faf92a775ce96ab",
+      "source": "sculpt/lib/03_crater.glsl"
+    },
+    "sculpt/04_mudcrack": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/04_mudcrack.hlsl",
+      "prefix": "gs_sculpt_mudcrack_",
+      "sha1": "f608fcc1c768818866f5ad449c72ce8a1cb1abe9",
+      "source": "sculpt/lib/04_mudcrack.glsl"
+    },
+    "sculpt/05_hammered": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/05_hammered.hlsl",
+      "prefix": "gs_sculpt_hammered_",
+      "sha1": "3ccf49d4b4393dc00db8858016bdf4dd14244c4d",
+      "source": "sculpt/lib/05_hammered.glsl"
+    },
+    "sculpt/06_scales": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/06_scales.hlsl",
+      "prefix": "gs_sculpt_scales_",
+      "sha1": "a68fc3bcc02d5dfa9c17dbaef41a3bffecd6df0a",
+      "source": "sculpt/lib/06_scales.glsl"
+    },
+    "sculpt/07_knurl": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/07_knurl.hlsl",
+      "prefix": "gs_sculpt_knurl_",
+      "sha1": "3945d4d82dd1849c1f2203ea63aff574f1b2e11a",
+      "source": "sculpt/lib/07_knurl.glsl"
+    },
+    "sculpt/08_panels": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/08_panels.hlsl",
+      "prefix": "gs_sculpt_panels_",
+      "sha1": "889defb0a5eaaf6662fb41c7b2d987c54ee2c69d",
+      "source": "sculpt/lib/08_panels.glsl"
+    },
+    "sculpt/09_strata": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/09_strata.hlsl",
+      "prefix": "gs_sculpt_strata_",
+      "sha1": "048cedc7ac5e15c675962a1c36ce43250783e5d9",
+      "source": "sculpt/lib/09_strata.glsl"
+    },
+    "sculpt/10_weave": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/10_weave.hlsl",
+      "prefix": "gs_sculpt_weave_",
+      "sha1": "67c9396aa2c524d19740cfba291bc73f0b227abc",
+      "source": "sculpt/lib/10_weave.glsl"
+    },
+    "sculpt/11_claystrips": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/11_claystrips.hlsl",
+      "prefix": "gs_sculpt_claystrips_",
+      "sha1": "fc2144a6eed9d07c84184ee2efc9b49b2f05069b",
+      "source": "sculpt/lib/11_claystrips.glsl"
+    },
+    "sculpt/12_facetnoise": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/12_facetnoise.hlsl",
+      "prefix": "gs_sculpt_facetnoise_",
+      "sha1": "9498928356d8a87caa663f7b83288ca9958e0eab",
+      "source": "sculpt/lib/12_facetnoise.glsl"
+    },
+    "sculpt/13_chiseledge": {
+      "deps": [
+        "00_common",
+        "12_facetnoise"
+      ],
+      "kind": "module",
+      "output": "sculpt/13_chiseledge.hlsl",
+      "prefix": "gs_sculpt_chiseledge_",
+      "sha1": "dda8afdf9a9acf366fa27ef7143a3213e657c885",
+      "source": "sculpt/lib/13_chiseledge.glsl"
+    },
+    "sculpt/14_trimfacet": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/14_trimfacet.hlsl",
+      "prefix": "gs_sculpt_trimfacet_",
+      "sha1": "98e68898c1329e4c468d08c67a8d58b38698656e",
+      "source": "sculpt/lib/14_trimfacet.glsl"
+    },
+    "sculpt/15_fracture": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/15_fracture.hlsl",
+      "prefix": "gs_sculpt_fracture_",
+      "sha1": "ed3de4eed1f3d257a16a12f39ead2982e0930e92",
+      "source": "sculpt/lib/15_fracture.glsl"
+    },
+    "sculpt/16_damgroove": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/16_damgroove.hlsl",
+      "prefix": "gs_sculpt_damgroove_",
+      "sha1": "7a87b2fd9ce2fc98391d6019cd3254374dbdac9c",
+      "source": "sculpt/lib/16_damgroove.glsl"
+    },
+    "sculpt/17_weldbead": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/17_weldbead.hlsl",
+      "prefix": "gs_sculpt_weldbead_",
+      "sha1": "afb9f49876aed099421b9cf9f0936882c16be2b8",
+      "source": "sculpt/lib/17_weldbead.glsl"
+    },
+    "sculpt/18_peellayer": {
+      "deps": [
+        "00_common",
+        "12_facetnoise"
+      ],
+      "kind": "module",
+      "output": "sculpt/18_peellayer.hlsl",
+      "prefix": "gs_sculpt_peellayer_",
+      "sha1": "3817ec5273f8818d967f36e7becd84066a6339fe",
+      "source": "sculpt/lib/18_peellayer.glsl"
+    },
+    "sculpt/19_gyroidinfill": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/19_gyroidinfill.hlsl",
+      "prefix": "gs_sculpt_gyroidinfill_",
+      "sha1": "fabf45535beb92ecaed970ef0677f48434f5930a",
+      "source": "sculpt/lib/19_gyroidinfill.glsl"
+    },
+    "sculpt/20_wrinkle": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/20_wrinkle.hlsl",
+      "prefix": "gs_sculpt_wrinkle_",
+      "sha1": "44f8994414b196b54df9b0635dc3b0a5bb4e26fd",
+      "source": "sculpt/lib/20_wrinkle.glsl"
+    },
+    "sculpt/21_edge_finish": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/21_edge_finish.hlsl",
+      "prefix": "gs_sculpt_edge_finish_",
+      "sha1": "04d3a16549a9df459a5224dc1a23967159a202bf",
+      "source": "sculpt/lib/21_edge_finish.glsl"
+    },
+    "sculpt/22_local_scrape": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/22_local_scrape.hlsl",
+      "prefix": "gs_sculpt_local_scrape_",
+      "sha1": "bab61331fea00ef1a973f03c2ef6381bd5b9adbb",
+      "source": "sculpt/lib/22_local_scrape.glsl"
+    },
+    "sculpt/23_profile_engrave": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/23_profile_engrave.hlsl",
+      "prefix": "gs_sculpt_profile_engrave_",
+      "sha1": "0d3a0e40b35e566ee1abcd6a97b11c8fd5c8c8c1",
+      "source": "sculpt/lib/23_profile_engrave.glsl"
+    },
+    "sculpt/24_outline_stamp": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/24_outline_stamp.hlsl",
+      "prefix": "gs_sculpt_outline_stamp_",
+      "sha1": "3ef41b06dcb275a8baaa7a430cc82d7f9fb7de0e",
+      "source": "sculpt/lib/24_outline_stamp.glsl"
+    },
+    "sculpt/25_stepped_pocket": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/25_stepped_pocket.hlsl",
+      "prefix": "gs_sculpt_stepped_pocket_",
+      "sha1": "117b9e2568197009d5dafdce796902544f0adb42",
+      "source": "sculpt/lib/25_stepped_pocket.glsl"
+    },
+    "sculpt/26_fitted_inlay": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/26_fitted_inlay.hlsl",
+      "prefix": "gs_sculpt_fitted_inlay_",
+      "sha1": "33e393ccfcc973c3d9fbb86b9eb32b7bff87f46c",
+      "source": "sculpt/lib/26_fitted_inlay.glsl"
+    },
+    "sculpt/27_pinch_crease": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/27_pinch_crease.hlsl",
+      "prefix": "gs_sculpt_pinch_crease_",
+      "sha1": "5880871b444d4e5c799f0da47324623f49af34df",
+      "source": "sculpt/lib/27_pinch_crease.glsl"
+    },
+    "sculpt/28_scallop_gouge": {
+      "deps": [
+        "00_common"
+      ],
+      "kind": "module",
+      "output": "sculpt/28_scallop_gouge.hlsl",
+      "prefix": "gs_sculpt_scallop_gouge_",
+      "sha1": "8c32ebfb16df1fdb579feec49ff80217793f3ec0",
+      "source": "sculpt/lib/28_scallop_gouge.glsl"
+    },
     "textiles/01_stockinette_knit_loops": {
       "deps": [],
       "kind": "standalone",
@@ -475,6 +1418,246 @@
       "prefix": "gs_textiles_stockinette_knit_loops_",
       "sha1": "e4cfee2f6136ad4e024e8887e2dad91f16ecd466",
       "source": "textiles/lib/01_stockinette_knit_loops.glsl"
+    },
+    "textiles/02_cable_knit_crossings": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/02_cable_knit_crossings.hlsl",
+      "prefix": "gs_textiles_cable_knit_crossings_",
+      "sha1": "08bd229ce6943a15a75c7d1b818a3f6246f3ee34",
+      "source": "textiles/lib/02_cable_knit_crossings.glsl"
+    },
+    "textiles/03_crochet_chain": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/03_crochet_chain.hlsl",
+      "prefix": "gs_textiles_crochet_chain_",
+      "sha1": "80b9cb573524dff17ec03103936d6af9259987aa",
+      "source": "textiles/lib/03_crochet_chain.glsl"
+    },
+    "textiles/04_bobbin_lace_junctions": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/04_bobbin_lace_junctions.hlsl",
+      "prefix": "gs_textiles_bobbin_lace_junctions_",
+      "sha1": "12c5077a6539fea943d128dc7ee157c23f13505b",
+      "source": "textiles/lib/04_bobbin_lace_junctions.glsl"
+    },
+    "textiles/05_terry_cloth_loop_pile": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/05_terry_cloth_loop_pile.hlsl",
+      "prefix": "gs_textiles_terry_cloth_loop_pile_",
+      "sha1": "5f414a8cf5052ae26fb3cea30c8fb0d6fd26d3bb",
+      "source": "textiles/lib/05_terry_cloth_loop_pile.glsl"
+    },
+    "textiles/06_satin_stitch_embroidery_following_a_contour": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/06_satin_stitch_embroidery_following_a_contour.hlsl",
+      "prefix": "gs_textiles_satin_stitch_embroidery_following_a_contour_",
+      "sha1": "44b0bc21f54dad794d65609abbc8494af22d78b8",
+      "source": "textiles/lib/06_satin_stitch_embroidery_following_a_contour.glsl"
+    },
+    "textiles/07_zipper_teeth_and_slider": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/07_zipper_teeth_and_slider.hlsl",
+      "prefix": "gs_textiles_zipper_teeth_and_slider_",
+      "sha1": "a6e9df758a50165b4c808489ae00051a9d13d509",
+      "source": "textiles/lib/07_zipper_teeth_and_slider.glsl"
+    },
+    "textiles/08_two_thread_lockstitch_seam": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/08_two_thread_lockstitch_seam.hlsl",
+      "prefix": "gs_textiles_two_thread_lockstitch_seam_",
+      "sha1": "8395aaf18e3e7044f82cefd9b3a51f348c526174",
+      "source": "textiles/lib/08_two_thread_lockstitch_seam.glsl"
+    },
+    "textiles/09_quilted_batting_between_stitches": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/09_quilted_batting_between_stitches.hlsl",
+      "prefix": "gs_textiles_quilted_batting_between_stitches_",
+      "sha1": "d1ebf6a7654e74079a1c1d68d35575133e0217c6",
+      "source": "textiles/lib/09_quilted_batting_between_stitches.glsl"
+    },
+    "textiles/10_woven_selvedge": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/10_woven_selvedge.hlsl",
+      "prefix": "gs_textiles_woven_selvedge_",
+      "sha1": "f4193d46c07b9dbde7fd584f927c6f37778a84f5",
+      "source": "textiles/lib/10_woven_selvedge.glsl"
+    },
+    "textiles/11_unraveling_knit_with_a_dropped_stitch": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/11_unraveling_knit_with_a_dropped_stitch.hlsl",
+      "prefix": "gs_textiles_unraveling_knit_with_a_dropped_stitch_",
+      "sha1": "fac1fffcd409b15953c25846f6886103fe3484e8",
+      "source": "textiles/lib/11_unraveling_knit_with_a_dropped_stitch.glsl"
+    },
+    "textiles/12_velvet": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/12_velvet.hlsl",
+      "prefix": "gs_textiles_velvet_",
+      "sha1": "923bb2cd2c71533126e0018f0c7ab8022b493953",
+      "source": "textiles/lib/12_velvet.glsl"
+    },
+    "textiles/13_corduroy": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/13_corduroy.hlsl",
+      "prefix": "gs_textiles_corduroy_",
+      "sha1": "1f9dc187d7c6d0dfd29f86932915d5039d7cce46",
+      "source": "textiles/lib/13_corduroy.glsl"
+    },
+    "textiles/14_chainmail": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/14_chainmail.hlsl",
+      "prefix": "gs_textiles_chainmail_",
+      "sha1": "99f688f4d70517c6412a06f692fcb6d994a8a0c4",
+      "source": "textiles/lib/14_chainmail.glsl"
+    },
+    "textiles/15_sequins": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "textiles/15_sequins.hlsl",
+      "prefix": "gs_textiles_sequins_",
+      "sha1": "027bd262570f845805929561a82dae05edcc4776",
+      "source": "textiles/lib/15_sequins.glsl"
+    },
+    "wear/01_directional_scuff_scratches": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/01_directional_scuff_scratches.hlsl",
+      "prefix": "gs_wear_directional_scuff_scratches_",
+      "sha1": "6ec533f7ab11e67005e5f98f5760cac2bcd72097",
+      "source": "wear/lib/01_directional_scuff_scratches.glsl"
+    },
+    "wear/02_contact_wear_on_handled_high_spots": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/02_contact_wear_on_handled_high_spots.hlsl",
+      "prefix": "gs_wear_contact_wear_on_handled_high_spots_",
+      "sha1": "ce390fe2c0e56944fbbbe0f43de4b3b0cdf99668",
+      "source": "wear/lib/02_contact_wear_on_handled_high_spots.glsl"
+    },
+    "wear/03_fretting_marks_around_a_joint": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/03_fretting_marks_around_a_joint.hlsl",
+      "prefix": "gs_wear_fretting_marks_around_a_joint_",
+      "sha1": "a399b962733f4eb3146e8ea77acb2435cc299607",
+      "source": "wear/lib/03_fretting_marks_around_a_joint.glsl"
+    },
+    "wear/04_pitting_corrosion": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/04_pitting_corrosion.hlsl",
+      "prefix": "gs_wear_pitting_corrosion_",
+      "sha1": "ad7ed5c24cd8817cb1638d5e68e16e2b0cd91fde",
+      "source": "wear/lib/04_pitting_corrosion.glsl"
+    },
+    "wear/05_copper_verdigris_runoff": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/05_copper_verdigris_runoff.hlsl",
+      "prefix": "gs_wear_copper_verdigris_runoff_",
+      "sha1": "eceae5d6c174620d49656e714645d82ec6c60908",
+      "source": "wear/lib/05_copper_verdigris_runoff.glsl"
+    },
+    "wear/06_salt_efflorescence_on_masonry": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/06_salt_efflorescence_on_masonry.hlsl",
+      "prefix": "gs_wear_salt_efflorescence_on_masonry_",
+      "sha1": "0b02ce86b664d93c418006fc44c13504cda77b51",
+      "source": "wear/lib/06_salt_efflorescence_on_masonry.glsl"
+    },
+    "wear/07_hard_water_rings": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/07_hard_water_rings.hlsl",
+      "prefix": "gs_wear_hard_water_rings_",
+      "sha1": "887739541135b03f2a51310d1152e10216b6d737",
+      "source": "wear/lib/07_hard_water_rings.glsl"
+    },
+    "wear/08_greasy_fingerprint_ridges": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/08_greasy_fingerprint_ridges.hlsl",
+      "prefix": "gs_wear_greasy_fingerprint_ridges_",
+      "sha1": "e74138632286075f7f450c462b24eb4aac357dcf",
+      "source": "wear/lib/08_greasy_fingerprint_ridges.glsl"
+    },
+    "wear/09_rain_cleaned_tracks_through_dust": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/09_rain_cleaned_tracks_through_dust.hlsl",
+      "prefix": "gs_wear_rain_cleaned_tracks_through_dust_",
+      "sha1": "c4e6738f622928a83132c91a929ffd29cbff38d7",
+      "source": "wear/lib/09_rain_cleaned_tracks_through_dust.glsl"
+    },
+    "wear/10_soot_spreading_above_a_vent": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/10_soot_spreading_above_a_vent.hlsl",
+      "prefix": "gs_wear_soot_spreading_above_a_vent_",
+      "sha1": "da869606516dc73776994c4d9d5a0238fd874c01",
+      "source": "wear/lib/10_soot_spreading_above_a_vent.glsl"
+    },
+    "wear/11_lint_trapped_along_a_seam": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/11_lint_trapped_along_a_seam.hlsl",
+      "prefix": "gs_wear_lint_trapped_along_a_seam_",
+      "sha1": "93a2a9c5979b5cb9bef6d9a66de0c75f56bd1548",
+      "source": "wear/lib/11_lint_trapped_along_a_seam.glsl"
+    },
+    "wear/12_rust_spread": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/12_rust_spread.hlsl",
+      "prefix": "gs_wear_rust_spread_",
+      "sha1": "927c92974fbaa28a414580edd153d0b3fc61c682",
+      "source": "wear/lib/12_rust_spread.glsl"
+    },
+    "wear/13_lichen_growth": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/13_lichen_growth.hlsl",
+      "prefix": "gs_wear_lichen_growth_",
+      "sha1": "67a834808091106577113ec7a4da60e73e729521",
+      "source": "wear/lib/13_lichen_growth.glsl"
+    },
+    "wear/14_melting": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/14_melting.hlsl",
+      "prefix": "gs_wear_melting_",
+      "sha1": "5c1f1f60e0c8cdd7a821ea02e6ef9acc70abb65f",
+      "source": "wear/lib/14_melting.glsl"
+    },
+    "wear/15_charring_front": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/15_charring_front.hlsl",
+      "prefix": "gs_wear_charring_front_",
+      "sha1": "eb8cf9e3bb3b792daf8d5b5feeed69bfb1f4666c",
+      "source": "wear/lib/15_charring_front.glsl"
+    },
+    "wear/16_water_staining": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "wear/16_water_staining.hlsl",
+      "prefix": "gs_wear_water_staining_",
+      "sha1": "bbfd9efd8763f7e61c5745b3cf2cc0abafa5eaed",
+      "source": "wear/lib/16_water_staining.glsl"
     }
   },
   "upstreamCommit": "913ad1cca33ddd114e77fb6083ac20e2c9250603"

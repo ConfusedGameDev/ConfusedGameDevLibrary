@@ -38,9 +38,33 @@ CASES = os.path.join(HERE, "probes", "probes.json")
 VERTEX = "#version 300 es\nin vec2 a;\nvoid main() { gl_Position = vec4(a, 0., 1.); }\n"
 
 
-def load_cases():
+def load_cases(only=None):
+    """probes.json plus one node-parity case per probes/<collection>/<stem>.glsl (gated on R = Height)."""
     with open(CASES, encoding="utf-8") as f:
-        return json.load(f)
+        cfg = json.load(f)
+    probes = os.path.join(HERE, "probes")
+    for coll in sorted(os.listdir(probes)):
+        d = os.path.join(probes, coll)
+        if not os.path.isdir(d):
+            continue
+        for fn in sorted(os.listdir(d)):
+            if fn.endswith(".glsl"):
+                cfg["cases"].append({"name": f"{coll}_{fn[:-5]}", "collection": coll, "probe": f"probes/{coll}/{fn}",
+                                     "width": 512, "height": 512, "gate": "R"})
+    # Tier B: every standalone study in studies.json is rendered as-is and gated on RGB.
+    listed = {(c["collection"], c.get("study")) for c in cfg["cases"]}
+    for key in sync.load_config()["studies"]:
+        coll, stem = key.split("/")
+        if (coll, stem) in listed:
+            continue
+        if re.search(r"\bvoid\s+main\s*\(", sync.read(os.path.join(sync.UPSTREAM, coll, "lib", stem + ".glsl"))):
+            cfg["cases"].append({"name": f"{coll}_{stem}", "collection": coll, "study": stem,
+                                 "width": 512, "height": 512, "gate": "RGB"})
+    words = [w for w in (only or "").split(",") if w]
+    if words:
+        cfg["cases"] = [c for c in cfg["cases"] if any(w in c["name"] for w in words)]
+    cfg["job"] = "job" + ("_" + format(zlib.crc32(only.encode()), "08x") if words else "") + ".json"
+    return cfg
 
 
 def strip_header(src):
@@ -90,7 +114,7 @@ def case_sources(case):
     parts = [strip_header(sync.read(os.path.join(coll.lib, d + ".glsl"))) for d in deps]
     glsl = head + "\n".join(parts) + "\n" + strip_header(src)
     include = os.path.join(UNITY_DIR, case["name"] + ".probe.hlsl")
-    sync.cmd_probe(probe_path, case["collection"], include)
+    sync.cmd_probe(probe_path, case["collection"], include, name)
     return glsl, f"gsp_{name}_mainImage", include
 
 
@@ -157,7 +181,7 @@ def cmd_prepare(cfg):
         items.append({"shader": f"Hidden/GlslStudies/Parity/{case['name']}",
                       "output": os.path.join(OUT, case["name"] + ".unity.png"),
                       "width": case["width"], "height": case["height"], "time": case.get("time", 0.0)})
-    with open(os.path.join(OUT, "job.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT, cfg["job"]), "w", encoding="utf-8") as f:
         json.dump({"items": items}, f, indent=2)
     print(f"prepared {len(items)} cases -> {os.path.relpath(UNITY_DIR, PROJECT_ROOT)}")
     return 0
@@ -192,7 +216,8 @@ try {{
   gl.viewport(0, 0, W, H);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.finish();
-  out.textContent = 'PNG:' + c.toDataURL('image/png') + ':' + gl.getParameter(gl.RENDERER);
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  out.textContent = 'PNG:' + c.toDataURL('image/png') + ':' + gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
 }} catch (e) {{ out.textContent = 'ERROR:' + e.message; }}
 </script></body></html>"""
 
@@ -224,6 +249,7 @@ def cmd_reference(cfg):
         with open(page, "w", encoding="utf-8") as f:
             f.write(html)
         cmd = [chrome, "--headless=new", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader",
+               "--force_high_performance_gpu",   # same GPU as Unity on dual-GPU laptops: hashes are chaotic in the last bit
                "--no-first-run", f"--user-data-dir={os.path.join(tmp, 'profile')}",
                "--virtual-time-budget=120000", "--dump-dom", "file:///" + page.replace("\\", "/")]
         res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
@@ -249,9 +275,23 @@ def cmd_unity(cfg, unity):
     log = os.path.join(OUT, "unity_parity.log")
     cmd = [unity, "-batchmode", "-projectPath", PROJECT_ROOT, "-executeMethod",
            "ConfusedGameDev.GlslStudies.Editor.GlslStudiesBatch.RenderParity",
-           "-gsJob", os.path.join(OUT, "job.json"), "-logFile", log]
+           "-gsJob", os.path.join(OUT, cfg["job"]), "-logFile", log]
     res = subprocess.run(cmd, timeout=3600)
     print(f"unity exited {res.returncode} (log: {log})")
+    return res.returncode
+
+
+def cmd_unity_live(cfg):
+    """Render the HLSL side in the Editor that already has the project open, through the Unity CLI."""
+    job = os.path.join(OUT, cfg["job"]).replace(os.sep, "/")
+    code = ('UnityEditor.AssetDatabase.Refresh(); '
+            f'return ConfusedGameDev.GlslStudies.Editor.GlslStudiesBatch.RenderParityJob("{job}");')
+    cmd = ["unity", "command", "script", "eval", "--caller", "plugin", "--skill", "unity-cli",
+           "--project-path", PROJECT_ROOT, "--timeout", "3600", code]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=3700, shell=os.name == "nt")
+    print((res.stdout or "").strip()[-3000:])
+    if res.returncode != 0:
+        print((res.stderr or "").strip()[-2000:])
     return res.returncode
 
 
@@ -357,7 +397,7 @@ def cmd_compare(cfg):
         lines.append(f"| {case['name']} | {gate} | {fmt_db(db)} | {fmt_db(st[0][0])} | {fmt_db(st[1][0])} | "
                      f"{fmt_db(st[2][0])} | {off} | {'pass' if ok else 'FAIL'} |")
     text = "\n".join(lines) + "\n"
-    with open(os.path.join(OUT, "report.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT, "report.md" if cfg["job"] == "job.json" else "report_partial.md"), "w", encoding="utf-8") as f:
         f.write(text)
     print(text)
     return rc
@@ -365,20 +405,23 @@ def cmd_compare(cfg):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["prepare", "reference", "unity", "compare", "all"])
+    ap.add_argument("command", choices=["prepare", "reference", "unity", "unity-live", "compare", "all", "all-live"])
     ap.add_argument("--unity", help="Unity editor executable")
+    ap.add_argument("--only", help="comma-separated words; only cases whose name contains one are run")
     a = ap.parse_args(argv)
-    cfg = load_cases()
+    cfg = load_cases(a.only)
     if a.command == "prepare":
         return cmd_prepare(cfg)
     if a.command == "reference":
         return cmd_reference(cfg)
     if a.command == "unity":
         return cmd_unity(cfg, a.unity)
+    if a.command == "unity-live":
+        return cmd_unity_live(cfg)
     if a.command == "compare":
         return cmd_compare(cfg)
     rc = cmd_prepare(cfg) or cmd_reference(cfg)
-    rc = rc or cmd_unity(cfg, a.unity)
+    rc = rc or (cmd_unity_live(cfg) if a.command == "all-live" else cmd_unity(cfg, a.unity))
     return rc or cmd_compare(cfg)
 
 

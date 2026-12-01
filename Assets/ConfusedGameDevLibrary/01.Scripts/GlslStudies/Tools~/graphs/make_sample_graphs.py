@@ -63,6 +63,31 @@ SAMPLES = [
 ]
 
 
+SPECS = os.path.join(HERE, "samples")
+
+
+def load_specs():
+    """Per-study sample specs: samples/<collection>/<stem>.json. Keys:
+         graph         "sculpt/Hammered Sample" (folder and name under Graphs/, no extension)
+         function      exported wrapper function in Nodes/<collection>/<stem>.Node.hlsl
+         wires         {study output parameter: fragment block}, e.g. {"normalTS": "NormalTS"}
+         blocks        constant block inputs, e.g. {"BaseColor": [0.5, 0.4, 0.3], "Smoothness": 0.4}
+         values        sample-specific node inputs, e.g. {"scale": 2.0} (node defaults stay upstream's)"""
+    out = []
+    for path in sorted(glob.glob(os.path.join(SPECS, "*", "*.json"))):
+        with open(path, encoding="utf-8") as f:
+            spec = json.load(f)
+        coll, stem = os.path.basename(os.path.dirname(path)), os.path.splitext(os.path.basename(path))[0]
+        out.append({
+            "graph": spec["graph"] + ".shadergraph",
+            "nodes": {"study": (os.path.join(NODES, coll, stem + ".Node.hlsl"), spec["function"])},
+            "wires": [("study", p, "block:" + b, None) for p, b in spec.get("wires", {}).items()],
+            "block_values": spec.get("blocks", {}),
+            "values": {"study": spec.get("values", {})},
+        })
+    return out
+
+
 def oid(*parts):
     return hashlib.md5("/".join(parts).encode()).hexdigest()
 
@@ -201,8 +226,11 @@ def build(sample, template):
         for s in b["m_Slots"]:
             slot = by_id[s["m_Id"]]
             name = b["m_SerializedDescriptor"].split(".")[-1]
-            if name in sample["block_values"] and isinstance(slot.get("m_Value"), (int, float)):
-                slot["m_Value"] = sample["block_values"][name]
+            if name in sample["block_values"]:
+                v = sample["block_values"][name]
+                if isinstance(slot.get("m_Value"), dict) != isinstance(v, list):
+                    raise SystemExit(f"{sample['graph']}: block value for {name} has the wrong shape")
+                slot["m_Value"] = dict(zip("xyzw", v)) if isinstance(v, list) else v
 
     name = sample["graph"]
     new_objs, slot_maps = [], {}
@@ -239,6 +267,7 @@ def build(sample, template):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--template", help="path to Shader Graph's 'Cross Pipeline/0_Lit Basic.shadergraph'")
+    ap.add_argument("--only", help="comma-separated words; only graphs whose path contains one are written")
     a = ap.parse_args()
     template = a.template
     if not template:
@@ -249,7 +278,10 @@ def main():
             raise SystemExit("pass --template (Lit Basic graph template not found in Library/PackageCache)")
         template = hits[0]
     tmpl = load_template(template)
-    for sample in SAMPLES:
+    only = [w for w in (a.only or "").split(",") if w]
+    for sample in SAMPLES + load_specs():
+        if only and not any(w in sample["graph"] for w in only):
+            continue
         path = os.path.join(GRAPHS, sample["graph"])
         os.makedirs(os.path.dirname(path), exist_ok=True)
         text = build(sample, tmpl)
