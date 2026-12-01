@@ -227,7 +227,7 @@ def cmd_sync(check):
     commit = upstream_commit()
     collections, changed, outputs = {}, [], {}
     errors = []
-    for key in cfg["studies"]:
+    for key in cfg["studies"] + cfg.get("scenes", []):
         cname, stem = key.split("/", 1)
         coll = collections.setdefault(cname, Collection(cname))
         try:

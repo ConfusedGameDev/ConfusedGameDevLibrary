@@ -157,7 +157,7 @@ float3 gs_ice_compressed_footprint_with_displaced_snow_shade(float2 screen)
     float2 drift = float2(0.12, 0.39);
     float high = 0.31;
     float low = high;
-    [loop] for (int i = 0; i < 42; i++)
+    [loop] for (int i = 0; i < GS_STEPS(42); i++)
     {
         low = high - 0.018;
         if (low <= gs_ice_compressed_footprint_with_displaced_snow_terrain(uv - low * drift))

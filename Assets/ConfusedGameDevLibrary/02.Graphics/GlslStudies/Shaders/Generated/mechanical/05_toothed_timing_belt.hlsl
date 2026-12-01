@@ -183,7 +183,7 @@ float gs_mechanical_toothed_timing_belt_visibility(float3 p)
     float3 light = normalize(float3(-0.64, -0.51, 1.2));
     float shadow = 1.0;
     float t = 0.024;
-    [loop] for (int j = 0; j < 38; j++)
+    [loop] for (int j = 0; j < GS_STEPS(38); j++)
     {
         float d = gs_mechanical_toothed_timing_belt_scene(p + t * light).x;
         shadow = min(shadow, 5.0 * d / t);
@@ -199,7 +199,7 @@ float gs_mechanical_toothed_timing_belt_visibility(float3 p)
 float3 gs_mechanical_toothed_timing_belt_nearbyReflection(float3 p, float3 ray, float3 environment)
 {
     float t = 0.015;
-    [loop] for (int k = 0; k < 32; k++)
+    [loop] for (int k = 0; k < GS_STEPS(32); k++)
     {
         float3 q = p + ray * t;
         float2 h = gs_mechanical_toothed_timing_belt_scene(q);
@@ -253,7 +253,7 @@ float3 gs_mechanical_toothed_timing_belt_render(float2 samplePos)
     float t = max(0.0, max(enter.x, max(enter.y, enter.z)));
     float stop = min(floorT, min(leave.x, min(leave.y, leave.z)));
     float2 hit = float2(1.0, 0.0);
-    [loop] for (int k = 0; k < 140; k++)
+    [loop] for (int k = 0; k < GS_STEPS(140); k++)
     {
         if (t > stop)
         {

@@ -126,7 +126,7 @@ float3 gs_ice_refrozen_granular_crust_shade(float2 screen)
     float2 drift = float2(0.16, 1.37);
     float high = 0.42;
     float low = high;
-    [loop] for (int i = 0; i < 48; i++)
+    [loop] for (int i = 0; i < GS_STEPS(48); i++)
     {
         low = high - 0.017;
         if (low <= gs_ice_refrozen_granular_crust_profile(uv - low * drift))

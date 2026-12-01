@@ -116,7 +116,7 @@ float gs_print_corrugated_cardboard_cutaway_field(float3 p, out int part)
 float gs_print_corrugated_cardboard_cutaway_march(float3 o, float3 d, float cap, out int part)
 {
     float t = 0.0;
-    [loop] for (int i = 0; i < 190; i++)
+    [loop] for (int i = 0; i < GS_STEPS(190); i++)
     {
         float3 p = o + d * t;
         float dist = max(gs_print_corrugated_cardboard_cutaway_field(p, part), max(p.y - 0.355, -0.215 - p.y));

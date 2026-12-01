@@ -5,6 +5,7 @@ Shader "Hidden/GlslStudies/Parity/wear_05_copper_verdigris_runoff"
     {
         _Resolution ("Resolution", Vector) = (512, 512, 0, 0)
         _ProbeTime ("Time", Float) = 0
+        _Tile ("Tile (uv scale, offset)", Vector) = (1, 1, 0, 0)
     }
     SubShader
     {
@@ -20,6 +21,7 @@ Shader "Hidden/GlslStudies/Parity/wear_05_copper_verdigris_runoff"
 
             float4 _Resolution;
             float _ProbeTime;
+            float4 _Tile;
 
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
 
@@ -27,7 +29,7 @@ Shader "Hidden/GlslStudies/Parity/wear_05_copper_verdigris_runoff"
             {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
-                o.uv = v.texcoord;
+                o.uv = v.texcoord * _Tile.xy + _Tile.zw;
                 return o;
             }
 

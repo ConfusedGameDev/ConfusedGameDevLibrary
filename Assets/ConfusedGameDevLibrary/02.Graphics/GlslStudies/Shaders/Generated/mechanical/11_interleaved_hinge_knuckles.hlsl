@@ -250,7 +250,7 @@ float gs_mechanical_interleaved_hinge_knuckles_shadow(float3 p, float3 l)
     }
     float t = max(0.018, start);
     float visible = 1.0;
-    [loop] for (int i = 0; i < 76; i++)
+    [loop] for (int i = 0; i < GS_STEPS(76); i++)
     {
         if (t > end)
         {
@@ -309,7 +309,7 @@ float3 gs_mechanical_interleaved_hinge_knuckles_renderSample(float2 screen)
     if (gs_mechanical_interleaved_hinge_knuckles_interval(ro, rd, 0.0, nearT, farT))
     {
         t = nearT;
-        [loop] for (int i = 0; i < 156; i++)
+        [loop] for (int i = 0; i < GS_STEPS(156); i++)
         {
             if (t > min(floorT, farT))
             {

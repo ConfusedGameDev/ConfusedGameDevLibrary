@@ -208,7 +208,7 @@ void gs_plants_buttress_root_flare_main()
     float last = z;
     bool landed = false;
     bool wood = false;
-    [loop] for (int i = 0; i < 155; i++)
+    [loop] for (int i = 0; i < GS_STEPS(155); i++)
     {
         float3 p = gs_plants_buttress_root_flare_unproject(uv, z);
         float bark = gs_plants_buttress_root_flare_tree(p);

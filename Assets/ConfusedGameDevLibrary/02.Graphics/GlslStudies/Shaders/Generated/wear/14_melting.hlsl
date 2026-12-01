@@ -173,7 +173,7 @@ float3 gs_wear_melting_sampleScene(float2 uv, float melt)
     float3 ray = gs_wear_melting_cameraRay(uv, eye, float3(0.025, 0.29, 0), 0.253);
     float floorT = -eye.y / min(ray.y, -0.001);
     float t = max(0.0, length(eye) - 1.20);
-    [loop] for (int i = 0; i < 66; i++)
+    [loop] for (int i = 0; i < GS_STEPS(66); i++)
     {
         float d = gs_wear_melting_ice(eye + ray * t, melt);
         if (d < 0.0006 || t >= floorT || t > 6.0)
@@ -190,7 +190,7 @@ float3 gs_wear_melting_sampleScene(float2 uv, float melt)
     float3 normal = gs_wear_melting_iceNormal(hit, melt);
     float3 insideRay = refract(ray, normal, 1.0 / 1.309);
     float travel = 0.005;
-    [loop] for (int i = 0; i < 78; i++)
+    [loop] for (int i = 0; i < GS_STEPS(78); i++)
     {
         float depth = -gs_wear_melting_ice(hit + travel * insideRay, melt);
         if (depth < 0.0004)
@@ -206,7 +206,7 @@ float3 gs_wear_melting_sampleScene(float2 uv, float melt)
     {
         float3 bounce = reflect(insideRay, -exitN);
         float span = 0.005;
-        [loop] for (int i = 0; i < 40; i++)
+        [loop] for (int i = 0; i < GS_STEPS(40); i++)
         {
             float depth = -gs_wear_melting_ice(exitAt + bounce * span, melt);
             if (depth < 0.0007)

@@ -2,7 +2,7 @@
 
 Upstream: `gokayfem/glsl-studies` @ `913ad1cca33ddd114e77fb6083ac20e2c9250603`
 
-Upstream lib studies: 430. Generated files: 141.
+Upstream lib studies: 430. Generated files: 213.
 
 ## New studies (0)
 

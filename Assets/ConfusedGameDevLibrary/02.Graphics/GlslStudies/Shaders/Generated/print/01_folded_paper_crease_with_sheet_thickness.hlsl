@@ -133,7 +133,7 @@ float gs_print_folded_paper_crease_with_sheet_thickness_sheet(float3 p)
 float gs_print_folded_paper_crease_with_sheet_thickness_traceStock(float3 o, float3 d, float limit)
 {
     float t = 0.0;
-    [loop] for (int j = 0; j < 140; j++)
+    [loop] for (int j = 0; j < GS_STEPS(140); j++)
     {
         float dist = gs_print_folded_paper_crease_with_sheet_thickness_sheet(o + t * d);
         if (dist < 0.00042 || t > limit)

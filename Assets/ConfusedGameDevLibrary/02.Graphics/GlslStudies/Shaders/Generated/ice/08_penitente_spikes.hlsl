@@ -179,7 +179,7 @@ gs_ice_penitente_spikes_Hit gs_ice_penitente_spikes_traceField(float3 ro, float3
 {
     gs_ice_penitente_spikes_Hit hit = make_gs_ice_penitente_spikes_Hit(maximum, float3(0, 0, 1), ((float3)0), -1.0);
     float row = floor(ro.y);
-    [loop] for (int j = 0; j < 42; j++)
+    [loop] for (int j = 0; j < GS_STEPS(42); j++)
     {
         if (j >= steps)
         {
@@ -213,11 +213,21 @@ float3 gs_ice_penitente_spikes_horizon(float3 rd)
     return lerp(mountain, sky, smoothstep(-0.0015, 0.0015, above));
 }
 
+static bool gs_ice_penitente_spikes_gsRayOverride;   // set by gs_ice_penitente_spikes_sceneImage: replace the study's camera ray
+static float3 gs_ice_penitente_spikes_gsRo;
+static float3 gs_ice_penitente_spikes_gsRd;
+static float gs_ice_penitente_spikes_gsT;            // hit distance along the ray, -1 if the study does not report one
+static bool gs_ice_penitente_spikes_gsHit;
 void gs_ice_penitente_spikes_main()
 {
     float2 uv = gs_ice_penitente_spikes_sceneCoord();
     float3 ro = float3(0.41, -2.53, 1.97);
     float3 rd = normalize(float3(uv.x * 0.67, 1.0, -0.215 + 0.49 * uv.y));
+    if (gs_ice_penitente_spikes_gsRayOverride)
+    {
+        ro = gs_ice_penitente_spikes_gsRo;
+        rd = gs_ice_penitente_spikes_gsRd;
+    }
     float ground = rd.z < -0.001 ? -ro.z / rd.z : 90.0;
     gs_ice_penitente_spikes_Hit h = gs_ice_penitente_spikes_traceField(ro, rd, min(ground, 45.0), 42);
     if (h.seed < 0.0 && ground > 44.0)
@@ -257,6 +267,23 @@ void gs_ice_penitente_spikes_mainImage(float2 fragCoord, float2 resolution, floa
     gs_ice_penitente_spikes_uResolution = resolution;
     gs_ice_penitente_spikes_main();
     fragColor = gs_ice_penitente_spikes_fragColor;
+}
+
+// gs-scene: ray
+// The study's picture along a host-supplied ray (study space, rd normalised). hitT is the distance
+// to the surface when `hit`; hitT < 0 means the study does not report depth.
+void gs_ice_penitente_spikes_sceneImage(float3 ro, float3 rd, float2 fragCoord, float2 resolution, float time,
+    out float4 fragColor, out float hitT, out bool hit)
+{
+    gs_ice_penitente_spikes_gsRayOverride = true;
+    gs_ice_penitente_spikes_gsRo = ro;
+    gs_ice_penitente_spikes_gsRd = rd;
+    gs_ice_penitente_spikes_gsT = -1.0;
+    gs_ice_penitente_spikes_gsHit = false;
+    gs_ice_penitente_spikes_mainImage(fragCoord, resolution, time, fragColor);
+    hitT = gs_ice_penitente_spikes_gsT;
+    hit = gs_ice_penitente_spikes_gsHit;
+    gs_ice_penitente_spikes_gsRayOverride = false;
 }
 
 #endif // GLSL_STUDIES_ICE_08_PENITENTE_SPIKES_INCLUDED

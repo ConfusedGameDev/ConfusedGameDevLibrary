@@ -22,4 +22,10 @@ float glsl_setc(inout float2 v, int i, float x) { v = float2(i == 0 ? x : v.x, i
 float glsl_setc(inout float3 v, int i, float x) { v = float3(i == 0 ? x : v.x, i == 1 ? x : v.y, i == 2 ? x : v.z); return x; }
 float glsl_setc(inout float4 v, int i, float x) { v = float4(i == 0 ? x : v.x, i == 1 ? x : v.y, i == 2 ? x : v.z, i == 3 ? x : v.w); return x; }
 
+// Step count of a study's march loop. A scene shader may define GS_STEPS before including a study to trade
+// quality for speed; the identity keeps upstream's budget.
+#ifndef GS_STEPS
+#define GS_STEPS(n) (n)
+#endif
+
 #endif // GLSL_STUDIES_COMPAT_INCLUDED

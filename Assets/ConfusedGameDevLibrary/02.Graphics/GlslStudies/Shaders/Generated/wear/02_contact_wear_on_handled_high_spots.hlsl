@@ -112,7 +112,7 @@ float3 gs_wear_contact_wear_on_handled_high_spots_study(float2 p)
     float3 up = cross(view, right);
     float3 ro = view * 2.7 + right * uv.x * 0.94 + up * uv.y * 0.94;
     float travel = 0.0;
-    [loop] for (int i = 0; i < 78; i++)
+    [loop] for (int i = 0; i < GS_STEPS(78); i++)
     {
         float d = gs_wear_contact_wear_on_handled_high_spots_scene(ro - travel * view);
         if (d < 0.00055)
@@ -126,7 +126,7 @@ float3 gs_wear_contact_wear_on_handled_high_spots_study(float2 p)
     float3 light = normalize(float3(-0.65, 0.72, 1.0));
     float shadow = 1.0;
     float walk = 0.009;
-    [loop] for (int i = 0; i < 28; i++)
+    [loop] for (int i = 0; i < GS_STEPS(28); i++)
     {
         float d = gs_wear_contact_wear_on_handled_high_spots_scene(hit + n * 0.003 + light * walk);
         shadow = min(shadow, 8.0 * d / walk);

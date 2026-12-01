@@ -1296,11 +1296,107 @@ class Transpiler:
             self.emit(head + ";")
             self.scopes.pop()
             return
-        self.emit(head)
-        self.emit_block(fd.body, new_scope=False)
+        if self.u.kind == "standalone" and fd.name == "main" and not fd.params:
+            self.emit_scene_main(fd, head)
+        else:
+            self.emit(head)
+            self.emit_block(fd.body, new_scope=False)
         self.scopes.pop()
         self.emit()
         self.cur_func = None
+
+    # ------------------------------------------------------------------ scene hooks (Tier C)
+    def _assigns(self, node, name):
+        """True if `node` declares-with-initialiser or assigns the plain variable `name` anywhere inside."""
+        if isinstance(node, VarDecl):
+            return node.name == name and node.init is not None
+        if isinstance(node, Assign) and isinstance(node.target, Ident) and node.target.name == name:
+            return True
+        if isinstance(node, Assign) and isinstance(node.target, Member):
+            o = node.target
+            while isinstance(o, Member):
+                o = o.obj
+            if isinstance(o, Ident) and o.name == name:
+                return True
+        if isinstance(node, Call) and any(isinstance(a, Ident) and a.name == name for a in node.args):
+            return True   # possibly an out parameter (setupCamera(mode, ro, ta, focal))
+        if isinstance(node, Node):
+            for v in vars(node).values():
+                if isinstance(v, Node) and self._assigns(v, name):
+                    return True
+                if isinstance(v, (list, tuple)) and any(self._assigns(x, name) for x in v if isinstance(x, Node)):
+                    return True
+        return False
+
+    def _has_return(self, node):
+        if isinstance(node, Jump) and node.kind == "return":
+            return True
+        if isinstance(node, Node):
+            for v in vars(node).values():
+                if isinstance(v, Node) and self._has_return(v):
+                    return True
+                if isinstance(v, (list, tuple)) and any(self._has_return(x) for x in v if isinstance(x, Node)):
+                    return True
+        return False
+
+    def emit_scene_main(self, fd, head):
+        """main() of a standalone study, with hooks for hosting a raymarched study on a proxy mesh.
+
+        Ray hook: if main() has top-level `vec3 ro` and `vec3 rd`, the host can replace the study's camera
+        ray right after both are first set. Depth hook: if it also has top-level `float t` and `bool hit`
+        and never returns early, their final values are exported. With the override off (the default) the
+        function is exactly upstream's main()."""
+        p = self.u.prefix
+        stmts = fd.body.stmts
+        top = {}
+        for s in stmts:
+            if isinstance(s, DeclStmt):
+                for d in s.decls:
+                    top.setdefault(d.name, d.type)
+        v3 = vec("float", 3)
+        ro_name = next((n for n in ("ro", "camPos", "rayOrigin") if top.get(n) == v3), None)
+        rd_name = next((n for n in ("rd", "rayDir") if top.get(n) == v3), None)
+        ray = ro_name is not None and rd_name is not None
+        inject_at = -1
+        if ray:
+            first = {}
+            for i, s in enumerate(stmts):
+                for n in (ro_name, rd_name):
+                    if n not in first and self._assigns(s, n):
+                        first[n] = i
+            if len(first) == 2:
+                inject_at = max(first.values())
+            else:
+                ray = False
+        has_t = ray and top.get("t") == FLOAT and not self._has_return(fd.body)
+        depth = has_t and (top.get("hit") == BOOL or top.get("tMax") == FLOAT)
+        self.scene = {"ray": ray, "depth": depth}
+        if ray:
+            self.emit(f"static bool {p}gsRayOverride;   // set by {p}sceneImage: replace the study's camera ray")
+            self.emit(f"static float3 {p}gsRo;")
+            self.emit(f"static float3 {p}gsRd;")
+            self.emit(f"static float {p}gsT;            // hit distance along the ray, -1 if the study does not report one")
+            self.emit(f"static bool {p}gsHit;")
+        self.emit(head)
+        self.emit("{")
+        self.indent += 1
+        for i, s in enumerate(stmts):
+            self.emit_stmt(s)
+            if i == inject_at:
+                ro, rd = self.lookup_var(ro_name).hname, self.lookup_var(rd_name).hname
+                self.emit(f"if ({p}gsRayOverride)")
+                self.emit("{")
+                self.emit(f"    {ro} = {p}gsRo;")
+                self.emit(f"    {rd} = {p}gsRd;")
+                self.emit("}")
+        if depth:
+            self.emit(f"{p}gsT = {self.lookup_var('t').hname};")
+            if top.get("hit") == BOOL:
+                self.emit(f"{p}gsHit = {self.lookup_var('hit').hname};")
+            else:
+                self.emit(f"{p}gsHit = {self.lookup_var('t').hname} < {self.lookup_var('tMax').hname};")
+        self.indent -= 1
+        self.emit("}")
 
     def emit_entry(self):
         """Entry point for a standalone study: explicit fragCoord / resolution / time parameters."""
@@ -1326,6 +1422,19 @@ class Transpiler:
         lines.append(f"    {p}main();")
         lines.append(f"    fragColor = {out[0].hname};")
         lines.append("}")
+        scene = getattr(self, "scene", None) or {}
+        if scene.get("ray"):
+            lines += ["",
+                      f"// gs-scene: ray{' depth' if scene.get('depth') else ''}",
+                      f"// The study's picture along a host-supplied ray (study space, rd normalised). hitT is the distance",
+                      f"// to the surface when `hit`; hitT < 0 means the study does not report depth.",
+                      f"void {p}sceneImage(float3 ro, float3 rd, float2 fragCoord, float2 resolution, float time,",
+                      f"    out float4 fragColor, out float hitT, out bool hit)", "{",
+                      f"    {p}gsRayOverride = true;", f"    {p}gsRo = ro;", f"    {p}gsRd = rd;",
+                      f"    {p}gsT = -1.0;", f"    {p}gsHit = false;",
+                      f"    {p}mainImage(fragCoord, resolution, time, fragColor);",
+                      f"    hitT = {p}gsT;", f"    hit = {p}gsHit;",
+                      f"    {p}gsRayOverride = false;", "}"]
         for ln in lines:
             self.emit(ln)
         self.emit()
@@ -1423,6 +1532,12 @@ class Transpiler:
                 cond = c.text
             inc = self.stmt_expr(s.inc) if s.inc is not None else ""
             attr = "[loop] " if self.loop_breaks(s.body) else ""
+            sc = s.cond
+            if (attr and self.u.kind == "standalone" and isinstance(sc, Binary) and sc.op == "<"
+                    and isinstance(sc.a, Ident) and isinstance(sc.b, Num) and re.fullmatch(r"\d+", sc.b.text)
+                    and int(sc.b.text) >= 24):
+                # march loops: GS_STEPS is the identity unless a scene shader lowers it (quality levels)
+                cond = f"{self.expr(sc.a).text} < GS_STEPS({sc.b.text})"
             self.emit(f"{attr}for ({init}; {cond}; {inc})")
             self.emit_sub(s.body)
             self.scopes.pop()

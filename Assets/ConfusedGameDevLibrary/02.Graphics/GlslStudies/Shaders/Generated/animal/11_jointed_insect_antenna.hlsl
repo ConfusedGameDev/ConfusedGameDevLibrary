@@ -236,7 +236,7 @@ float gs_animal_jointed_insect_antenna_visibility(float3 p, float3 light, float 
 {
     float travel = bias;
     float illumination = 1.0;
-    [loop] for (int j = 0; j < 28; j++)
+    [loop] for (int j = 0; j < GS_STEPS(28); j++)
     {
         float clearance = gs_animal_jointed_insect_antenna_field(p + light * travel).x;
         illumination = min(illumination, 13.0 * max(0.0, clearance) / travel);
@@ -258,7 +258,7 @@ float3 gs_animal_jointed_insect_antenna_traceScene(float2 uv, float3 eye, float3
     view = normalize(origin - target - zoom * (uv.x * right + uv.y * up));
     float travel = 0.0;
     float2 hit = float2(1.0, 0.0);
-    [loop] for (int i = 0; i < 210; i++)
+    [loop] for (int i = 0; i < GS_STEPS(210); i++)
     {
         hit = gs_animal_jointed_insect_antenna_field(origin - view * travel);
         if (hit.x < 0.0008 || travel > 13.0)

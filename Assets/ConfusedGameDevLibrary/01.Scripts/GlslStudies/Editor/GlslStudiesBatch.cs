@@ -228,11 +228,8 @@ namespace ConfusedGameDev.GlslStudies.Editor
                     var mat = new Material(shader);
                     mat.SetVector("_Resolution", new Vector4(item.width, item.height, 0, 0));
                     mat.SetFloat("_ProbeTime", item.time);
-                    var rt = new RenderTexture(item.width, item.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
-                    Graphics.Blit(null, rt, mat);
                     Directory.CreateDirectory(Path.GetDirectoryName(item.output));
-                    Save(rt, item.output, linear: true);
-                    rt.Release();
+                    SaveTiled(mat, item.width, item.height, item.output);
                     UnityEngine.Object.DestroyImmediate(mat);
                     Debug.Log($"[GLSL Studies] parity render {item.shader} -> {item.output}");
                 }
@@ -263,8 +260,9 @@ namespace ConfusedGameDev.GlslStudies.Editor
                     var mat = new Material(shader);
                     mat.SetVector("_Resolution", new Vector4(item.width, item.height, 0, 0));
                     mat.SetFloat("_ProbeTime", item.time);
-                    var rt = new RenderTexture(item.width, item.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
-                    Graphics.Blit(null, rt, mat);
+                    var first = RenderTexture.GetTemporary(8, 8, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+                    Graphics.Blit(null, first, mat);   // compiles the shader so its messages are available
+                    RenderTexture.ReleaseTemporary(first);
                     var errs = ShaderUtil.GetShaderMessages(shader)
                         .Where(m => m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error)
                         .Select(m => $"{item.shader}: {m.message} ({m.file}:{m.line})").Distinct().ToList();
@@ -275,10 +273,9 @@ namespace ConfusedGameDev.GlslStudies.Editor
                     else
                     {
                         Directory.CreateDirectory(Path.GetDirectoryName(item.output));
-                        Save(rt, item.output, linear: true);
+                        SaveTiled(mat, item.width, item.height, item.output);
                         done++;
                     }
-                    rt.Release();
                     UnityEngine.Object.DestroyImmediate(mat);
                 }
             }
@@ -290,6 +287,34 @@ namespace ConfusedGameDev.GlslStudies.Editor
         }
 
         // ------------------------------------------------------------------ helpers
+
+        /// <summary>
+        /// Renders a parity material tile by tile (the shader's _Tile maps each tile's UVs) and saves the PNG.
+        /// One whole-frame draw of a heavy raymarched study can run long enough for Windows to reset the GPU.
+        /// </summary>
+        static void SaveTiled(Material mat, int width, int height, string file)
+        {
+            const int tile = 64;
+            int nx = Mathf.Max(1, width / tile), ny = Mathf.Max(1, height / tile);
+            int tw = width / nx, th = height / ny;
+            var rt = RenderTexture.GetTemporary(tw, th, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            var tex = new Texture2D(tw * nx, th * ny, TextureFormat.RGBA32, false, true);
+            var prev = RenderTexture.active;
+            for (int y = 0; y < ny; y++)
+            {
+                for (int x = 0; x < nx; x++)
+                {
+                    mat.SetVector("_Tile", new Vector4(1f / nx, 1f / ny, x / (float)nx, y / (float)ny));
+                    Graphics.Blit(null, rt, mat);
+                    RenderTexture.active = rt;
+                    tex.ReadPixels(new Rect(0, 0, tw, th), x * tw, y * th);
+                }
+            }
+            RenderTexture.active = prev;
+            RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(file, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
 
         static void Save(RenderTexture rt, string file, bool linear)
         {

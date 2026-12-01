@@ -201,7 +201,7 @@ float gs_animal_snake_scales_visibility(float3 p, float3 light, float bias)
 {
     float travel = bias;
     float illumination = 1.0;
-    [loop] for (int j = 0; j < 28; j++)
+    [loop] for (int j = 0; j < GS_STEPS(28); j++)
     {
         float clearance = gs_animal_snake_scales_field(p + light * travel).x;
         illumination = min(illumination, 13.0 * max(0.0, clearance) / travel);
@@ -222,7 +222,7 @@ float3 gs_animal_snake_scales_traceScene(float2 uv, float3 eye, float3 target, f
     float3 origin = target + view * 3.7 + zoom * (uv.x * right + uv.y * up);
     float travel = 0.0;
     float2 hit = float2(1.0, 0.0);
-    [loop] for (int i = 0; i < 210; i++)
+    [loop] for (int i = 0; i < GS_STEPS(210); i++)
     {
         hit = gs_animal_snake_scales_field(origin - view * travel);
         if (hit.x < 0.0008 || travel > 13.0)

@@ -536,6 +536,350 @@
       "sha1": "319a252e5ba7c71a0c4652aed1b606f5f5aabc9e",
       "source": "animal/lib/13_fish_scales.glsl"
     },
+    "deformation/04_euler_buckling_thin_strip": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "deformation/04_euler_buckling_thin_strip.hlsl",
+      "prefix": "gs_deformation_euler_buckling_thin_strip_",
+      "sha1": "edc8b855d0f9ebca3dc22512d1ec3b39a959478d",
+      "source": "deformation/lib/04_euler_buckling_thin_strip.glsl"
+    },
+    "deformation/05_crumpled_foil_developable_ridges": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "deformation/05_crumpled_foil_developable_ridges.hlsl",
+      "prefix": "gs_deformation_crumpled_foil_developable_ridges_",
+      "sha1": "6e243b8dc2c86bce83afc4a428dcef816aa03e76",
+      "source": "deformation/lib/05_crumpled_foil_developable_ridges.glsl"
+    },
+    "deformation/06_tensile_necking_and_luders_bands": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "deformation/06_tensile_necking_and_luders_bands.hlsl",
+      "prefix": "gs_deformation_tensile_necking_and_luders_bands_",
+      "sha1": "dc3e54fa28e47257c977aa3d61b197fed8226d55",
+      "source": "deformation/lib/06_tensile_necking_and_luders_bands.glsl"
+    },
+    "deformation/07_tearing_membrane_crack_tip": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "deformation/07_tearing_membrane_crack_tip.hlsl",
+      "prefix": "gs_deformation_tearing_membrane_crack_tip_",
+      "sha1": "efc12706dba407d3d0dc5c6960aa8e07106f5528",
+      "source": "deformation/lib/07_tearing_membrane_crack_tip.glsl"
+    },
+    "deformation/09_hertzian_indentation_rim_pileup": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "deformation/09_hertzian_indentation_rim_pileup.hlsl",
+      "prefix": "gs_deformation_hertzian_indentation_rim_pileup_",
+      "sha1": "33052cf2b8d4b31cb56240a75b926c889b93fb77",
+      "source": "deformation/lib/09_hertzian_indentation_rim_pileup.glsl"
+    },
+    "deformation/10_miura_ori_origami_tessellation": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "deformation/10_miura_ori_origami_tessellation.hlsl",
+      "prefix": "gs_deformation_miura_ori_origami_tessellation_",
+      "sha1": "e99545e15daf5c0f5fd6170c23258f74b829cb1c",
+      "source": "deformation/lib/10_miura_ori_origami_tessellation.glsl"
+    },
+    "electronics/01_rgb_oled_pentile_subpixel_matrix": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "electronics/01_rgb_oled_pentile_subpixel_matrix.hlsl",
+      "prefix": "gs_electronics_rgb_oled_pentile_subpixel_matrix_",
+      "sha1": "53e6b99499613fc9f92fb25f4b9ec879629dab29",
+      "source": "electronics/lib/01_rgb_oled_pentile_subpixel_matrix.glsl"
+    },
+    "electronics/02_crt_aperture_grille_phosphor_stripes": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "electronics/02_crt_aperture_grille_phosphor_stripes.hlsl",
+      "prefix": "gs_electronics_crt_aperture_grille_phosphor_stripes_",
+      "sha1": "d10d468a4e1e332470f9bb04fefdfa6399417995",
+      "source": "electronics/lib/02_crt_aperture_grille_phosphor_stripes.glsl"
+    },
+    "electronics/03_pcb_solder_mask_and_copper_traces": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "electronics/03_pcb_solder_mask_and_copper_traces.hlsl",
+      "prefix": "gs_electronics_pcb_solder_mask_and_copper_traces_",
+      "sha1": "88f82f37f66f647cf03953e072ac7e507a627c13",
+      "source": "electronics/lib/03_pcb_solder_mask_and_copper_traces.glsl"
+    },
+    "electronics/04_silicon_wafer_die_diffraction": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "electronics/04_silicon_wafer_die_diffraction.hlsl",
+      "prefix": "gs_electronics_silicon_wafer_die_diffraction_",
+      "sha1": "e930dcd02f7fc3bcabf58280baf2f14a4b33576b",
+      "source": "electronics/lib/04_silicon_wafer_die_diffraction.glsl"
+    },
+    "electronics/05_e_ink_microcapsule_stipple": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "electronics/05_e_ink_microcapsule_stipple.hlsl",
+      "prefix": "gs_electronics_e_ink_microcapsule_stipple_",
+      "sha1": "682a51af04dc1105376e1f328005ece4cacc5bf6",
+      "source": "electronics/lib/05_e_ink_microcapsule_stipple.glsl"
+    },
+    "electronics/07_monocrystalline_solar_cell_grid": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "electronics/07_monocrystalline_solar_cell_grid.hlsl",
+      "prefix": "gs_electronics_monocrystalline_solar_cell_grid_",
+      "sha1": "34e2c0dc770780f782fc58bfec9c67a1257df95d",
+      "source": "electronics/lib/07_monocrystalline_solar_cell_grid.glsl"
+    },
+    "electronics/09_vfd_vacuum_fluorescent_segments": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "electronics/09_vfd_vacuum_fluorescent_segments.hlsl",
+      "prefix": "gs_electronics_vfd_vacuum_fluorescent_segments_",
+      "sha1": "0ee7bd3ffe42fee296af999d107adef4902c3937",
+      "source": "electronics/lib/09_vfd_vacuum_fluorescent_segments.glsl"
+    },
+    "electronics/10_fiber_optic_faceplate_bundle": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "electronics/10_fiber_optic_faceplate_bundle.hlsl",
+      "prefix": "gs_electronics_fiber_optic_faceplate_bundle_",
+      "sha1": "a0b3e43da0e57c8d47361e736129f29dc95d296c",
+      "source": "electronics/lib/10_fiber_optic_faceplate_bundle.glsl"
+    },
+    "foams/01_soap_suds_plateau_borders": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "foams/01_soap_suds_plateau_borders.hlsl",
+      "prefix": "gs_foams_soap_suds_plateau_borders_",
+      "sha1": "0fb090d7499c12418db63804868966866739bebd",
+      "source": "foams/lib/01_soap_suds_plateau_borders.glsl"
+    },
+    "foams/02_breaking_sea_foam_lace_web": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "foams/02_breaking_sea_foam_lace_web.hlsl",
+      "prefix": "gs_foams_breaking_sea_foam_lace_web_",
+      "sha1": "61e3dae7eea057ccdf0545f4cd3ef448bcab4425",
+      "source": "foams/lib/02_breaking_sea_foam_lace_web.glsl"
+    },
+    "foams/03_open_cell_polyurethane_sponge": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "foams/03_open_cell_polyurethane_sponge.hlsl",
+      "prefix": "gs_foams_open_cell_polyurethane_sponge_",
+      "sha1": "858c328373644df44ee7612b8ff19df13400dc56",
+      "source": "foams/lib/03_open_cell_polyurethane_sponge.glsl"
+    },
+    "foams/04_volcanic_pumice_vesicles": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "foams/04_volcanic_pumice_vesicles.hlsl",
+      "prefix": "gs_foams_volcanic_pumice_vesicles_",
+      "sha1": "3b2bb899a104ba206411fd2ffacf44337c66f384",
+      "source": "foams/lib/04_volcanic_pumice_vesicles.glsl"
+    },
+    "foams/05_natural_cork_lenticels_and_cells": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "foams/05_natural_cork_lenticels_and_cells.hlsl",
+      "prefix": "gs_foams_natural_cork_lenticels_and_cells_",
+      "sha1": "388221ff8d8894335bf01934e009c1be96220f44",
+      "source": "foams/lib/05_natural_cork_lenticels_and_cells.glsl"
+    },
+    "foams/06_silica_aerogel_rayleigh_haze": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "foams/06_silica_aerogel_rayleigh_haze.hlsl",
+      "prefix": "gs_foams_silica_aerogel_rayleigh_haze_",
+      "sha1": "99e5217fd998922fdd244722484261ef773bffc7",
+      "source": "foams/lib/06_silica_aerogel_rayleigh_haze.glsl"
+    },
+    "foams/07_polystyrene_expanded_bead_foam": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "foams/07_polystyrene_expanded_bead_foam.hlsl",
+      "prefix": "gs_foams_polystyrene_expanded_bead_foam_",
+      "sha1": "7b4ff3e2b29b0ed10039b5c297b85b7e5ab1c470",
+      "source": "foams/lib/07_polystyrene_expanded_bead_foam.glsl"
+    },
+    "foams/08_oil_in_water_emulsion_droplets": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "foams/08_oil_in_water_emulsion_droplets.hlsl",
+      "prefix": "gs_foams_oil_in_water_emulsion_droplets_",
+      "sha1": "816446e04d4e5ee5f87c1dff0e14a26974bb9bb1",
+      "source": "foams/lib/08_oil_in_water_emulsion_droplets.glsl"
+    },
+    "foams/09_acoustic_wedge_micro_foam": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "foams/09_acoustic_wedge_micro_foam.hlsl",
+      "prefix": "gs_foams_acoustic_wedge_micro_foam_",
+      "sha1": "4925868b4a6ffbc121df313aa737788f9be90feb",
+      "source": "foams/lib/09_acoustic_wedge_micro_foam.glsl"
+    },
+    "foams/10_cappuccino_microfoam_drainage": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "foams/10_cappuccino_microfoam_drainage.hlsl",
+      "prefix": "gs_foams_cappuccino_microfoam_drainage_",
+      "sha1": "b4e918f3dbff763a51614c29a448ad94913d93a8",
+      "source": "foams/lib/10_cappuccino_microfoam_drainage.glsl"
+    },
+    "food/02_laminated_croissant_pastry_layers": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "food/02_laminated_croissant_pastry_layers.hlsl",
+      "prefix": "gs_food_laminated_croissant_pastry_layers_",
+      "sha1": "9597d6d875bc7d8721f2991ddbd56d1acd3252e3",
+      "source": "food/lib/02_laminated_croissant_pastry_layers.glsl"
+    },
+    "food/06_espresso_crema_and_latte_art": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "food/06_espresso_crema_and_latte_art.hlsl",
+      "prefix": "gs_food_espresso_crema_and_latte_art_",
+      "sha1": "9d950338c9936a63b5a1b8cbb2c0427697bb699f",
+      "source": "food/lib/06_espresso_crema_and_latte_art.glsl"
+    },
+    "food/07_caramelized_creme_brulee_crack": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "food/07_caramelized_creme_brulee_crack.hlsl",
+      "prefix": "gs_food_caramelized_creme_brulee_crack_",
+      "sha1": "e5884a1dbe0fdedb91c4cd7f37d3629230cb9d40",
+      "source": "food/lib/07_caramelized_creme_brulee_crack.glsl"
+    },
+    "food/09_crystallized_rock_candy_stick": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "food/09_crystallized_rock_candy_stick.hlsl",
+      "prefix": "gs_food_crystallized_rock_candy_stick_",
+      "sha1": "eebe0c8c6728d4a534daf602906dd6d708f6d7d7",
+      "source": "food/lib/09_crystallized_rock_candy_stick.glsl"
+    },
+    "food/10_deep_fried_blistered_batter": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "food/10_deep_fried_blistered_batter.hlsl",
+      "prefix": "gs_food_deep_fried_blistered_batter_",
+      "sha1": "71bc501a8c0e7afa78f9b07a7dc5d5fca8ee22c9",
+      "source": "food/lib/10_deep_fried_blistered_batter.glsl"
+    },
+    "fungi_marine/01_morel_mushroom_honeycomb_cap": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "fungi_marine/01_morel_mushroom_honeycomb_cap.hlsl",
+      "prefix": "gs_fungi_marine_morel_mushroom_honeycomb_cap_",
+      "sha1": "3218253492e55ad22efbce068117389356da3dc5",
+      "source": "fungi_marine/lib/01_morel_mushroom_honeycomb_cap.glsl"
+    },
+    "fungi_marine/02_turkey_tail_bracket_fungi": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "fungi_marine/02_turkey_tail_bracket_fungi.hlsl",
+      "prefix": "gs_fungi_marine_turkey_tail_bracket_fungi_",
+      "sha1": "27db78e8be0b9d9adb21ff6c75b7a35e019b0280",
+      "source": "fungi_marine/lib/02_turkey_tail_bracket_fungi.glsl"
+    },
+    "fungi_marine/03_physarum_slime_mold_vein_network": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "fungi_marine/03_physarum_slime_mold_vein_network.hlsl",
+      "prefix": "gs_fungi_marine_physarum_slime_mold_vein_network_",
+      "sha1": "53403fabb3286253ad3c1116d8f5c33743c18ede",
+      "source": "fungi_marine/lib/03_physarum_slime_mold_vein_network.glsl"
+    },
+    "fungi_marine/04_sphagnum_moss_star_carpet": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "fungi_marine/04_sphagnum_moss_star_carpet.hlsl",
+      "prefix": "gs_fungi_marine_sphagnum_moss_star_carpet_",
+      "sha1": "40fab98fd76d8d578816782a17ad2db96595b745",
+      "source": "fungi_marine/lib/04_sphagnum_moss_star_carpet.glsl"
+    },
+    "fungi_marine/05_acorn_barnacle_cluster": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "fungi_marine/05_acorn_barnacle_cluster.hlsl",
+      "prefix": "gs_fungi_marine_acorn_barnacle_cluster_",
+      "sha1": "e692118748a560c185f5f003d110fb613f817223",
+      "source": "fungi_marine/lib/05_acorn_barnacle_cluster.glsl"
+    },
+    "fungi_marine/07_sea_anemone_tentacle_crown": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "fungi_marine/07_sea_anemone_tentacle_crown.hlsl",
+      "prefix": "gs_fungi_marine_sea_anemone_tentacle_crown_",
+      "sha1": "6370f796aa73ab6b43303c1cd20d132b3ea57dcc",
+      "source": "fungi_marine/lib/07_sea_anemone_tentacle_crown.glsl"
+    },
+    "fungi_marine/10_bioluminescent_mycelial_rhizomorphs": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "fungi_marine/10_bioluminescent_mycelial_rhizomorphs.hlsl",
+      "prefix": "gs_fungi_marine_bioluminescent_mycelial_rhizomorphs_",
+      "sha1": "23d1b7b2da0ef15810e49912f8b0c1b13167e5ed",
+      "source": "fungi_marine/lib/10_bioluminescent_mycelial_rhizomorphs.glsl"
+    },
+    "granular/01_dry_sand_avalanche_and_repose": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "granular/01_dry_sand_avalanche_and_repose.hlsl",
+      "prefix": "gs_granular_dry_sand_avalanche_and_repose_",
+      "sha1": "9bb62d0705d5b8ed4a0f8ef653582d5c220d6eb8",
+      "source": "granular/lib/01_dry_sand_avalanche_and_repose.glsl"
+    },
+    "granular/02_wet_to_dry_sand_capillary_fringe": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "granular/02_wet_to_dry_sand_capillary_fringe.hlsl",
+      "prefix": "gs_granular_wet_to_dry_sand_capillary_fringe_",
+      "sha1": "f0e5fedb6805154360bb4b9dff4770e7cc17f551",
+      "source": "granular/lib/02_wet_to_dry_sand_capillary_fringe.glsl"
+    },
+    "granular/03_sorted_shingle_and_pebble_bed": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "granular/03_sorted_shingle_and_pebble_bed.hlsl",
+      "prefix": "gs_granular_sorted_shingle_and_pebble_bed_",
+      "sha1": "133985353447fa1fa21e9bbce6e6745b51735ee8",
+      "source": "granular/lib/03_sorted_shingle_and_pebble_bed.glsl"
+    },
+    "granular/05_soil_horizon_profile_cutaway": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "granular/05_soil_horizon_profile_cutaway.hlsl",
+      "prefix": "gs_granular_soil_horizon_profile_cutaway_",
+      "sha1": "5ab485dee2d68ed99e93b2cca3d5bde1620337d9",
+      "source": "granular/lib/05_soil_horizon_profile_cutaway.glsl"
+    },
+    "granular/07_coarse_sea_salt_hopper_flakes": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "granular/07_coarse_sea_salt_hopper_flakes.hlsl",
+      "prefix": "gs_granular_coarse_sea_salt_hopper_flakes_",
+      "sha1": "58cf2bcd4d3cb6397c5537846a5605388427aa24",
+      "source": "granular/lib/07_coarse_sea_salt_hopper_flakes.glsl"
+    },
+    "granular/08_roasted_coffee_grounds_heap": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "granular/08_roasted_coffee_grounds_heap.hlsl",
+      "prefix": "gs_granular_roasted_coffee_grounds_heap_",
+      "sha1": "41993f96cefd779fd3ce875baaa734bd61078ba2",
+      "source": "granular/lib/08_roasted_coffee_grounds_heap.glsl"
+    },
+    "granular/10_crumbling_dried_clay_clods": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "granular/10_crumbling_dried_clay_clods.hlsl",
+      "prefix": "gs_granular_crumbling_dried_clay_clods_",
+      "sha1": "db9297a4ef9d868ebbc4cbc2b86ef6340a120d6d",
+      "source": "granular/lib/10_crumbling_dried_clay_clods.glsl"
+    },
     "ice/01_ribbed_icicle_growth": {
       "deps": [],
       "kind": "standalone",
@@ -615,6 +959,14 @@
       "prefix": "gs_ice_meltwater_channels_incised_into_ice_",
       "sha1": "fcb42d98c55509f1f7f79073587f7124eb0db2ab",
       "source": "ice/lib/11_meltwater_channels_incised_into_ice.glsl"
+    },
+    "liquids/12_deep_water_swell": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "liquids/12_deep_water_swell.hlsl",
+      "prefix": "gs_liquids_deep_water_swell_",
+      "sha1": "6a87d1392f7baf6cdb931f3cd7fe04ea4f62b618",
+      "source": "liquids/lib/12_deep_water_swell.glsl"
     },
     "materials/00_common": {
       "deps": [],
@@ -912,6 +1264,86 @@
       "prefix": "gs_mechanical_interleaved_hinge_knuckles_",
       "sha1": "8fba588bfd2f38e56f48658d954ebb81733603e4",
       "source": "mechanical/lib/11_interleaved_hinge_knuckles.glsl"
+    },
+    "metals/01_radial_turned_brushed_aluminum": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "metals/01_radial_turned_brushed_aluminum.hlsl",
+      "prefix": "gs_metals_radial_turned_brushed_aluminum_",
+      "sha1": "3c87217d96bd24036733c7e99119e9e80c06ff6c",
+      "source": "metals/lib/01_radial_turned_brushed_aluminum.glsl"
+    },
+    "metals/02_galvanized_zinc_spangle": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "metals/02_galvanized_zinc_spangle.hlsl",
+      "prefix": "gs_metals_galvanized_zinc_spangle_",
+      "sha1": "848a0f01a7291fa6d2338c25db9b122c49ec5639",
+      "source": "metals/lib/02_galvanized_zinc_spangle.glsl"
+    },
+    "metals/03_metallic_flake_clearcoat_car_paint": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "metals/03_metallic_flake_clearcoat_car_paint.hlsl",
+      "prefix": "gs_metals_metallic_flake_clearcoat_car_paint_",
+      "sha1": "af8792aff4a3c8b5865d53c2f3637adecfa582cf",
+      "source": "metals/lib/03_metallic_flake_clearcoat_car_paint.glsl"
+    },
+    "metals/04_anodized_titanium_interference_finish": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "metals/04_anodized_titanium_interference_finish.hlsl",
+      "prefix": "gs_metals_anodized_titanium_interference_finish_",
+      "sha1": "feda2513be72f67cd163f32bbf110e0ffdcd2001",
+      "source": "metals/lib/04_anodized_titanium_interference_finish.glsl"
+    },
+    "metals/05_sand_cast_iron_stipple_and_parting_line": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "metals/05_sand_cast_iron_stipple_and_parting_line.hlsl",
+      "prefix": "gs_metals_sand_cast_iron_stipple_and_parting_line_",
+      "sha1": "efd3255a2417afb7f2a2d3b131cf5732f5bb9984",
+      "source": "metals/lib/05_sand_cast_iron_stipple_and_parting_line.glsl"
+    },
+    "metals/06_powder_coat_orange_peel_texture": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "metals/06_powder_coat_orange_peel_texture.hlsl",
+      "prefix": "gs_metals_powder_coat_orange_peel_texture_",
+      "sha1": "23008b9e9e27e9427637e89a46e1cb2859b81411",
+      "source": "metals/lib/06_powder_coat_orange_peel_texture.glsl"
+    },
+    "metals/07_engine_turned_perlon_guilloche": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "metals/07_engine_turned_perlon_guilloche.hlsl",
+      "prefix": "gs_metals_engine_turned_perlon_guilloche_",
+      "sha1": "eefd13b95bec2f9e2cfa37cfbc29801491572162",
+      "source": "metals/lib/07_engine_turned_perlon_guilloche.glsl"
+    },
+    "metals/08_electroplated_chrome_blistering": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "metals/08_electroplated_chrome_blistering.hlsl",
+      "prefix": "gs_metals_electroplated_chrome_blistering_",
+      "sha1": "4028de2ee7c54f5365231ed5e196f6bc79bcaef2",
+      "source": "metals/lib/08_electroplated_chrome_blistering.glsl"
+    },
+    "metals/09_case_hardened_color_bluing": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "metals/09_case_hardened_color_bluing.hlsl",
+      "prefix": "gs_metals_case_hardened_color_bluing_",
+      "sha1": "e833585bb668354a72c2cbf2ea370c347f8e7704",
+      "source": "metals/lib/09_case_hardened_color_bluing.glsl"
+    },
+    "metals/10_lead_free_solder_fillet_and_flux": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "metals/10_lead_free_solder_fillet_and_flux.hlsl",
+      "prefix": "gs_metals_lead_free_solder_fillet_and_flux_",
+      "sha1": "e5b6954ef3fbeaedd9d5baeb1724d7ea105808aa",
+      "source": "metals/lib/10_lead_free_solder_fillet_and_flux.glsl"
     },
     "plants/01_bark_lenticels": {
       "deps": [],
@@ -1530,6 +1962,150 @@
       "prefix": "gs_textiles_sequins_",
       "sha1": "027bd262570f845805929561a82dae05edcc4776",
       "source": "textiles/lib/15_sequins.glsl"
+    },
+    "thermal/01_pahoehoe_lava_crust_folding": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "thermal/01_pahoehoe_lava_crust_folding.hlsl",
+      "prefix": "gs_thermal_pahoehoe_lava_crust_folding_",
+      "sha1": "b6251e2bebeec13b0a06159f5ada9e8621436f67",
+      "source": "thermal/lib/01_pahoehoe_lava_crust_folding.glsl"
+    },
+    "thermal/02_steel_heat_tempering_oxide_band": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "thermal/02_steel_heat_tempering_oxide_band.hlsl",
+      "prefix": "gs_thermal_steel_heat_tempering_oxide_band_",
+      "sha1": "ed23d74bdff71eaec4dc28b305d531a5d39f2dea",
+      "source": "thermal/lib/02_steel_heat_tempering_oxide_band.glsl"
+    },
+    "thermal/04_laminar_to_turbulent_candle_flame": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "thermal/04_laminar_to_turbulent_candle_flame.hlsl",
+      "prefix": "gs_thermal_laminar_to_turbulent_candle_flame_",
+      "sha1": "7f28a4c7c1e8172e6611c4ef3b1226ce924101a3",
+      "source": "thermal/lib/04_laminar_to_turbulent_candle_flame.glsl"
+    },
+    "thermal/05_jacobs_ladder_plasma_arc": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "thermal/05_jacobs_ladder_plasma_arc.hlsl",
+      "prefix": "gs_thermal_jacobs_ladder_plasma_arc_",
+      "sha1": "0b82fe67d7b0f8b8bebc8ded27158ccb7f2e21e2",
+      "source": "thermal/lib/05_jacobs_ladder_plasma_arc.glsl"
+    },
+    "thermal/06_cooling_blackbody_ember_cracks": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "thermal/06_cooling_blackbody_ember_cracks.hlsl",
+      "prefix": "gs_thermal_cooling_blackbody_ember_cracks_",
+      "sha1": "cc7306687f96b5b12d9b09ff71fb65ad51ab107f",
+      "source": "thermal/lib/06_cooling_blackbody_ember_cracks.glsl"
+    },
+    "thermal/09_welding_arc_and_molten_slag_pool": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "thermal/09_welding_arc_and_molten_slag_pool.hlsl",
+      "prefix": "gs_thermal_welding_arc_and_molten_slag_pool_",
+      "sha1": "578f3774bc7d91464a0f979293f9e7b7b7b7040b",
+      "source": "thermal/lib/09_welding_arc_and_molten_slag_pool.glsl"
+    },
+    "thermal/10_corona_discharge_on_high_voltage_tip": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "thermal/10_corona_discharge_on_high_voltage_tip.hlsl",
+      "prefix": "gs_thermal_corona_discharge_on_high_voltage_tip_",
+      "sha1": "c3150fdb55eb39e42f67b8614b36cb4b09ea4e7b",
+      "source": "thermal/lib/10_corona_discharge_on_high_voltage_tip.glsl"
+    },
+    "urban/01_asphalt_aggregate_and_tar_crack": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "urban/01_asphalt_aggregate_and_tar_crack.hlsl",
+      "prefix": "gs_urban_asphalt_aggregate_and_tar_crack_",
+      "sha1": "4cb762152e4eaa60d1738d2e63431837bd420a09",
+      "source": "urban/lib/01_asphalt_aggregate_and_tar_crack.glsl"
+    },
+    "urban/02_board_formed_architectural_concrete": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "urban/02_board_formed_architectural_concrete.hlsl",
+      "prefix": "gs_urban_board_formed_architectural_concrete_",
+      "sha1": "e7fe4d4d37201c7606761099d217a14ae14c9e19",
+      "source": "urban/lib/02_board_formed_architectural_concrete.glsl"
+    },
+    "urban/03_retroreflective_road_paint_beads": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "urban/03_retroreflective_road_paint_beads.hlsl",
+      "prefix": "gs_urban_retroreflective_road_paint_beads_",
+      "sha1": "c3af35d7a238f484c9b59ad196a4f1fd92e2d530",
+      "source": "urban/lib/03_retroreflective_road_paint_beads.glsl"
+    },
+    "urban/04_wet_asphalt_puddle_and_oil_slick": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "urban/04_wet_asphalt_puddle_and_oil_slick.hlsl",
+      "prefix": "gs_urban_wet_asphalt_puddle_and_oil_slick_",
+      "sha1": "e4ce995ceb7c27a453f833e01d26523c885c817e",
+      "source": "urban/lib/04_wet_asphalt_puddle_and_oil_slick.glsl"
+    },
+    "urban/05_flaking_lime_plaster_over_lath": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "urban/05_flaking_lime_plaster_over_lath.hlsl",
+      "prefix": "gs_urban_flaking_lime_plaster_over_lath_",
+      "sha1": "b3de727e7ec616866018e200fd302f78cdf8f48d",
+      "source": "urban/lib/05_flaking_lime_plaster_over_lath.glsl"
+    },
+    "urban/06_exposed_aggregate_sidewalk_slab": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "urban/06_exposed_aggregate_sidewalk_slab.hlsl",
+      "prefix": "gs_urban_exposed_aggregate_sidewalk_slab_",
+      "sha1": "d98d14b55a6104050c781c8f0080c922cb9e2aba",
+      "source": "urban/lib/06_exposed_aggregate_sidewalk_slab.glsl"
+    },
+    "urban/07_tactile_paving_truncated_domes": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "urban/07_tactile_paving_truncated_domes.hlsl",
+      "prefix": "gs_urban_tactile_paving_truncated_domes_",
+      "sha1": "18e5236c5d601d341a5dbf2df5f9f775e08ba041",
+      "source": "urban/lib/07_tactile_paving_truncated_domes.glsl"
+    },
+    "urban/08_cast_iron_manhole_tread_pattern": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "urban/08_cast_iron_manhole_tread_pattern.hlsl",
+      "prefix": "gs_urban_cast_iron_manhole_tread_pattern_",
+      "sha1": "3d2785df5a1994d5d2587ee0906fc82b4cce41c8",
+      "source": "urban/lib/08_cast_iron_manhole_tread_pattern.glsl"
+    },
+    "urban/10_expansion_joint_elastomeric_sealant": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "urban/10_expansion_joint_elastomeric_sealant.hlsl",
+      "prefix": "gs_urban_expansion_joint_elastomeric_sealant_",
+      "sha1": "c912f26e4039c0893b3e67c586e867e73d003780",
+      "source": "urban/lib/10_expansion_joint_elastomeric_sealant.glsl"
+    },
+    "vfx_palette/04_arcane_ground_slam_sigil": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "vfx_palette/04_arcane_ground_slam_sigil.hlsl",
+      "prefix": "gs_vfx_palette_arcane_ground_slam_sigil_",
+      "sha1": "09c90d1c7166c210badcbbd6ee2b84f73436ca39",
+      "source": "vfx_palette/lib/04_arcane_ground_slam_sigil.glsl"
+    },
+    "vfx_palette/06_arcane_channeling_beam": {
+      "deps": [],
+      "kind": "standalone",
+      "output": "vfx_palette/06_arcane_channeling_beam.hlsl",
+      "prefix": "gs_vfx_palette_arcane_channeling_beam_",
+      "sha1": "67c17727dfc689434f06b3184801faa01d28c161",
+      "source": "vfx_palette/lib/06_arcane_channeling_beam.glsl"
     },
     "wear/01_directional_scuff_scratches": {
       "deps": [],

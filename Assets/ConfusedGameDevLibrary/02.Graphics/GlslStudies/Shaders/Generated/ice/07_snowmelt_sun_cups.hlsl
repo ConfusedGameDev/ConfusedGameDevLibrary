@@ -80,7 +80,7 @@ float gs_ice_snowmelt_sun_cups_terrain(float2 p)
 float gs_ice_snowmelt_sun_cups_trace(float3 ro, float3 rd)
 {
     float t = (0.53 - ro.z) / rd.z;
-    [loop] for (int i = 0; i < 43; i++)
+    [loop] for (int i = 0; i < GS_STEPS(43); i++)
     {
         float3 p = ro + t * rd;
         float gap = p.z - gs_ice_snowmelt_sun_cups_terrain(p.xy);
@@ -93,11 +93,21 @@ float gs_ice_snowmelt_sun_cups_trace(float3 ro, float3 rd)
     return t;
 }
 
+static bool gs_ice_snowmelt_sun_cups_gsRayOverride;   // set by gs_ice_snowmelt_sun_cups_sceneImage: replace the study's camera ray
+static float3 gs_ice_snowmelt_sun_cups_gsRo;
+static float3 gs_ice_snowmelt_sun_cups_gsRd;
+static float gs_ice_snowmelt_sun_cups_gsT;            // hit distance along the ray, -1 if the study does not report one
+static bool gs_ice_snowmelt_sun_cups_gsHit;
 void gs_ice_snowmelt_sun_cups_main()
 {
     float2 uv = gs_ice_snowmelt_sun_cups_sceneCoord();
     float3 ro = float3(0.16, -1.8, 1.12);
     float3 rd = normalize(float3(0.60 * uv.x, 1.1, -0.80 + 0.32 * uv.y));
+    if (gs_ice_snowmelt_sun_cups_gsRayOverride)
+    {
+        ro = gs_ice_snowmelt_sun_cups_gsRo;
+        rd = gs_ice_snowmelt_sun_cups_gsRd;
+    }
     if (rd.z > -0.04)
     {
         gs_ice_snowmelt_sun_cups_fragColor = float4(0.76, 0.84, 0.88, 1);
@@ -133,6 +143,23 @@ void gs_ice_snowmelt_sun_cups_mainImage(float2 fragCoord, float2 resolution, flo
     gs_ice_snowmelt_sun_cups_uResolution = resolution;
     gs_ice_snowmelt_sun_cups_main();
     fragColor = gs_ice_snowmelt_sun_cups_fragColor;
+}
+
+// gs-scene: ray
+// The study's picture along a host-supplied ray (study space, rd normalised). hitT is the distance
+// to the surface when `hit`; hitT < 0 means the study does not report depth.
+void gs_ice_snowmelt_sun_cups_sceneImage(float3 ro, float3 rd, float2 fragCoord, float2 resolution, float time,
+    out float4 fragColor, out float hitT, out bool hit)
+{
+    gs_ice_snowmelt_sun_cups_gsRayOverride = true;
+    gs_ice_snowmelt_sun_cups_gsRo = ro;
+    gs_ice_snowmelt_sun_cups_gsRd = rd;
+    gs_ice_snowmelt_sun_cups_gsT = -1.0;
+    gs_ice_snowmelt_sun_cups_gsHit = false;
+    gs_ice_snowmelt_sun_cups_mainImage(fragCoord, resolution, time, fragColor);
+    hitT = gs_ice_snowmelt_sun_cups_gsT;
+    hit = gs_ice_snowmelt_sun_cups_gsHit;
+    gs_ice_snowmelt_sun_cups_gsRayOverride = false;
 }
 
 #endif // GLSL_STUDIES_ICE_07_SNOWMELT_SUN_CUPS_INCLUDED

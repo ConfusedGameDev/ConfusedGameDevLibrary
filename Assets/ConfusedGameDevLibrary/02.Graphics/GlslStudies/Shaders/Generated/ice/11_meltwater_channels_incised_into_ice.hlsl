@@ -94,7 +94,7 @@ float3 gs_ice_meltwater_channels_incised_into_ice_shade(float2 screen)
     const float waterLevel = -0.063;
     float hi = 0.36;
     float lo = hi;
-    [loop] for (int i = 0; i < 48; i++)
+    [loop] for (int i = 0; i < GS_STEPS(48); i++)
     {
         lo = hi - 0.016;
         if (lo <= max(waterLevel, gs_ice_meltwater_channels_incised_into_ice_solid(uv - lo * drift)))
