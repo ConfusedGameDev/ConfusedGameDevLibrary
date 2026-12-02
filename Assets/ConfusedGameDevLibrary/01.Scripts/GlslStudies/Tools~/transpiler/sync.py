@@ -21,6 +21,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from glsl2hlsl import TranspileError, Unit, transpile_unit  # noqa: E402
+import params  # noqa: E402
 
 SCRIPTS_ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))            # 01.Scripts/GlslStudies
 PACKAGE_ROOT = os.path.normpath(os.path.join(SCRIPTS_ROOT, "..", ".."))    # Assets/ConfusedGameDevLibrary
@@ -78,12 +79,18 @@ class Collection:
     def unit(self, stem):
         if stem not in self.units:
             path = os.path.join(self.lib, stem + ".glsl")
-            src = read(path)
+            raw = read(path)
+            try:
+                src = params.apply(self.name, stem, raw)
+            except params.ParamError as e:
+                raise TranspileError(str(e), rel(path, UPSTREAM))
             shared = stem in SHARED_ORDER
             kind = "standalone" if re.search(r"\bvoid\s+main\s*\(", src) else "module"
             prefix = f"gs_{ident(self.name)}_" if shared else f"gs_{ident(self.name)}_{ident(study_name(stem))}_"
             u = Unit(rel(path, UPSTREAM), src, prefix, kind, self.struct_names if kind == "module" else ())
             u.stem = stem
+            u.upstream_src = raw
+            u.precise = f"{self.name}/{stem}" in load_config().get("precise", [])
             self.units[stem] = u
         return self.units[stem]
 
@@ -226,7 +233,7 @@ def cmd_sync(check):
     commit = upstream_commit()
     collections, changed, outputs = {}, [], {}
     errors = []
-    for key in cfg["studies"]:
+    for key in cfg["studies"] + cfg.get("scenes", []):
         cname, stem = key.split("/", 1)
         coll = collections.setdefault(cname, Collection(cname))
         try:
@@ -241,7 +248,7 @@ def cmd_sync(check):
             path = os.path.join(out_dir, stem + ".hlsl")
             text = file_text(coll, u, lines, commit, includes_for(u, out_dir))
             write_if_changed(path, text, check, changed)
-            outputs[f"{cname}/{stem}"] = {"source": u.path, "sha1": sha1(u.src), "output": rel(path, GENERATED),
+            outputs[f"{cname}/{stem}"] = {"source": u.path, "sha1": sha1(getattr(u, "upstream_src", u.src)), "output": rel(path, GENERATED),
                                           "kind": u.kind, "prefix": u.prefix, "deps": getattr(u, "dep_stems", [])}
 
     catalog = upstream_catalog()
@@ -312,11 +319,11 @@ def cmd_survey():
     return 0
 
 
-def cmd_probe(path, cname, out):
+def cmd_probe(path, cname, out, name=None):
     """Transpile a parity probe (standalone GLSL) against a collection's generated library."""
     coll = Collection(cname)
     src = read(path)
-    name = ident(os.path.splitext(os.path.basename(path))[0])
+    name = ident(name or os.path.splitext(os.path.basename(path))[0])
     u = Unit(os.path.basename(path), src, f"gsp_{name}_", "standalone", coll.struct_names)
     u.stem = None
     lines, _ = coll.transpile_with_deps(u)

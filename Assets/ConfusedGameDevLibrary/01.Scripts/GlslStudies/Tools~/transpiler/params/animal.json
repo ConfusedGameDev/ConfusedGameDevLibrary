@@ -1,0 +1,132 @@
+{
+  "01_human_iris_fibres_responding_to_pupil_dilation": [
+    {"name": "irisColor", "label": "Iris Colour", "in": "vec3 green=mix(vec3(.18,.265,.235),vec3(.58,.62,.46),.68*bundles+.32*fibre);", "value": "vec3(.58,.62,.46)"},
+    {"name": "irisShadeColor", "label": "Iris Shade Colour", "in": "vec3 green=mix(vec3(.18,.265,.235),vec3(.58,.62,.46),.68*bundles+.32*fibre);", "value": "vec3(.18,.265,.235)"},
+    {"name": "collaretteColor", "label": "Collarette Colour", "in": "vec3 stroma=mix(green,mix(vec3(.37,.24,.11),vec3(.76,.51,.235),fibre),honey);", "value": "vec3(.76,.51,.235)"},
+    {"name": "collaretteWidth", "label": "Collarette Width", "in": "float honey=(1.-smoothstep(collar-.13,collar+.17,t))", "value": ".17", "min": 0, "max": 0.6},
+    {"name": "cryptDepth", "label": "Crypt Depth", "in": "stroma*=(.65+.4*max(dot(n,L),0.))*(1.-.53*crypt-.29*furrow);", "value": ".53", "min": 0, "max": 1},
+    {"name": "scleraColor", "label": "Sclera Colour", "in": "vec3 sclera=mix(vec3(.70,.63,.57),vec3(.91,.87,.78),.6+.22*fbm(p*8.));", "value": "vec3(.91,.87,.78)"},
+    {"name": "veinColor", "label": "Vein Colour", "in": "sclera=mix(sclera,vec3(.65,.34,.31),.22*exp(", "value": "vec3(.65,.34,.31)"},
+    {"name": "veinStrength", "label": "Vein Strength", "in": "sclera=mix(sclera,vec3(.65,.34,.31),.22*exp(", "value": ".22", "min": 0, "max": 1}
+  ],
+  "02_compound_eye_facets": [
+    {"name": "facetColor", "label": "Facet Colour", "in": "vec3 shell=mix(vec3(.285,.061,.047),vec3(.73,.225,.120),.40*variation+.6*pigment);", "value": "vec3(.73,.225,.120)"},
+    {"name": "facetShadeColor", "label": "Facet Shade Colour", "in": "vec3 shell=mix(vec3(.285,.061,.047),vec3(.73,.225,.120),.40*variation+.6*pigment);", "value": "vec3(.285,.061,.047)"},
+    {"name": "facetDensity", "label": "Facet Density", "in": "float density=24.;", "value": "24.", "min": 8, "max": 48},
+    {"name": "seamBrightness", "label": "Seam Brightness", "in": "shell*=mix(.60,1.,mix(.81,seam,resolve));", "value": ".60", "min": 0, "max": 1},
+    {"name": "headColor", "label": "Head Colour", "in": "vec3 chitin=mix(vec3(.18,.185,.126),vec3(.48,.47,.32),fuzz);", "value": "vec3(.48,.47,.32)"},
+    {"name": "antennaColor", "label": "Antenna Colour", "in": "vec3 auburn=vec3(.49,.32,.176)*", "value": "vec3(.49,.32,.176)"},
+    {"name": "bristleColor", "label": "Bristle Colour", "in": "return mix(col,vec3(.115,.084,.060),cover(", "value": "vec3(.115,.084,.060)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 bg=mix(vec3(.20,.227,.187),vec3(.47,.46,.345),.38+.46*fbm(p*2.2));", "value": "vec3(.47,.46,.345)"}
+  ],
+  "03_gecko_toe_pad_lamellae": [
+    {"name": "skinColor", "label": "Skin Colour", "in": "vec3 tissue=mix(vec3(.70,.687,.587),vec3(.80,.58,.23),honey);", "value": "vec3(.70,.687,.587)"},
+    {"name": "spotColor", "label": "Spot Colour", "in": "vec3 tissue=mix(vec3(.70,.687,.587),vec3(.80,.58,.23),honey);", "value": "vec3(.80,.58,.23)"},
+    {"name": "spotThreshold", "label": "Spot Threshold", "in": "float honey=smoothstep(.53,.74,grain(p.xy*8.)", "value": ".53", "min": 0.2, "max": 0.72},
+    {"name": "lamellaColor", "label": "Lamella Colour", "in": "vec3 blade=mix(vec3(.37,.305,.265),vec3(.84,.822,.738),.24+.67*smoothstep(.035,.29,lip));", "value": "vec3(.84,.822,.738)"},
+    {"name": "lamellaShadeColor", "label": "Lamella Shade Colour", "in": "vec3 blade=mix(vec3(.37,.305,.265),vec3(.84,.822,.738),.24+.67*smoothstep(.035,.29,lip));", "value": "vec3(.37,.305,.265)"},
+    {"name": "lamellaCount", "label": "Lamella Count", "in": "float phase=(26.8+.48*sin(3.1*q.y))*t", "value": "26.8", "min": 10, "max": 45},
+    {"name": "lamellaDepth", "label": "Lamella Depth", "in": "-.0104*blade*data.y", "value": ".0104", "min": 0, "max": 0.03},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "return mix(vec3(.067,.099,.095),vec3(.26,.32,.257),bands", "value": "vec3(.26,.32,.257)"}
+  ],
+  "04_ridged_butterfly_wing_scales": [
+    {"name": "iridescentColor", "label": "Iridescent Colour", "in": "vec3 blue=mix(vec3(.16,.105,.46),vec3(.09,.57,.78),pow(optical,2.6));", "value": "vec3(.09,.57,.78)"},
+    {"name": "iridescentShadeColor", "label": "Iridescent Shade Colour", "in": "vec3 blue=mix(vec3(.16,.105,.46),vec3(.09,.57,.78),pow(optical,2.6));", "value": "vec3(.16,.105,.46)"},
+    {"name": "scaleTipColor", "label": "Scale Tip Colour", "in": "pigment=mix(pigment,vec3(.33,.29,.26),.34*smoothstep(.72,.98,t));", "value": "vec3(.33,.29,.26)"},
+    {"name": "scaleTipAmount", "label": "Scale Tip Amount", "in": "pigment=mix(pigment,vec3(.33,.29,.26),.34*smoothstep(.72,.98,t));", "value": ".34", "min": 0, "max": 1},
+    {"name": "brownScaleColor", "label": "Brown Scale Colour", "in": "pigment=mix(pigment,vec3(.225,.171,.131)*(.61+.42*ridge),.70*smoothstep(.85,.97,q.z));", "value": "vec3(.225,.171,.131)"},
+    {"name": "brownScaleAmount", "label": "Brown Scale Amount", "in": "pigment=mix(pigment,vec3(.225,.171,.131)*(.61+.42*ridge),.70*smoothstep(.85,.97,q.z));", "value": ".70", "min": 0, "max": 1},
+    {"name": "ridgeCount", "label": "Ridge Count", "in": "float ridgePhase=x*(9.0+1.18*k)", "value": "9.0", "min": 3, "max": 20},
+    {"name": "membraneColor", "label": "Membrane Colour", "in": "mix(vec3(.057,.039,.030),vec3(.17,.119,.080),filament*", "value": "vec3(.17,.119,.080)"}
+  ],
+  "05_radial_limpet_shell_ribs": [
+    {"name": "shellColor", "label": "Shell Colour", "in": "vec3 mineral=mix(vec3(.286,.229,.15),vec3(.72,.65,.48),.57*ray", "value": "vec3(.72,.65,.48)"},
+    {"name": "shellShadeColor", "label": "Shell Shade Colour", "in": "vec3 mineral=mix(vec3(.286,.229,.15),vec3(.72,.65,.48),.57*ray", "value": "vec3(.286,.229,.15)"},
+    {"name": "bleachedColor", "label": "Bleached Colour", "in": "mineral=mix(mineral,vec3(.85,.81,.67),.78*bleaching);", "value": "vec3(.85,.81,.67)"},
+    {"name": "bleachAmount", "label": "Bleach Amount", "in": "mineral=mix(mineral,vec3(.85,.81,.67),.78*bleaching);", "value": ".78", "min": 0, "max": 1},
+    {"name": "ribHeight", "label": "Rib Height", "in": "return cone+(.062*rib+.019*secondary)*r*worn", "value": ".062", "min": 0, "max": 0.15},
+    {"name": "growthLineDepth", "label": "Growth Line Depth", "in": "+.0043*sin(132.*r", "value": ".0043", "min": 0, "max": 0.012},
+    {"name": "shellHeight", "label": "Shell Height", "in": "float cone=.075+.60*(1.-min(", "value": ".60", "min": 0.2, "max": 1.0},
+    {"name": "rockColor", "label": "Rock Colour", "in": "vec3 slate=mix(vec3(.145,.165,.154),vec3(.315,.32,.27),mott)", "value": "vec3(.315,.32,.27)"}
+  ],
+  "06_chambered_nautilus_spiral": [
+    {"name": "shellColor", "label": "Shell Colour", "in": "vec3 rind=mix(vec3(.88,.80,.65),vec3(.52,.236,.125),stripes*.87);", "value": "vec3(.88,.80,.65)"},
+    {"name": "stripeColor", "label": "Stripe Colour", "in": "vec3 rind=mix(vec3(.88,.80,.65),vec3(.52,.236,.125),stripes*.87);", "value": "vec3(.52,.236,.125)"},
+    {"name": "stripeStrength", "label": "Stripe Strength", "in": "vec3 rind=mix(vec3(.88,.80,.65),vec3(.52,.236,.125),stripes*.87);", "value": ".87", "min": 0, "max": 1},
+    {"name": "nacreColor", "label": "Nacre Colour", "in": "vec3 inside=mix(vec3(.47,.413,.350),vec3(.89,.843,.734),.46+.35*nacre);", "value": "vec3(.89,.843,.734)"},
+    {"name": "nacreShadeColor", "label": "Nacre Shade Colour", "in": "vec3 inside=mix(vec3(.47,.413,.350),vec3(.89,.843,.734),.46+.35*nacre);", "value": "vec3(.47,.413,.350)"},
+    {"name": "lipColor", "label": "Lip Colour", "in": "paint=mix(paint,vec3(.96,.887,.718),edge*.94);", "value": "vec3(.96,.887,.718)"},
+    {"name": "septumThickness", "label": "Septum Thickness", "in": "(sept-(.0018+.014*r))", "value": ".014", "min": 0, "max": 0.04},
+    {"name": "groundColor", "label": "Ground Colour", "in": "return softLight(vec3(.23,.245,.23)*(", "value": "vec3(.23,.245,.23)"}
+  ],
+  "07_hinged_bivalve_shell_with_growth_lines": [
+    {"name": "outerColor", "label": "Outer Colour", "in": "vec3 outer=mix(vec3(.44,.216,.146),vec3(.88,.687,.494),.22+", "value": "vec3(.88,.687,.494)"},
+    {"name": "outerShadeColor", "label": "Outer Shade Colour", "in": "vec3 outer=mix(vec3(.44,.216,.146),vec3(.88,.687,.494),.22+", "value": "vec3(.44,.216,.146)"},
+    {"name": "blotchColor", "label": "Blotch Colour", "in": "outer=mix(outer,vec3(.88,.83,.71),.55*smoothstep(", "value": "vec3(.88,.83,.71)"},
+    {"name": "blotchAmount", "label": "Blotch Amount", "in": "outer=mix(outer,vec3(.88,.83,.71),.55*smoothstep(", "value": ".55", "min": 0, "max": 1},
+    {"name": "innerColor", "label": "Inner Colour", "in": "vec3 inner=mix(vec3(.77,.665,.59),vec3(.94,.89,.79),.30+.42*t);", "value": "vec3(.94,.89,.79)"},
+    {"name": "ribCount", "label": "Rib Count", "in": "float ribs=pow(.5+.5*cos(20.*a+.38*sin(", "value": "20.", "min": 6, "max": 40},
+    {"name": "ribHeight", "label": "Rib Height", "in": "-(id==1?.046:.007)*t*ribs", "value": ".046", "min": 0, "max": 0.1},
+    {"name": "hingeColor", "label": "Hinge Colour", "in": "if(id>2.5)return softLight(vec3(.29,.224,.143)", "value": "vec3(.29,.224,.143)"}
+  ],
+  "08_sea_urchin_spine_sockets": [
+    {"name": "testColor", "label": "Test Colour", "in": "vec3 cortex=mix(vec3(.46,.335,.305),vec3(.74,.62,.51),.30+", "value": "vec3(.74,.62,.51)"},
+    {"name": "testShadeColor", "label": "Test Shade Colour", "in": "vec3 cortex=mix(vec3(.46,.335,.305),vec3(.74,.62,.51),.30+", "value": "vec3(.46,.335,.305)"},
+    {"name": "tubercleColor", "label": "Tubercle Colour", "in": "vec3 calcite=mix(vec3(.74,.633,.49),vec3(.95,.85,.66),grit);", "value": "vec3(.95,.85,.66)"},
+    {"name": "tubercleHeight", "label": "Tubercle Height", "in": "float height=.033*cone+.026*head+.006*collar+.007*beads-.014*pit-.010*holes-.004*suture;", "value": ".033", "min": 0, "max": 0.08},
+    {"name": "poreDepth", "label": "Pore Depth", "in": "float height=.033*cone+.026*head+.006*collar+.007*beads-.014*pit-.010*holes-.004*suture;", "value": ".010", "min": 0, "max": 0.03},
+    {"name": "tubercleSize", "label": "Tubercle Size", "in": "float cone=gauss(r/.44)", "value": ".44", "min": 0.1, "max": 0.9},
+    {"name": "poreDarkness", "label": "Pore Darkness", "in": "color*=1.-.37*sat(s.z);", "value": ".37", "min": 0, "max": 1},
+    {"name": "sandColor", "label": "Sand Colour", "in": "return softLight(vec3(.34,.325,.287)*(", "value": "vec3(.34,.325,.287)"}
+  ],
+  "09_beetle_wing_cases_opening_along_a_seam": [
+    {"name": "wingCaseColor", "label": "Wing Case Colour", "in": "c=mix(vec3(.73,.214,.068),vec3(.047,.043,.037),1.-smoothstep(.95,1.04,marks));", "value": "vec3(.73,.214,.068)"},
+    {"name": "spotColor", "label": "Spot Colour", "in": "c=mix(vec3(.73,.214,.068),vec3(.047,.043,.037),1.-smoothstep(.95,1.04,marks));", "value": "vec3(.047,.043,.037)"},
+    {"name": "spotEdgeRoughness", "label": "Spot Edge Roughness", "in": "marks+=.034*sin(44.*s.y+53.*s.x)", "value": ".034", "min": 0, "max": 0.15},
+    {"name": "abdomenColor", "label": "Abdomen Colour", "in": "c=mix(vec3(.102,.071,.046),vec3(.26,.148,.071),.34+", "value": "vec3(.26,.148,.071)"},
+    {"name": "thoraxMarkingColor", "label": "Thorax Marking Colour", "in": "c=mix(vec3(.068,.067,.054),vec3(.85,.81,.64),ivory);", "value": "vec3(.85,.81,.64)"},
+    {"name": "hindWingColor", "label": "Hind Wing Colour", "in": "c=mix(vec3(.50,.484,.309),vec3(.22,.183,.105),sat(.82*vein+.60*crossbar));", "value": "vec3(.50,.484,.309)"},
+    {"name": "wingVeinColor", "label": "Wing Vein Colour", "in": "c=mix(vec3(.50,.484,.309),vec3(.22,.183,.105),sat(.82*vein+.60*crossbar));", "value": "vec3(.22,.183,.105)"},
+    {"name": "leafColor", "label": "Leaf Colour", "in": "vec3 leafColor=mix(vec3(.175,.273,.114),vec3(.36,.432,.195),grain(f*4.));", "value": "vec3(.36,.432,.195)"}
+  ],
+  "10_suction_cup_with_a_deformable_sealing_rim": [
+    {"name": "armColor", "label": "Arm Colour", "in": "vec3 flesh=mix(vec3(.51,.193,.147),vec3(.83,.51,.371),mott);", "value": "vec3(.83,.51,.371)"},
+    {"name": "armShadeColor", "label": "Arm Shade Colour", "in": "vec3 flesh=mix(vec3(.51,.193,.147),vec3(.83,.51,.371),mott);", "value": "vec3(.51,.193,.147)"},
+    {"name": "spotColor", "label": "Spot Colour", "in": "flesh=mix(flesh,vec3(.36,.104,.080),.70*spot);", "value": "vec3(.36,.104,.080)"},
+    {"name": "spotStrength", "label": "Spot Strength", "in": "flesh=mix(flesh,vec3(.36,.104,.080),.70*spot);", "value": ".70", "min": 0, "max": 1},
+    {"name": "spotDensity", "label": "Spot Density", "in": "vec2 grid=local*70.;", "value": "70.", "min": 20, "max": 150},
+    {"name": "liningColor", "label": "Cup Lining Colour", "in": "vec3 lining=mix(vec3(.39,.16,.147),vec3(.83,.57,.46),form.w);", "value": "vec3(.83,.57,.46)"},
+    {"name": "rimColor", "label": "Rim Colour", "in": "lining=mix(lining,vec3(.88,.765,.656),.77*lip);", "value": "vec3(.88,.765,.656)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "return mix(vec3(.033,.112,.135),vec3(.14,.27,.257),", "value": "vec3(.14,.27,.257)"}
+  ],
+  "11_jointed_insect_antenna": [
+    {"name": "segmentColor", "label": "Segment Colour", "in": "vec3 paint=mix(vec3(.15,.083,.053),vec3(.55,.325,.137),.16+", "value": "vec3(.55,.325,.137)"},
+    {"name": "segmentShadeColor", "label": "Segment Shade Colour", "in": "vec3 paint=mix(vec3(.15,.083,.053),vec3(.55,.325,.137),.16+", "value": "vec3(.15,.083,.053)"},
+    {"name": "jointBandColor", "label": "Joint Band Colour", "in": "paint=mix(paint,vec3(.72,.52,.29),.76*gauss(", "value": "vec3(.72,.52,.29)"},
+    {"name": "jointBandAmount", "label": "Joint Band Amount", "in": "paint=mix(paint,vec3(.72,.52,.29),.76*gauss(", "value": ".76", "min": 0, "max": 1},
+    {"name": "antennaThickness", "label": "Antenna Thickness", "in": "float radius=i==0?.069:i==1?.071:mix(.045,.012,t);", "value": ".045", "min": 0.015, "max": 0.09},
+    {"name": "headColor", "label": "Head Colour", "in": "vec3 paint=mix(vec3(.27,.142,.073),vec3(.55,.332,.137),.55*gr", "value": "vec3(.55,.332,.137)"},
+    {"name": "hairColor", "label": "Hair Colour", "in": "if(id>31.)return softLight(vec3(.36,.251,.132)", "value": "vec3(.36,.251,.132)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "return mix(vec3(.19,.184,.113),vec3(.58,.57,.415),.22+", "value": "vec3(.58,.57,.415)"}
+  ],
+  "12_snake_scales": [
+    {"name": "bodyColor", "label": "Body Colour", "in": "vec3 olive=mix(vec3(.155,.172,.11),vec3(.52,.46,.28),.31+", "value": "vec3(.52,.46,.28)"},
+    {"name": "bodyShadeColor", "label": "Body Shade Colour", "in": "vec3 olive=mix(vec3(.155,.172,.11),vec3(.52,.46,.28),.31+", "value": "vec3(.155,.172,.11)"},
+    {"name": "blotchColor", "label": "Blotch Colour", "in": "vec3 dark=mix(vec3(.064,.073,.085),vec3(.163,.177,.143),mott);", "value": "vec3(.163,.177,.143)"},
+    {"name": "blotchAmount", "label": "Blotch Amount", "in": "vec3 tone=mix(mix(olive,dark,.89*melanism),vec3(.80,.69,.47),.90*buff+.33*lower);", "value": ".89", "min": 0, "max": 1},
+    {"name": "sideStripeColor", "label": "Side Stripe Colour", "in": "vec3 tone=mix(mix(olive,dark,.89*melanism),vec3(.80,.69,.47),.90*buff+.33*lower);", "value": "vec3(.80,.69,.47)"},
+    {"name": "bellyColor", "label": "Belly Colour", "in": "tone=mix(tone,vec3(.79,.708,.535),smoothstep(", "value": "vec3(.79,.708,.535)"},
+    {"name": "scaleDensity", "label": "Scale Density", "in": "return vec2(p.x*5.1,atan(f.x,f.y)*6.2);", "value": "5.1", "min": 2, "max": 12},
+    {"name": "keelHeight", "label": "Keel Height", "in": "+.0055*keel)", "value": ".0055", "min": 0, "max": 0.015}
+  ],
+  "13_fish_scales": [
+    {"name": "backColor", "label": "Back Colour", "in": "vec3 skin=mix(vec3(.68,.71,.65),vec3(.12,.234,.198),smoothstep(-.55,.88,v));", "value": "vec3(.12,.234,.198)"},
+    {"name": "bellyColor", "label": "Belly Colour", "in": "vec3 skin=mix(vec3(.68,.71,.65),vec3(.12,.234,.198),smoothstep(-.55,.88,v));", "value": "vec3(.68,.71,.65)"},
+    {"name": "lateralStripeColor", "label": "Lateral Stripe Colour", "in": "skin=mix(skin,vec3(.102,.151,.142),.48*exp(", "value": "vec3(.102,.151,.142)"},
+    {"name": "iridescenceCoolColor", "label": "Iridescence Cool Colour", "in": "vec3 nacre=mix(vec3(.41,.82,.86),vec3(.98,.71,.39),", "value": "vec3(.41,.82,.86)"},
+    {"name": "iridescenceWarmColor", "label": "Iridescence Warm Colour", "in": "vec3 nacre=mix(vec3(.41,.82,.86),vec3(.98,.71,.39),", "value": "vec3(.98,.71,.39)"},
+    {"name": "scaleRows", "label": "Scale Rows", "in": "q=vec2(q.y*5.25,q.x*5.2+", "value": "5.25", "min": 2, "max": 12},
+    {"name": "finColor", "label": "Fin Colour", "in": "vec3 membrane=mix(surf,vec3(.32,.29,.208),", "value": "vec3(.32,.29,.208)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 backdrop=mix(vec3(.096,.176,.173),vec3(.33,.41,.347),", "value": "vec3(.33,.41,.347)"}
+  ]
+}

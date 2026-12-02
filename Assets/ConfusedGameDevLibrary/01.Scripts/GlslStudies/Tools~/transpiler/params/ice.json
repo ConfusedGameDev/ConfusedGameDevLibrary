@@ -1,0 +1,100 @@
+{
+  "01_ribbed_icicle_growth": [
+    {"name": "iceTint", "label": "Ice Tint Colour", "in": "vec3 ice = behind*vec3(.82,.95,1.0)+", "value": "vec3(.82,.95,1.0)"},
+    {"name": "ribFrequency", "label": "Rib Frequency", "in": "float wave = y*53.0+phase", "value": "53.0", "min": 10, "max": 120},
+    {"name": "ribDepth", "label": "Rib Depth", "in": "float ribs = .045*cos(wave)", "value": ".045", "min": 0, "max": 0.15},
+    {"name": "bubbleSparsity", "label": "Bubble Sparsity", "in": "step(.86,hash(cell+5.7))", "value": ".86", "min": 0.5, "max": 1},
+    {"name": "rockColor", "label": "Rock Colour", "in": "vec3 rock = mix(vec3(.20,.22,.19),vec3(.46,.44,.34),fbm(p*37.0));", "value": "vec3(.46,.44,.34)"},
+    {"name": "snowColor", "label": "Snow Colour", "in": "vec3 snow = mix(vec3(.46,.59,.60),vec3(.90,.92,.87),", "value": "vec3(.90,.92,.87)"},
+    {"name": "snowShadeColor", "label": "Snow Shade Colour", "in": "vec3 snow = mix(vec3(.46,.59,.60),vec3(.90,.92,.87),", "value": "vec3(.46,.59,.60)"},
+    {"name": "forestColor", "label": "Forest Colour", "in": "vec3 c = mix(sky,vec3(.215,.262,.209),smoothstep(.32,.68,thicket));", "value": "vec3(.215,.262,.209)"}
+  ],
+  "02_windward_rime_accretion": [
+    {"name": "rimeColor", "label": "Rime Colour", "in": "vec3 frost = mix(vec3(.30,.42,.45),vec3(.96,.97,.91),light);", "value": "vec3(.96,.97,.91)"},
+    {"name": "rimeShadeColor", "label": "Rime Shade Colour", "in": "vec3 frost = mix(vec3(.30,.42,.45),vec3(.96,.97,.91),light);", "value": "vec3(.30,.42,.45)"},
+    {"name": "barkColor", "label": "Bark Colour", "in": "vec3 bark = mix(vec3(.117,.087,.066),vec3(.48,.345,.23),", "value": "vec3(.48,.345,.23)"},
+    {"name": "barkShadeColor", "label": "Bark Shade Colour", "in": "vec3 bark = mix(vec3(.117,.087,.066),vec3(.48,.345,.23),", "value": "vec3(.117,.087,.066)"},
+    {"name": "featherLength", "label": "Feather Length", "in": "float growth = radius*(1.1+8.8*s)*strength;", "value": "8.8", "min": 1, "max": 16},
+    {"name": "lobeWidth", "label": "Lobe Width", "in": "float scale = radius*(.52+.69*s)", "value": ".52", "min": 0.1, "max": 1.2},
+    {"name": "edgeRoughness", "label": "Edge Roughness", "in": "d += radius*(.46*(grain-.48)", "value": ".46", "min": 0, "max": 1.2},
+    {"name": "fogColor", "label": "Fog Colour", "in": "vec3 c = mix(woods(p*.87+vec2(.5,-.52)),vec3(.53,.61,.63),.25);", "value": "vec3(.53,.61,.63)"}
+  ],
+  "03_clear_glaze_around_a_wire": [
+    {"name": "iceTint", "label": "Ice Tint Colour", "in": "*vec3(.96,1.015,1.025);", "value": "vec3(.96,1.015,1.025)"},
+    {"name": "wireColor", "label": "Wire Colour", "in": "vec3 c = mix(vec3(.105,.125,.129),vec3(.52,.53,.49),", "value": "vec3(.52,.53,.49)"},
+    {"name": "wireShadeColor", "label": "Wire Shade Colour", "in": "vec3 c = mix(vec3(.105,.125,.129),vec3(.52,.53,.49),", "value": "vec3(.105,.125,.129)"},
+    {"name": "strandTwist", "label": "Strand Twist", "in": "float helix = angle+15.3*hit.x;", "value": "15.3", "min": 0, "max": 40},
+    {"name": "glazeThickness", "label": "Glaze Thickness", "in": "float thickness = .115+.051*noise2(vec2(4.1*x,7.6));", "value": ".115", "min": 0.05, "max": 0.3},
+    {"name": "dripLength", "label": "Drip Length", "in": "thickness += .27*exp(-sq((x+.46)/.115))", "value": ".27", "min": 0, "max": 0.6},
+    {"name": "glazeDepth", "label": "Glaze Depth", "in": "return (.134+.020*sin(p.x*7.0))", "value": ".134", "min": 0.03, "max": 0.3},
+    {"name": "bubbleSparsity", "label": "Bubble Sparsity", "in": "step(.93,hash(id+7.0))", "value": ".93", "min": 0.6, "max": 1}
+  ],
+  "04_needle_ice_lifting_soil": [
+    {"name": "iceColor", "label": "Ice Colour", "in": "vec3 ice = mix(vec3(.20,.27,.26),vec3(.94,.96,.89),", "value": "vec3(.94,.96,.89)"},
+    {"name": "iceShadeColor", "label": "Ice Shade Colour", "in": "vec3 ice = mix(vec3(.20,.27,.26),vec3(.94,.96,.89),", "value": "vec3(.20,.27,.26)"},
+    {"name": "soilColor", "label": "Soil Colour", "in": "vec3 c = mix(vec3(.102,.073,.052),vec3(.45,.311,.205),clay);", "value": "vec3(.45,.311,.205)"},
+    {"name": "soilShadeColor", "label": "Soil Shade Colour", "in": "vec3 c = mix(vec3(.102,.073,.052),vec3(.45,.311,.205),clay);", "value": "vec3(.102,.073,.052)"},
+    {"name": "pebbleColor", "label": "Pebble Colour", "in": "vec3 grain = mix(vec3(.157,.119,.084),vec3(.62,.51,.38),mineral*mineral);", "value": "vec3(.62,.51,.38)"},
+    {"name": "needleThickness", "label": "Needle Thickness", "in": "float radius = (.0024+.0078*g)", "value": ".0078", "min": 0.001, "max": 0.02},
+    {"name": "ribbonBend", "label": "Ribbon Bend", "in": "float bend = (.035+.125*s)*sin(t*2.95+s*1.7)", "value": ".125", "min": 0, "max": 0.4},
+    {"name": "liftHeight", "label": "Lift Height", "in": "return .23+.21*sin(2.8*x+.6)", "value": ".23", "min": 0, "max": 0.5}
+  ],
+  "05_buried_ice_lenses": [
+    {"name": "lensColor", "label": "Lens Ice Colour", "in": "vec3 ice = mix(vec3(.25,.35,.36),vec3(.70,.77,.74),", "value": "vec3(.70,.77,.74)"},
+    {"name": "lensShadeColor", "label": "Lens Shade Colour", "in": "vec3 ice = mix(vec3(.25,.35,.36),vec3(.70,.77,.74),", "value": "vec3(.25,.35,.36)"},
+    {"name": "soilColor", "label": "Soil Colour", "in": "vec3 c = mix(vec3(.102,.073,.052),vec3(.45,.311,.205),clay);", "value": "vec3(.45,.311,.205)"},
+    {"name": "soilShadeColor", "label": "Soil Shade Colour", "in": "vec3 c = mix(vec3(.102,.073,.052),vec3(.45,.311,.205),clay);", "value": "vec3(.102,.073,.052)"},
+    {"name": "lensThickness", "label": "Lens Thickness", "in": "float width = .007+.045*s+.046*exp(", "value": ".045", "min": 0, "max": 0.12},
+    {"name": "lensContinuity", "label": "Lens Continuity", "in": "clamp(.32+1.13*cos(2.8*uv.x+4.9*k)", "value": ".32", "min": -0.5, "max": 1},
+    {"name": "gritInclusion", "label": "Grit Inclusion", "in": "ice = mix(ice,soil(uv)*.65,inclusion*.74);", "value": ".74", "min": 0, "max": 1},
+    {"name": "frostContrast", "label": "Frost Contrast", "in": "ice += .18*(frost-.51)", "value": ".18", "min": 0, "max": 0.5}
+  ],
+  "07_snowmelt_sun_cups": [
+    {"name": "snowColor", "label": "Snow Colour", "in": "vec3 shade = mix(vec3(.47,.61,.73),vec3(.61,.72,.79),", "value": "vec3(.61,.72,.79)"},
+    {"name": "snowShadeColor", "label": "Snow Shade Colour", "in": "vec3 shade = mix(vec3(.47,.61,.73),vec3(.61,.72,.79),", "value": "vec3(.47,.61,.73)"},
+    {"name": "cupDensity", "label": "Cup Density", "in": "vec2 q = p*2.8;", "value": "2.8", "min": 1, "max": 6},
+    {"name": "cupDepth", "label": "Cup Depth", "in": "+.183*(1.0-exp(-3.6*basin))", "value": ".183", "min": 0, "max": 0.3},
+    {"name": "rimSoftness", "label": "Rim Softness", "in": "basin = min(basin,curve)-.0275*blend*blend;", "value": ".0275", "min": 0, "max": 0.08},
+    {"name": "dirtStrength", "label": "Dirt Strength", "in": "snow *= 1.0-.33*dirt;", "value": ".33", "min": 0, "max": 1},
+    {"name": "grainContrast", "label": "Grain Contrast", "in": "snow += .051*(snowGrain-.5)", "value": ".051", "min": 0, "max": 0.2}
+  ],
+  "08_penitente_spikes": [
+    {"name": "iceColor", "label": "Ice Colour", "in": "vec3 c = vec3(.48,.61,.69)*cavity", "value": "vec3(.48,.61,.69)"},
+    {"name": "groundColor", "label": "Ground Colour", "in": "c = mix(c,vec3(.53,.54,.51),.36*fbm(p.xy*2.5));", "value": "vec3(.53,.54,.51)"},
+    {"name": "mountainColor", "label": "Mountain Colour", "in": "vec3 mountain = mix(vec3(.37,.41,.45),vec3(.62,.56,.49),", "value": "vec3(.62,.56,.49)"},
+    {"name": "spikeHeight", "label": "Spike Height", "in": "float height = .35+1.68*seed+", "value": "1.68", "min": 0.3, "max": 3},
+    {"name": "spikeLean", "label": "Spike Lean", "in": "vec2 lean = vec2(.17+.34*seed,", "value": ".17", "min": -0.3, "max": 0.6},
+    {"name": "spireTaper", "label": "Spire Taper", "in": "return profile+pow(t,.75)-1.0", "value": ".75", "min": 0.3, "max": 1.5},
+    {"name": "fluteDepth", "label": "Flute Depth", "in": "float flute = .068*sin(q.y*12.0", "value": ".068", "min": 0, "max": 0.2},
+    {"name": "channelContrast", "label": "Channel Contrast", "in": "c += (.092*channels+", "value": ".092", "min": 0, "max": 0.25}
+  ],
+  "09_refrozen_granular_crust": [
+    {"name": "snowColor", "label": "Snow Colour", "in": "vec3 snow=mix(vec3(.75,.85,.91),vec3(.96,.97,.94),rough);", "value": "vec3(.96,.97,.94)"},
+    {"name": "snowShadeColor", "label": "Snow Shade Colour", "in": "vec3 snow=mix(vec3(.75,.85,.91),vec3(.96,.97,.94),rough);", "value": "vec3(.75,.85,.91)"},
+    {"name": "crustColor", "label": "Crust Colour", "in": "vec3 rind=mix(vec3(.54,.71,.76),vec3(.94,.97,.97),", "value": "vec3(.94,.97,.97)"},
+    {"name": "crustShadeColor", "label": "Crust Shade Colour", "in": "vec3 rind=mix(vec3(.54,.71,.76),vec3(.94,.97,.97),", "value": "vec3(.54,.71,.76)"},
+    {"name": "seamColor", "label": "Ice Seam Colour", "in": "vec3 band=mix(vec3(.22,.46,.55),vec3(.54,.73,.77),", "value": "vec3(.22,.46,.55)"},
+    {"name": "grainDensity", "label": "Grain Density", "in": "vec2 grainUV=p*13.5+", "value": "13.5", "min": 4, "max": 30},
+    {"name": "grainRelief", "label": "Grain Relief", "in": "float relief=(.015+.020*glass)", "value": ".015", "min": 0, "max": 0.05},
+    {"name": "crustThickness", "label": "Crust Thickness", "in": "float topHeight(vec2 q){return .10+", "value": ".10", "min": 0.02, "max": 0.25}
+  ],
+  "10_compressed_footprint_with_displaced_snow": [
+    {"name": "snowColor", "label": "Snow Colour", "in": "vec3 base=mix(vec3(.91,.94,.96),vec3(.77,.84,.89),compact);", "value": "vec3(.91,.94,.96)"},
+    {"name": "compactedColor", "label": "Compacted Snow Colour", "in": "vec3 base=mix(vec3(.91,.94,.96),vec3(.77,.84,.89),compact);", "value": "vec3(.77,.84,.89)"},
+    {"name": "printDepth", "label": "Print Depth", "in": "float pressure=.137+", "value": ".137", "min": 0.02, "max": 0.25},
+    {"name": "treadDepth", "label": "Tread Depth", "in": "float floorZ=-pressure-.038*tread", "value": ".038", "min": 0, "max": 0.1},
+    {"name": "bermHeight", "label": "Berm Height", "in": "float bank=.093*push*", "value": ".093", "min": 0, "max": 0.25},
+    {"name": "chunkSize", "label": "Snow Chunk Size", "in": "bank+=.15*chunks(source)", "value": ".15", "min": 0, "max": 0.4},
+    {"name": "snowUndulation", "label": "Snow Undulation", "in": "float undisturbed=.067*fbm(world*3.)", "value": ".067", "min": 0, "max": 0.15}
+  ],
+  "11_meltwater_channels_incised_into_ice": [
+    {"name": "iceColor", "label": "Ice Colour", "in": "vec3 ice=mix(vec3(.51,.72,.80),vec3(.94,.97,.97),", "value": "vec3(.94,.97,.97)"},
+    {"name": "iceShadeColor", "label": "Ice Shade Colour", "in": "vec3 ice=mix(vec3(.51,.72,.80),vec3(.94,.97,.97),", "value": "vec3(.51,.72,.80)"},
+    {"name": "wallColor", "label": "Channel Wall Colour", "in": "vec3 wall=mix(vec3(.25,.55,.65),vec3(.63,.83,.85),wallGrain)", "value": "vec3(.25,.55,.65)"},
+    {"name": "shallowWaterColor", "label": "Shallow Water Colour", "in": "vec3 liquid=mix(vec3(.28,.67,.66),vec3(.025,.36,.47),", "value": "vec3(.28,.67,.66)"},
+    {"name": "deepWaterColor", "label": "Deep Water Colour", "in": "vec3 liquid=mix(vec3(.28,.67,.66),vec3(.025,.36,.47),", "value": "vec3(.025,.36,.47)"},
+    {"name": "channelWidth", "label": "Channel Width", "in": "float width=.249+", "value": ".249", "min": 0.08, "max": 0.45},
+    {"name": "meander", "label": "Meander", "in": "float center(float y){return .29*sin(", "value": ".29", "min": 0, "max": 0.6},
+    {"name": "crackStrength", "label": "Crack Strength", "in": "ice*=1.-.17*hairline;", "value": ".17", "min": 0, "max": 0.8}
+  ]
+}

@@ -1,0 +1,1114 @@
+{
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "api": "Direct3D12",
+    "unity": "6000.5.3f1",
+    "width": 1920,
+    "height": 1080,
+    "method": "full-screen forward pass of the sample graph, minus the same pass of URP Lit",
+    "studies": [
+        {
+            "key": "cgd.glslstudies.animal.beetle_wing_cases_opening_along_a_seam",
+            "graph": "animal/Beetle Wing Cases Opening along a Seam Sample.mat",
+            "ms": 22.253000259399415,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.chambered_nautilus_spiral",
+            "graph": "animal/Chambered Nautilus Spiral Sample.mat",
+            "ms": 7.416999816894531,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.compound_eye_facets",
+            "graph": "animal/Compound Eye Facets Sample.mat",
+            "ms": 1.0219999551773072,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.fish_scales",
+            "graph": "animal/Fish Scales Sample.mat",
+            "ms": 1.2359999418258668,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.gecko_toe_pad_lamellae",
+            "graph": "animal/Gecko Toe Pad Lamellae Sample.mat",
+            "ms": 24.770000457763673,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.hinged_bivalve_shell_with_growth_lines",
+            "graph": "animal/Hinged Bivalve Shell with Growth Lines Sample.mat",
+            "ms": 11.86400032043457,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.human_iris_fibres_responding_to_pupil_dilation",
+            "graph": "animal/Human Iris Fibres Responding to Pupil Dilation Sample.mat",
+            "ms": 0.3959999978542328,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.jointed_insect_antenna",
+            "graph": "animal/Jointed Insect Antenna Sample.mat",
+            "ms": 110.46600341796875,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.radial_limpet_shell_ribs",
+            "graph": "animal/Radial Limpet Shell Ribs Sample.mat",
+            "ms": 17.93000030517578,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.ridged_butterfly_wing_scales",
+            "graph": "animal/Ridged Butterfly Wing Scales Sample.mat",
+            "ms": 50.89899826049805,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.sea_urchin_spine_sockets",
+            "graph": "animal/Sea Urchin Spine Sockets Sample.mat",
+            "ms": 12.194000244140625,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.snake_scales",
+            "graph": "animal/Snake Scales Sample.mat",
+            "ms": 27.733999252319337,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.animal.suction_cup_with_a_deformable_sealing_rim",
+            "graph": "animal/Suction Cup with a Deformable Sealing Rim Sample.mat",
+            "ms": 72.35199737548828,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.ice.buried_ice_lenses",
+            "graph": "ice/Buried Ice Lenses Sample.mat",
+            "ms": 2.736999988555908,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.ice.clear_glaze_around_a_wire",
+            "graph": "ice/Clear Glaze around a Wire Sample.mat",
+            "ms": 0.3799999952316284,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.ice.compressed_footprint_with_displaced_snow",
+            "graph": "ice/Compressed Footprint with Displaced Snow Sample.mat",
+            "ms": 37.672000885009769,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.ice.meltwater_channels_incised_into_ice",
+            "graph": "ice/Meltwater Channels Incised into Ice Sample.mat",
+            "ms": 15.29699993133545,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.ice.needle_ice_lifting_soil",
+            "graph": "ice/Needle Ice Lifting Soil Sample.mat",
+            "ms": 20.371000289916993,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.ice.penitente_spikes",
+            "graph": "ice/Penitente Spikes Sample.mat",
+            "ms": 7.77400016784668,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.ice.refrozen_granular_crust",
+            "graph": "ice/Refrozen Granular Crust Sample.mat",
+            "ms": 33.12900161743164,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.ice.ribbed_icicle_growth",
+            "graph": "ice/Ribbed Icicle Growth Sample.mat",
+            "ms": 0.8930000066757202,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.ice.snowmelt_sun_cups",
+            "graph": "ice/Snowmelt Sun Cups Sample.mat",
+            "ms": 5.138999938964844,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.ice.windward_rime_accretion",
+            "graph": "ice/Windward Rime Accretion Sample.mat",
+            "ms": 4.573999881744385,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.brocade",
+            "graph": "materials/Brocade Sample.mat",
+            "ms": 1.8639999628067017,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.citrus",
+            "graph": "materials/Citrus Sample.mat",
+            "ms": 2.0820000171661379,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.coiling",
+            "graph": "materials/Coiling Sample.mat",
+            "ms": 0.6259999871253967,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.coral",
+            "graph": "materials/Coral Sample.mat",
+            "ms": 109.1240005493164,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.damascus",
+            "graph": "materials/Damascus Sample.mat",
+            "ms": 0.49900001287460329,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.dew",
+            "graph": "materials/Dew Sample.mat",
+            "ms": 0.24300000071525575,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.endgrain",
+            "graph": "materials/Endgrain Sample.mat",
+            "ms": 3.3420000076293947,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.feather",
+            "graph": "materials/Feather Sample.mat",
+            "ms": 0.31200000643730166,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.ferrofluid",
+            "graph": "materials/Ferrofluid Sample.mat",
+            "ms": 4.745999813079834,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.frost",
+            "graph": "materials/Frost Sample.mat",
+            "ms": 0.9589999914169312,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.gills",
+            "graph": "materials/Gills Sample.mat",
+            "ms": 0.734000027179718,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.honeycomb",
+            "graph": "materials/Honeycomb Sample.mat",
+            "ms": 3.4230000972747804,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.jelly",
+            "graph": "materials/Jelly Sample.mat",
+            "ms": 0.6100000143051148,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.kelp",
+            "graph": "materials/Kelp Sample.mat",
+            "ms": 2.552999973297119,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.leather",
+            "graph": "materials/Leather Sample.mat",
+            "ms": 1.625,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.opal",
+            "graph": "materials/Opal Sample.mat",
+            "ms": 13.291000366210938,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.rosette",
+            "graph": "materials/Rosette Sample.mat",
+            "ms": 1.531000018119812,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.thinfilm",
+            "graph": "materials/Thinfilm Sample.mat",
+            "ms": 1.0190000534057618,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.materials.wax",
+            "graph": "materials/Wax Sample.mat",
+            "ms": 5.86299991607666,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.mechanical.caged_ball_bearing",
+            "graph": "mechanical/Caged Ball Bearing Sample.mat",
+            "ms": 3.9070000648498537,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.mechanical.cam_and_follower",
+            "graph": "mechanical/Cam and Follower Sample.mat",
+            "ms": 7.304999828338623,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.mechanical.closed_end_compression_spring",
+            "graph": "mechanical/Closed End Compression Spring Sample.mat",
+            "ms": 3.5190000534057619,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.mechanical.interleaved_hinge_knuckles",
+            "graph": "mechanical/Interleaved Hinge Knuckles Sample.mat",
+            "ms": 6.960000038146973,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.mechanical.involute_gear_pair",
+            "graph": "mechanical/Involute Gear Pair Sample.mat",
+            "ms": 8.515999794006348,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.mechanical.mating_screw_threads",
+            "graph": "mechanical/Mating Screw Threads Sample.mat",
+            "ms": 3.056999921798706,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.mechanical.ratchet_and_pawl",
+            "graph": "mechanical/Ratchet and Pawl Sample.mat",
+            "ms": 6.133999824523926,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.mechanical.roller_chain_links",
+            "graph": "mechanical/Roller Chain Links Sample.mat",
+            "ms": 10.529999732971192,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.mechanical.telescoping_tube_with_collar",
+            "graph": "mechanical/Telescoping Tube with Collar Sample.mat",
+            "ms": 3.0139999389648439,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.mechanical.toothed_timing_belt",
+            "graph": "mechanical/Toothed Timing Belt Sample.mat",
+            "ms": 6.093999862670898,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.mechanical.universal_joint",
+            "graph": "mechanical/Universal Joint Sample.mat",
+            "ms": 6.184000015258789,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.bark_lenticels",
+            "graph": "plants/Bark Lenticels Sample.mat",
+            "ms": 1.9500000476837159,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.birch_bark",
+            "graph": "plants/Birch Bark Sample.mat",
+            "ms": 1.6640000343322755,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.buttress_root_flare",
+            "graph": "plants/Buttress Root Flare Sample.mat",
+            "ms": 6.498000144958496,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.hanging_aerial_roots",
+            "graph": "plants/Hanging Aerial Roots Sample.mat",
+            "ms": 8.333000183105469,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.overlapping_bud_scales",
+            "graph": "plants/Overlapping Bud Scales Sample.mat",
+            "ms": 1.5520000457763672,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.packed_pomegranate_arils",
+            "graph": "plants/Packed Pomegranate Arils Sample.mat",
+            "ms": 1.6770000457763672,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.pine_bark_plates",
+            "graph": "plants/Pine Bark Plates Sample.mat",
+            "ms": 0.9710000157356262,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.pine_cone_opening_with_scale_angle",
+            "graph": "plants/Pine Cone Opening with Scale Angle Sample.mat",
+            "ms": 60.68899917602539,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.recurved_stem_prickles",
+            "graph": "plants/Recurved Stem Prickles Sample.mat",
+            "ms": 9.545999526977539,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.rose_petals",
+            "graph": "plants/Rose Petals Sample.mat",
+            "ms": 7.991000175476074,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.seed_pod_splitting_along_a_seam",
+            "graph": "plants/Seed Pod Splitting along a Seam Sample.mat",
+            "ms": 1.7730000019073487,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.strawberry",
+            "graph": "plants/Strawberry Sample.mat",
+            "ms": 0.8679999709129334,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.sunflower_seed_head_packing",
+            "graph": "plants/Sunflower Seed Head Packing Sample.mat",
+            "ms": 1.3350000381469727,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.tendril_coiling_around_a_support",
+            "graph": "plants/Tendril Coiling around a Support Sample.mat",
+            "ms": 15.62600040435791,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.plants.winged_samara_seed",
+            "graph": "plants/Winged Samara Seed Sample.mat",
+            "ms": 0.9670000076293945,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.print.combed_marbling_bands",
+            "graph": "print/Combed Marbling Bands Sample.mat",
+            "ms": 0.8009999990463257,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.print.corrugated_cardboard_cutaway",
+            "graph": "print/Corrugated Cardboard Cutaway Sample.mat",
+            "ms": 9.782999992370606,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.print.dry_brush_bristle_skips",
+            "graph": "print/Dry Brush Bristle Skips Sample.mat",
+            "ms": 0.6499999761581421,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.print.folded_paper_crease_with_sheet_thickness",
+            "graph": "print/Folded Paper Crease with Sheet Thickness Sample.mat",
+            "ms": 9.967000007629395,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.print.graphite_catching_on_paper_tooth",
+            "graph": "print/Graphite Catching on Paper Tooth Sample.mat",
+            "ms": 0.7630000114440918,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.print.letterpress_impression_with_ink_squeeze",
+            "graph": "print/Letterpress Impression with Ink Squeeze Sample.mat",
+            "ms": 1.8489999771118165,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.print.misregistered_colour_separations",
+            "graph": "print/Misregistered Colour Separations Sample.mat",
+            "ms": 1.496999979019165,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.print.offset_halftone_rosette",
+            "graph": "print/Offset Halftone Rosette Sample.mat",
+            "ms": 1.1130000352859498,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.print.translucent_watermark",
+            "graph": "print/Translucent Watermark Sample.mat",
+            "ms": 0.9380000233650208,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.print.watercolor_backrun_bloom",
+            "graph": "print/Watercolor Backrun Bloom Sample.mat",
+            "ms": 1.6619999408721924,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.print.watercolor_pigment_gathering_at_a_drying_edge",
+            "graph": "print/Watercolor Pigment Gathering at a Drying Edge Sample.mat",
+            "ms": 1.0779999494552613,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.chiseledge",
+            "graph": "sculpt/Chisel Face Sample.mat",
+            "ms": 0.210999995470047,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.claystrips",
+            "graph": "sculpt/Clay Strips Sample.mat",
+            "ms": 5.9120001792907719,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.crater",
+            "graph": "sculpt/Crater Field Sample.mat",
+            "ms": 2.8420000076293947,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.damgroove",
+            "graph": "sculpt/Dam Groove Sample.mat",
+            "ms": 0.2770000100135803,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.edge_finish",
+            "graph": "sculpt/Edge Finish Sample.mat",
+            "ms": 0.0,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.facetnoise",
+            "graph": "sculpt/Facet Noise Sample.mat",
+            "ms": 0.10199999809265137,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.fitted_inlay",
+            "graph": "sculpt/Fitted Inlay Sample.mat",
+            "ms": 0.017000000923871995,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.fracture",
+            "graph": "sculpt/Fracture Sample.mat",
+            "ms": 43.54899978637695,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.gyroidinfill",
+            "graph": "sculpt/3D Print Infill Sample.mat",
+            "ms": 0.08900000154972077,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.hammered",
+            "graph": "sculpt/Hammered Sample.mat",
+            "ms": 2.0490000247955324,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.knurl",
+            "graph": "sculpt/Knurl Sample.mat",
+            "ms": 0.061000000685453418,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.local_scrape",
+            "graph": "sculpt/Local Scrape Sample.mat",
+            "ms": 0.014000000432133675,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.mudcrack",
+            "graph": "sculpt/Mud Crack Sample.mat",
+            "ms": 4.076000213623047,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.outline_stamp",
+            "graph": "sculpt/Outline Stamp Sample.mat",
+            "ms": 0.01899999938905239,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.panels",
+            "graph": "sculpt/Hull Panels Sample.mat",
+            "ms": 0.44600000977516177,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.peellayer",
+            "graph": "sculpt/Peeling Paint Sample.mat",
+            "ms": 1.253999948501587,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.pinch_crease",
+            "graph": "sculpt/Pinch Crease Sample.mat",
+            "ms": 0.027000000700354577,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.polish",
+            "graph": "sculpt/Polish Sample.mat",
+            "ms": 1.1160000562667847,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.profile_engrave",
+            "graph": "sculpt/Profile Engrave Sample.mat",
+            "ms": 0.004000000189989805,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.scales",
+            "graph": "sculpt/Scales Sample.mat",
+            "ms": 0.7039999961853027,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.scallop_gouge",
+            "graph": "sculpt/Scallop Gouge Sample.mat",
+            "ms": 0.7549999952316284,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.stepped_pocket",
+            "graph": "sculpt/Stepped Pocket Sample.mat",
+            "ms": 0.003000000026077032,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.strata",
+            "graph": "sculpt/Strata Sample.mat",
+            "ms": 1.7660000324249268,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.terrace",
+            "graph": "sculpt/Terrace Sample.mat",
+            "ms": 0.25699999928474429,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.trimfacet",
+            "graph": "sculpt/Trim Facet Sample.mat",
+            "ms": 3.4709999561309816,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.weave",
+            "graph": "sculpt/Weave Sample.mat",
+            "ms": 1.0440000295639039,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.weldbead",
+            "graph": "sculpt/Weld Bead Sample.mat",
+            "ms": 0.29100000858306887,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.sculpt.wrinkle",
+            "graph": "sculpt/Cloth Wrinkles Sample.mat",
+            "ms": 0.48100000619888308,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.bobbin_lace_junctions",
+            "graph": "textiles/Bobbin Lace Junctions Sample.mat",
+            "ms": 6.36899995803833,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.cable_knit_crossings",
+            "graph": "textiles/Cable Knit Crossings Sample.mat",
+            "ms": 20.57900047302246,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.chainmail",
+            "graph": "textiles/Chainmail Sample.mat",
+            "ms": 1.3860000371932984,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.corduroy",
+            "graph": "textiles/Corduroy Sample.mat",
+            "ms": 0.8920000195503235,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.crochet_chain",
+            "graph": "textiles/Crochet Chain Sample.mat",
+            "ms": 4.992000102996826,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.quilted_batting_between_stitches",
+            "graph": "textiles/Quilted Batting between Stitches Sample.mat",
+            "ms": 0.5950000286102295,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.satin_stitch_embroidery_following_a_contour",
+            "graph": "textiles/Satin Stitch Embroidery Following a Contour Sample.mat",
+            "ms": 0.2680000066757202,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.sequins",
+            "graph": "textiles/Sequins Sample.mat",
+            "ms": 0.871999979019165,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.stockinette_knit_loops",
+            "graph": "textiles/Stockinette Knit Sample.mat",
+            "ms": 13.972999572753907,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.terry_cloth_loop_pile",
+            "graph": "textiles/Terry Cloth Loop Pile Sample.mat",
+            "ms": 3.734999895095825,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.two_thread_lockstitch_seam",
+            "graph": "textiles/Two Thread Lockstitch Seam Sample.mat",
+            "ms": 3.549999952316284,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.unraveling_knit_with_a_dropped_stitch",
+            "graph": "textiles/Unraveling Knit with a Dropped Stitch Sample.mat",
+            "ms": 7.918000221252441,
+            "rating": "Heavy",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.velvet",
+            "graph": "textiles/Velvet Sample.mat",
+            "ms": 0.9810000061988831,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.woven_selvedge",
+            "graph": "textiles/Woven Selvedge Sample.mat",
+            "ms": 0.21299999952316285,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.textiles.zipper_teeth_and_slider",
+            "graph": "textiles/Zipper Teeth and Slider Sample.mat",
+            "ms": 0.8799999952316284,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.charring_front",
+            "graph": "wear/Charring Front Sample.mat",
+            "ms": 1.5750000476837159,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.contact_wear_on_handled_high_spots",
+            "graph": "wear/Contact Wear on Handled High Spots Sample.mat",
+            "ms": 1.1679999828338624,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.copper_verdigris_runoff",
+            "graph": "wear/Copper Verdigris Runoff Sample.mat",
+            "ms": 0.9139999747276306,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.directional_scuff_scratches",
+            "graph": "wear/Directional Scuff Scratches Sample.mat",
+            "ms": 0.7149999737739563,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.fretting_marks_around_a_joint",
+            "graph": "wear/Fretting Marks around a Joint Sample.mat",
+            "ms": 0.5360000133514404,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.greasy_fingerprint_ridges",
+            "graph": "wear/Greasy Fingerprint Ridges Sample.mat",
+            "ms": 0.8579999804496765,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.hard_water_rings",
+            "graph": "wear/Hard Water Rings Sample.mat",
+            "ms": 0.6740000247955322,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.lichen_growth",
+            "graph": "wear/Lichen Growth Sample.mat",
+            "ms": 1.3760000467300416,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.lint_trapped_along_a_seam",
+            "graph": "wear/Lint Trapped along a Seam Sample.mat",
+            "ms": 3.1659998893737795,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.melting",
+            "graph": "wear/Melting Sample.mat",
+            "ms": 2.5859999656677248,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.pitting_corrosion",
+            "graph": "wear/Pitting Corrosion Sample.mat",
+            "ms": 3.3949999809265138,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.rain_cleaned_tracks_through_dust",
+            "graph": "wear/Rain Cleaned Tracks through Dust Sample.mat",
+            "ms": 0.8550000190734863,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.rust_spread",
+            "graph": "wear/Rust Spread Sample.mat",
+            "ms": 1.1009999513626099,
+            "rating": "Medium",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.salt_efflorescence_on_masonry",
+            "graph": "wear/Salt Efflorescence on Masonry Sample.mat",
+            "ms": 0.546999990940094,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.soot_spreading_above_a_vent",
+            "graph": "wear/Soot Spreading above a Vent Sample.mat",
+            "ms": 0.7429999709129334,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        },
+        {
+            "key": "cgd.glslstudies.wear.water_staining",
+            "graph": "wear/Water Staining Sample.mat",
+            "ms": 0.9079999923706055,
+            "rating": "Cheap",
+            "extrapolated": false,
+            "measuredAt": 1080
+        }
+    ]
+}

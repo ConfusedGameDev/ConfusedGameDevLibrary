@@ -95,6 +95,99 @@ def lex(src, path):
     return toks
 
 
+# ----------------------------------------------------------------------------- macros
+
+_DEFINE = re.compile(r"#\s*define\s+([A-Za-z_]\w*)(\(([^)]*)\))?\s*(.*)$", re.S)
+
+
+def expand_macros(toks, path):
+    """Expand `#define` macros that have a replacement list (object-like and function-like), and the
+    default idiom `#ifndef X / #define X body / #endif`. Bare switches (`#define X`) and every other
+    conditional are left in the token stream, where the Unit rejects them (FR-5)."""
+    macros = {}
+
+    def next_code(i):
+        i += 1
+        while i < len(toks) and toks[i].kind == "comment":
+            i += 1
+        return i
+
+    def expand(seq, depth=0):
+        if depth > 16:
+            raise TranspileError("macro expansion is too deep (recursive macro?)", path, seq[0].line if seq else None)
+        out, i = [], 0
+        while i < len(seq):
+            t = seq[i]
+            if t.kind != "id" or t.text not in macros:
+                out.append(t); i += 1; continue
+            params, body = macros[t.text]
+            if params is None:
+                out.extend(expand([Tok(b.kind, b.text, t.line) for b in body], depth + 1)); i += 1; continue
+            j = i + 1
+            while j < len(seq) and seq[j].kind == "comment":
+                j += 1
+            if j >= len(seq) or seq[j].text != "(":
+                out.append(t); i += 1; continue
+            args, cur, lvl, j = [], [], 0, j + 1
+            while True:
+                if j >= len(seq) or seq[j].kind in ("eof", "pp"):
+                    raise TranspileError(f"unterminated call of macro '{t.text}'", path, t.line)
+                a = seq[j]
+                if a.text in ("(", "["):
+                    lvl += 1
+                elif a.text in (")", "]"):
+                    if lvl == 0 and a.text == ")":
+                        break
+                    lvl -= 1
+                if a.text == "," and lvl == 0:
+                    args.append(cur); cur = []
+                elif a.kind != "comment":
+                    cur.append(a)
+                j += 1
+            if cur or args:
+                args.append(cur)
+            if len(args) != len(params):
+                raise TranspileError(f"macro '{t.text}' takes {len(params)} arguments", path, t.line)
+            amap = dict(zip(params, args))
+            sub = []
+            for b in body:
+                if b.kind == "id" and b.text in amap:
+                    sub.extend(Tok(x.kind, x.text, t.line) for x in amap[b.text])
+                else:
+                    sub.append(Tok(b.kind, b.text, t.line))
+            out.extend(expand(sub, depth + 1))
+            i = j + 1
+        return out
+
+    out, skip_endif, i, pending = [], set(), 0, []
+    while i < len(toks):
+        t = toks[i]
+        if t.kind != "pp":
+            pending.append(t); i += 1; continue
+        out.extend(expand(pending)); pending = []
+        if i in skip_endif:
+            i += 1; continue
+        m = re.match(r"#\s*ifndef\s+([A-Za-z_]\w*)\s*$", t.text)
+        if m and m.group(1) not in macros:
+            j = next_code(i)
+            k = next_code(j) if j < len(toks) else j
+            dm = _DEFINE.match(toks[j].text) if j < len(toks) and toks[j].kind == "pp" else None
+            if (dm and dm.group(1) == m.group(1) and k < len(toks) and toks[k].kind == "pp"
+                    and re.match(r"#\s*endif\b", toks[k].text)):
+                skip_endif.add(k)
+                i += 1; continue
+        m = _DEFINE.match(t.text)
+        if m:
+            body = [b for b in lex(m.group(4), path)[:-1] if b.kind != "comment"]
+            if body:
+                params = None if m.group(2) is None else [x.strip() for x in m.group(3).split(",") if x.strip()]
+                macros[m.group(1)] = (params, body)
+                i += 1; continue
+        out.append(t); i += 1
+    out.extend(expand(pending))
+    return out
+
+
 # ----------------------------------------------------------------------------- types
 
 
@@ -371,6 +464,13 @@ class Parser:
         self.pos = 0
         self.struct_names = set(extern_structs)
         self.header_comments = []
+        # `const int NAME = <literal>` anywhere in the file: usable as an array size
+        self.int_consts = {}
+        ts = self.toks
+        for i in range(len(ts) - 5):
+            if (ts[i].text == "const" and ts[i + 1].text == "int" and ts[i + 2].kind == "id" and ts[i + 3].text == "="
+                    and ts[i + 4].kind == "num" and ts[i + 4].text.isdigit() and ts[i + 5].text in (";", ",")):
+                self.int_consts[ts[i + 2].text] = int(ts[i + 4].text)
         self.pp = []
         # comments indexed by line for attaching to top-level declarations
         self.comments_by_line = {}
@@ -427,8 +527,11 @@ class Parser:
             self.next()
             return -1
         t = self.next()
+        if t.kind == "id" and t.text in self.int_consts:
+            self.expect("]")
+            return self.int_consts[t.text]
         if t.kind != "num" or not t.text.rstrip("uU").isdigit():
-            self.err("array sizes must be integer literals", t)
+            self.err("array sizes must be integer literals or const int names defined in the same file", t)
         self.expect("]")
         return int(t.text.rstrip("uU"))
 
@@ -772,7 +875,8 @@ class FuncSig:
     def __init__(self, name, hname, ret, params, node=None):
         self.name, self.hname, self.ret, self.params, self.node = name, hname, ret, params, node
         # params: list of Param
-        self.impure = False
+        self.impure = False   # calling it has side effects visible to the caller
+        self.gimpure = False  # it writes a global (transitively)
 
     def matches(self, arg_types):
         if len(arg_types) != len(self.params):
@@ -841,7 +945,7 @@ class Unit:
 
     def __init__(self, path, src, prefix, kind, extern_structs=()):
         self.path, self.src, self.prefix, self.kind = path, src, prefix, kind
-        self.toks = lex(src, path)
+        self.toks = expand_macros(lex(src, path), path)
         self.parser = Parser(self.toks, path, extern_structs)
         self.items = self.parser.parse_unit()
         for pp in self.parser.pp:
@@ -894,6 +998,7 @@ class Transpiler:
             self.globals.update(d.globals)
         self.scopes = []
         self.lines = []
+        self.for_vars, self.in_for_init, self.pending_eq = {}, False, []
         self.indent = 0
         self.cur_func = None
         self.uses = set()  # 'compat' helpers used
@@ -920,6 +1025,17 @@ class Transpiler:
     def declare_local(self, name, ty, kind, node, const=False):
         h = safe_local(name)
         # avoid clashes with any global/prefixed names (cannot happen: globals are prefixed)
+        if kind == "local":
+            # fxc leaks a for-loop variable into the enclosing scope: a later declaration of the same
+            # name with another type (or outside a for) is a redefinition there. Rename the later one.
+            fv = self.for_vars
+            if h in fv and (not self.in_for_init or fv[h] != ty):
+                n = 2
+                while f"{h}_{n}" in fv or any(x.hname == f"{h}_{n}" for sc in self.scopes for x in sc.values()):
+                    n += 1
+                h = f"{h}_{n}"
+            if self.in_for_init:
+                fv[h] = ty
         v = VarInfo(name, h, ty, kind, const)
         self.scopes[-1][name] = v
         return v
@@ -978,20 +1094,20 @@ class Transpiler:
 
     # ------------------------------------------------------------------ purity (side effects)
     def compute_purity(self):
-        """A function is impure if it writes a global or has out/inout params (transitively)."""
+        """A call is impure if the function has out/inout params or writes a global (transitively).
+        Writing only its own locals through another function's out params keeps a function pure."""
         sigs = [s for lst in self.u.funcs.values() for s in lst]
         changed = True
-        for s in sigs:
-            if any(p.qual in ("out", "inout") for p in s.params):
-                s.impure = True
         while changed:
             changed = False
             for s in sigs:
-                if s.impure or s.node is None or s.node.body is None:
+                if s.gimpure or s.node is None or s.node.body is None:
                     continue
                 if self._body_impure(s.node.body, {p.name for p in s.params}):
-                    s.impure = True
+                    s.gimpure = True
                     changed = True
+        for s in sigs:
+            s.impure = s.gimpure or any(p.qual in ("out", "inout") for p in s.params)
 
     def _body_impure(self, node, params):
         found = [False]
@@ -1014,9 +1130,19 @@ class Transpiler:
                     return
             if isinstance(n, Call):
                 for s in self.funcs.get(n.callee, []):
-                    if s.impure:
+                    if len(s.params) != len(n.args):
+                        continue
+                    if s.gimpure:
                         found[0] = True
                         return
+                    for prm, arg in zip(s.params, n.args):
+                        if prm.qual in ("out", "inout"):
+                            root = arg
+                            while isinstance(root, (Member, Index)):
+                                root = root.obj
+                            if isinstance(root, Ident) and root.name not in local_names and root.name in self.globals:
+                                found[0] = True
+                                return
             for v in vars(n).values():
                 if isinstance(v, Node):
                     visit(v)
@@ -1068,10 +1194,13 @@ class Transpiler:
                            for f in info.fields)
         self.emit(f"{info.hname} make_{info.hname}({params})")
         self.emit("{")
-        self.emit(f"    {info.hname} r;")
+        res = "r"
+        while any(f[2] == res for f in info.fields):
+            res += "_"
+        self.emit(f"    {info.hname} {res};")
         for fname, fty, fh in info.fields:
-            self.emit(f"    r.{fh} = {fh};")
-        self.emit("    return r;")
+            self.emit(f"    {res}.{fh} = {fh};")
+        self.emit(f"    return {res};")
         self.emit("}")
         self.emit()
 
@@ -1116,9 +1245,43 @@ class Transpiler:
             self.err(f"type mismatch: expected {glsl_type_name(ty)} but found {glsl_type_name(o.type)}", node)
         return o
 
+    def need_struct_eq(self, name):
+        """Queue an `eq_<Struct>` helper (GLSL compares structs field by field; HLSL cannot)."""
+        info = self.structs[name]
+        if getattr(info, "eq_emitted", False):
+            return
+        info.eq_emitted = True
+        terms = []
+        for fname, fty, fh in info.fields:
+            el = fty.elem() if fty.arr is not None else fty
+            for sub in ([f"[{i}]" for i in range(fty.arr)] if fty.arr is not None else [""]):
+                x, y = f"a.{fh}{sub}", f"b.{fh}{sub}"
+                if el.kind == "struct":
+                    self.need_struct_eq(el.name)
+                    terms.append(f"eq_{self.structs[el.name].hname}({x}, {y})")
+                elif el.kind == "scalar":
+                    terms.append(f"{x} == {y}")
+                else:
+                    terms.append(f"all({x} == {y})")
+        self.pending_eq += [f"bool eq_{info.hname}({info.hname} a, {info.hname} b)", "{",
+                            "    return " + " && ".join(terms) + ";", "}", ""]
+
     def emit_function(self, fd):
         sig = next(s for s in self.funcs[fd.name] if s.matches([p.type for p in fd.params]))
         self.cur_func = sig
+        fn_start = len(self.lines)
+        self.pending_eq = []
+        self.for_vars, self.in_for_init = {}, False
+        try:
+            self._emit_function(fd, sig)
+        finally:
+            if self.pending_eq:
+                self.lines[fn_start:fn_start] = self.pending_eq
+                self.pending_eq = []
+
+    def _emit_function(self, fd, sig):
+        self.precise_ret = (getattr(self.u, "precise", False) and fd.body is not None
+                            and self._calls_hash(fd.body))
         ret = hlsl_type_name(fd.ret, self.structs)
         self.scopes.append({})
         params = []
@@ -1133,11 +1296,127 @@ class Transpiler:
             self.emit(head + ";")
             self.scopes.pop()
             return
-        self.emit(head)
-        self.emit_block(fd.body, new_scope=False)
+        if self.u.kind == "standalone" and fd.name == "main" and not fd.params:
+            self.emit_scene_main(fd, head)
+        else:
+            self.emit(head)
+            self.emit_block(fd.body, new_scope=False)
         self.scopes.pop()
         self.emit()
         self.cur_func = None
+
+    # ------------------------------------------------------------------ scene hooks (Tier C)
+    def _ray_scales(self, node, rd_name, out=None):
+        """{name: count} of plain variables multiplied with `rd_name` (rd * x or x * rd) anywhere inside."""
+        out = {} if out is None else out
+        if isinstance(node, Binary) and node.op == "*":
+            for a, b in ((node.a, node.b), (node.b, node.a)):
+                if isinstance(a, Ident) and a.name == rd_name and isinstance(b, Ident):
+                    out[b.name] = out.get(b.name, 0) + 1
+        if isinstance(node, Node):
+            for v in vars(node).values():
+                for x in (v if isinstance(v, (list, tuple)) else [v]):
+                    if isinstance(x, Node):
+                        self._ray_scales(x, rd_name, out)
+        return out
+
+    def _assigns(self, node, name):
+        """True if `node` declares-with-initialiser or assigns the plain variable `name` anywhere inside."""
+        if isinstance(node, VarDecl):
+            return node.name == name and node.init is not None
+        if isinstance(node, Assign) and isinstance(node.target, Ident) and node.target.name == name:
+            return True
+        if isinstance(node, Assign) and isinstance(node.target, Member):
+            o = node.target
+            while isinstance(o, Member):
+                o = o.obj
+            if isinstance(o, Ident) and o.name == name:
+                return True
+        if isinstance(node, Call) and any(isinstance(a, Ident) and a.name == name for a in node.args):
+            return True   # possibly an out parameter (setupCamera(mode, ro, ta, focal))
+        if isinstance(node, Node):
+            for v in vars(node).values():
+                if isinstance(v, Node) and self._assigns(v, name):
+                    return True
+                if isinstance(v, (list, tuple)) and any(self._assigns(x, name) for x in v if isinstance(x, Node)):
+                    return True
+        return False
+
+    def _has_return(self, node):
+        if isinstance(node, Jump) and node.kind == "return":
+            return True
+        if isinstance(node, Node):
+            for v in vars(node).values():
+                if isinstance(v, Node) and self._has_return(v):
+                    return True
+                if isinstance(v, (list, tuple)) and any(self._has_return(x) for x in v if isinstance(x, Node)):
+                    return True
+        return False
+
+    def emit_scene_main(self, fd, head):
+        """main() of a standalone study, with hooks for hosting a raymarched study on a proxy mesh.
+
+        Ray hook: if main() has top-level `vec3 ro` and `vec3 rd`, the host can replace the study's camera
+        ray right after both are first set. Depth hook: if it also has top-level `float t` and `bool hit`
+        and never returns early, their final values are exported. With the override off (the default) the
+        function is exactly upstream's main()."""
+        p = self.u.prefix
+        stmts = fd.body.stmts
+        top = {}
+        for s in stmts:
+            if isinstance(s, DeclStmt):
+                for d in s.decls:
+                    top.setdefault(d.name, d.type)
+        v3 = vec("float", 3)
+        ro_name = next((n for n in ("ro", "camPos", "rayOrigin") if top.get(n) == v3), None)
+        rd_name = next((n for n in ("rd", "rayDir") if top.get(n) == v3), None)
+        ray = ro_name is not None and rd_name is not None
+        inject_at = -1
+        if ray:
+            first = {}
+            for i, s in enumerate(stmts):
+                for n in (ro_name, rd_name):
+                    if n not in first and self._assigns(s, n):
+                        first[n] = i
+            if len(first) == 2:
+                inject_at = max(first.values())
+            else:
+                ray = False
+        # The hit distance is the float that scales the ray direction (`ro + rd * dist`). Studies that march in
+        # a helper (`t = march(ro, rd)`) show no such product, so fall back to a float named `t`. A plain `t` is
+        # not trusted when another float scales rd: Deep Water Swell uses `t` for time and `dist` for distance.
+        scales = self._ray_scales(fd.body, rd_name) if ray else {}
+        cands = sorted((n for n in scales if top.get(n) == FLOAT), key=lambda n: (-scales[n], n))
+        t_name = cands[0] if cands else ("t" if top.get("t") == FLOAT else None)
+        has_t = ray and t_name is not None and not self._has_return(fd.body)
+        depth = has_t and (top.get("hit") == BOOL or top.get("tMax") == FLOAT)
+        self.scene = {"ray": ray, "depth": depth}
+        if ray:
+            self.emit(f"static bool {p}gsRayOverride;   // set by {p}sceneImage: replace the study's camera ray")
+            self.emit(f"static float3 {p}gsRo;")
+            self.emit(f"static float3 {p}gsRd;")
+            self.emit(f"static float {p}gsT;            // hit distance along the ray, -1 if the study does not report one")
+            self.emit(f"static bool {p}gsHit;")
+        self.emit(head)
+        self.emit("{")
+        self.indent += 1
+        for i, s in enumerate(stmts):
+            self.emit_stmt(s)
+            if i == inject_at:
+                ro, rd = self.lookup_var(ro_name).hname, self.lookup_var(rd_name).hname
+                self.emit(f"if ({p}gsRayOverride)")
+                self.emit("{")
+                self.emit(f"    {ro} = {p}gsRo;")
+                self.emit(f"    {rd} = {p}gsRd;")
+                self.emit("}")
+        if depth:
+            self.emit(f"{p}gsT = {self.lookup_var(t_name).hname};")
+            if top.get("hit") == BOOL:
+                self.emit(f"{p}gsHit = {self.lookup_var('hit').hname};")
+            else:
+                self.emit(f"{p}gsHit = {self.lookup_var(t_name).hname} < {self.lookup_var('tMax').hname};")
+        self.indent -= 1
+        self.emit("}")
 
     def emit_entry(self):
         """Entry point for a standalone study: explicit fragCoord / resolution / time parameters."""
@@ -1163,6 +1442,19 @@ class Transpiler:
         lines.append(f"    {p}main();")
         lines.append(f"    fragColor = {out[0].hname};")
         lines.append("}")
+        scene = getattr(self, "scene", None) or {}
+        if scene.get("ray"):
+            lines += ["",
+                      f"// gs-scene: ray{' depth' if scene.get('depth') else ''}",
+                      f"// The study's picture along a host-supplied ray (study space, rd normalised). hitT is the distance",
+                      f"// to the surface when `hit`; hitT < 0 means the study does not report depth.",
+                      f"void {p}sceneImage(float3 ro, float3 rd, float2 fragCoord, float2 resolution, float time,",
+                      f"    out float4 fragColor, out float hitT, out bool hit)", "{",
+                      f"    {p}gsRayOverride = true;", f"    {p}gsRo = ro;", f"    {p}gsRd = rd;",
+                      f"    {p}gsT = -1.0;", f"    {p}gsHit = false;",
+                      f"    {p}mainImage(fragCoord, resolution, time, fragColor);",
+                      f"    hitT = {p}gsT;", f"    hit = {p}gsHit;",
+                      f"    {p}gsRayOverride = false;", "}"]
         for ln in lines:
             self.emit(ln)
         self.emit()
@@ -1201,6 +1493,9 @@ class Transpiler:
         v = self.declare_local(d.name, ty, "local", node, "const" in d.quals)
         arr = f"[{ty.arr}]" if ty.arr is not None else ""
         const = "const " if "const" in d.quals else ""
+        if (getattr(self.u, "precise", False) and not const and not self.in_for_init and d.init is not None
+                and ty.arr is None and ty.kind in ("scalar", "vec") and ty.base == "float" and self._calls_hash(d.init)):
+            const = "precise "
         return f"{const}{tname} {v.hname}{arr}{init}"
 
     def emit_stmt(self, s):
@@ -1212,7 +1507,19 @@ class Transpiler:
             for d in s.decls:
                 self.emit(self.decl_text(d, s) + ";")
         elif isinstance(s, ExprStmt):
-            self.emit(self.stmt_expr(s.expr) + ";")
+            x = s.expr
+            if isinstance(x, Assign) and x.op == "=" and isinstance(x.value, Call) and x.value.arr is not None:
+                # `a = T[n](...)`: HLSL has no array constructor expression, assign element by element
+                t = self.expr(x.target)
+                if not t.lvalue or not t.pure or t.type.arr is None:
+                    self.err("array constructor assigned to a non-array or complex target", s)
+                if t.type.arr >= 0 and len(x.value.args) != t.type.arr:
+                    self.err("array constructor size mismatch", s)
+                el = t.type.elem()
+                for i, a in enumerate(x.value.args):
+                    self.emit(f"{t.text}[{i}] = {self.coerce(self.expr(a), el, a).text};")
+            else:
+                self.emit(self.stmt_expr(x) + ";")
         elif isinstance(s, If):
             c = self.expr(s.cond)
             if c.type != BOOL:
@@ -1231,8 +1538,10 @@ class Transpiler:
             self.scopes.append({})
             init = ""
             if isinstance(s.init, DeclStmt):
+                self.in_for_init = True
                 init = ", ".join(self.decl_text(d, s) if i == 0 else self.decl_text(d, s).split(" ", 1)[1]
                                  for i, d in enumerate(s.init.decls))
+                self.in_for_init = False
             elif isinstance(s.init, ExprStmt):
                 init = self.stmt_expr(s.init.expr)
             cond = ""
@@ -1243,6 +1552,12 @@ class Transpiler:
                 cond = c.text
             inc = self.stmt_expr(s.inc) if s.inc is not None else ""
             attr = "[loop] " if self.loop_breaks(s.body) else ""
+            sc = s.cond
+            if (attr and self.u.kind == "standalone" and isinstance(sc, Binary) and sc.op == "<"
+                    and isinstance(sc.a, Ident) and isinstance(sc.b, Num) and re.fullmatch(r"\d+", sc.b.text)
+                    and int(sc.b.text) >= 24):
+                # march loops: GS_STEPS is the identity unless a scene shader lowers it (quality levels)
+                cond = f"{self.expr(sc.a).text} < GS_STEPS({sc.b.text})"
             self.emit(f"{attr}for ({init}; {cond}; {inc})")
             self.emit_sub(s.body)
             self.scopes.pop()
@@ -1263,11 +1578,48 @@ class Transpiler:
                 else:
                     o = self.expr(s.expr)
                     self.coerce(o, self.cur_func.ret, s)
-                    self.emit(f"return {o.text};")
+                    rt = self.cur_func.ret
+                    if self.precise_ret and rt.kind in ("scalar", "vec") and rt.base == "float" and rt.arr is None:
+                        # studies.json "precise": hashes are chaotic in the last bit, and `precise` stops
+                        # the GPU driver refactoring them (fusing multiply-adds) differently per shader
+                        self.emit("{")
+                        self.emit(f"    precise {hlsl_type_name(rt, self.structs)} precise_ret_ = {o.text};")
+                        self.emit("    return precise_ret_;")
+                        self.emit("}")
+                    else:
+                        self.emit(f"return {o.text};")
             else:
                 self.emit(f"{s.kind};")
         else:
             self.err(f"unsupported statement {type(s).__name__}", s)
+
+    def _calls(self, node, name):
+        if isinstance(node, Call) and node.callee == name:
+            return True
+        for v in vars(node).values():
+            for x in (v if isinstance(v, list) else [v]):
+                for y in (x if isinstance(x, tuple) else [x]):
+                    if isinstance(y, Node) and self._calls(y, name):
+                        return True
+        return False
+
+    def _calls_hash(self, node):
+        """True if `node` calls fract() or a function that does (a hash or noise)."""
+        if isinstance(node, Call):
+            if node.callee == "fract":
+                return True
+            for sig in self.funcs.get(node.callee, []):
+                if getattr(sig, "hashlike", None) is None:
+                    sig.hashlike = False   # guards recursion
+                    sig.hashlike = sig.node is not None and sig.node.body is not None and self._calls(sig.node.body, "fract")
+                if sig.hashlike:
+                    return True
+        for v in vars(node).values():
+            for x in (v if isinstance(v, list) else [v]):
+                for y in (x if isinstance(x, tuple) else [x]):
+                    if isinstance(y, Node) and self._calls_hash(y):
+                        return True
+        return False
 
     def loop_breaks(self, body):
         """True if `break` occurs in this loop (not inside a nested loop)."""
@@ -1363,7 +1715,12 @@ class Transpiler:
             rt = vec("float", t.rows)  # GLSL column == HLSL row of the transposed matrix
         else:
             self.err(f"cannot index {glsl_type_name(t)}", e)
-        return Out(f"{wrap(o, 15)}[{i.text}]", rt, 15, lvalue=o.lvalue, pure=o.pure and i.pure,
+        idx = i.text
+        if (getattr(self, "ternary_depth", 0) > 0 and t.arr is not None and t.arr > 0
+                and not isinstance(e.idx, Num)):
+            # the unselected branch of a ternary still runs in HLSL; keep its index inside the array
+            idx = f"clamp({i.text}, 0, {t.arr - 1})"
+        return Out(f"{wrap(o, 15)}[{idx}]", rt, 15, lvalue=o.lvalue, pure=o.pure and i.pure,
                    simple=o.simple and i.simple)
 
     def e_Unary(self, e):
@@ -1398,8 +1755,8 @@ class Transpiler:
         if op in ("==", "!="):
             if ta != tb:
                 self.err(f"'{op}' operand types differ ({ta} vs {tb})", node)
-            if ta.kind == "struct":
-                self.err("struct comparison is not supported", node)
+            if ta.arr is not None:
+                self.err("array comparison is not supported", node)
             return BOOL
         # arithmetic / bitwise
         if ta.kind == "struct" or tb.kind == "struct":
@@ -1450,6 +1807,10 @@ class Transpiler:
             self.err(f"'{op}' with side effects on the right-hand side would lose short-circuit evaluation", e)
         if op == "^^":
             return Out(f"{wrap(a, 10)} != {wrap(b, 10)}", BOOL, 9, pure=pure)
+        if op in ("==", "!=") and a.type.kind == "struct":
+            self.need_struct_eq(a.type.name)
+            txt = f"eq_{self.structs[a.type.name].hname}({a.text}, {b.text})"
+            return Out(txt if op == "==" else "!" + txt, BOOL, 15 if op == "==" else 14, pure=pure)
         if op in ("==", "!=") and a.type.kind in ("vec", "mat"):
             fn = "all" if op == "==" else "any"
             return Out(f"{fn}({wrap(a, 10)} {op} {wrap(b, 10)})", BOOL, 15, pure=pure)
@@ -1463,7 +1824,11 @@ class Transpiler:
         return Out(f"{wrap(a, lvl)} {op} {wrap(b, lvl + 1)}", rt, lvl, pure=pure)
 
     def e_Ternary(self, e):
-        c, a, b = self.expr(e.cond), self.expr(e.a), self.expr(e.b)
+        c = self.expr(e.cond)
+        # HLSL evaluates both branches: array reads inside them clamp their index (see e_Index)
+        self.ternary_depth = getattr(self, "ternary_depth", 0) + 1
+        a, b = self.expr(e.a), self.expr(e.b)
+        self.ternary_depth -= 1
         if c.type != BOOL:
             self.err("ternary condition must be bool", e)
         if a.type != b.type:
@@ -1480,6 +1845,20 @@ class Transpiler:
             self.err("assignment to a non-assignable expression", e)
         v = self.expr(e.value)
         op = e.op
+        if isinstance(e.target, Index) and not isinstance(e.target.idx, Num):
+            # v[i] = x with a run-time i: fxc cannot address a vector component dynamically
+            o, i = self.expr(e.target.obj), self.expr(e.target.idx)
+            if o.type.kind == "vec" and o.type.arr is None and o.type.base == "float":
+                if not (o.pure and i.pure):
+                    self.err("vector component assignment with side effects in the target", e)
+                if op == "=":
+                    self.coerce(v, t.type, e)
+                    val = v.text
+                else:
+                    if self.binary_type(op[:-1], t, v, e) != t.type:
+                        self.err(f"compound assignment changes type ({t.type} {op} {v.type})", e)
+                    val = f"{t.text} {op[:-1]} {wrap(v, 13)}"
+                return Out(f"glsl_setc({o.text}, {i.text}, {val})", t.type, 15, pure=False)
         if op == "=":
             self.coerce(v, t.type, e)
             return Out(f"{t.text} = {v.text}", t.type, 2, pure=False)
@@ -1552,11 +1931,12 @@ class Transpiler:
                         return Out(inner if at.base == ty.base else f"{tname}({inner})", ty, 15, pure=pure)
                 self.err(f"cannot construct {ty} from {at}", e)
             if ty.kind == "mat":
-                if at == FLOAT:
+                if at.kind == "scalar" and at.base in ("float", "int", "uint"):
                     if ty.cols != ty.rows:
                         self.err("non-square diagonal matrix constructor", e)
                     self.uses.add("mat_diag")
-                    return Out(f"glsl_mat{ty.cols}({a.text})", ty, 15, pure=pure)
+                    arg = a.text if at == FLOAT else f"float({a.text})"
+                    return Out(f"glsl_mat{ty.cols}({arg})", ty, 15, pure=pure)
                 if at == ty:
                     return a
                 self.err(f"matrix from {at} constructor is not supported", e)

@@ -97,6 +97,105 @@ namespace ConfusedGameDev.GlslStudies.Editor
             });
         }
 
+        /// <summary>
+        /// Renders every sample material (or those whose path contains <paramref name="filter"/>) to PNGs without
+        /// touching the open scene, for an Editor that already has the project open. Returns a summary that lists
+        /// shader errors.
+        /// </summary>
+        public static string RenderSamplesLive(string outDir, string filter, bool skipExisting = false)
+        {
+            bool wasAsync = ShaderUtil.allowAsyncCompilation;
+            ShaderUtil.allowAsyncCompilation = false;
+            var problems = new List<string>();
+            int done = 0;
+            var pru = new PreviewRenderUtility();
+            try
+            {
+                CreateSampleMaterials();
+                string root = GlslStudiesPaths.ToAssetPath(GlslStudiesPaths.graphsRoot);
+                pru.camera.orthographic = true;
+                pru.camera.orthographicSize = 0.5f;
+                pru.camera.transform.position = new Vector3(0, 0, -2);
+                pru.camera.transform.rotation = Quaternion.identity;
+                pru.camera.nearClipPlane = 0.1f;
+                pru.camera.farClipPlane = 10f;
+                pru.camera.clearFlags = CameraClearFlags.SolidColor;
+                pru.camera.backgroundColor = Color.black;
+                pru.lights[0].intensity = 1.4f;
+                pru.lights[0].transform.rotation = Quaternion.Euler(35f, 35f, 0f);
+                pru.lights[1].intensity = 0f;
+                pru.ambientColor = new Color(0.25f, 0.27f, 0.3f);
+                var quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+                Directory.CreateDirectory(outDir);
+                foreach (string path in AssetDatabase.FindAssets("t:Material", new[] { root })
+                             .Select(AssetDatabase.GUIDToAssetPath).Distinct().OrderBy(x => x))
+                {
+                    if (!path.EndsWith(".mat") || (!string.IsNullOrEmpty(filter) && path.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0))
+                        continue;
+                    var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                    if (File.Exists(Path.Combine(outDir, mat.name + ".png")) && skipExisting)
+                        continue;
+                    // Tiles keep each draw short. Rendering whole 512 x 512 previews in the open Editor once ended
+                    // in a D3D12 device-removed error (cause not identified); the tiled path has not.
+                    const int size = 512, tiles = 16, tile = size / tiles;
+                    var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                    for (int ty = 0; ty < tiles; ty++)
+                    {
+                        for (int tx = 0; tx < tiles; tx++)
+                        {
+                            float x0 = -0.5f + tx / (float)tiles, y0 = -0.5f + ty / (float)tiles;
+                            pru.camera.projectionMatrix = Matrix4x4.Ortho(x0, x0 + 1f / tiles, y0, y0 + 1f / tiles, 0.1f, 10f);
+                            pru.BeginStaticPreview(new Rect(0, 0, tile, tile));
+                            pru.DrawMesh(quad, Matrix4x4.identity, mat, 0);
+                            pru.camera.Render();
+                            var part = pru.EndStaticPreview();
+                            tex.SetPixels(tx * tile, ty * tile, tile, tile, part.GetPixels());
+                            UnityEngine.Object.DestroyImmediate(part);
+                        }
+                    }
+                    tex.Apply();
+                    var errs = ShaderUtil.GetShaderMessages(mat.shader)
+                        .Where(m => m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error)
+                        .Select(m => $"{path}: {m.message} ({m.file}:{m.line})").Distinct().ToList();
+                    if (errs.Count > 0)
+                        problems.AddRange(errs.Take(3));
+                    else
+                    {
+                        File.WriteAllBytes(Path.Combine(outDir, mat.name + ".png"), tex.EncodeToPNG());
+                        done++;
+                    }
+                    UnityEngine.Object.DestroyImmediate(tex);
+                }
+            }
+            finally
+            {
+                pru.Cleanup();
+                ShaderUtil.allowAsyncCompilation = wasAsync;
+            }
+            return $"rendered {done} samples -> {outDir}" + (problems.Count > 0 ? "; PROBLEMS:\n" + string.Join("\n", problems) : "");
+        }
+
+        /// <summary>Batch entry: -executeMethod ...GlslStudiesBatch.RenderSamplesTiled -gsOut DIR [-gsFilter TEXT]</summary>
+        public static void RenderSamplesTiled()
+        {
+            string outDir = Arg("-gsOut") ?? Path.Combine(Path.GetTempPath(), "GlslStudiesSamples");
+            int code = 0;
+            try
+            {
+                string summary = RenderSamplesLive(outDir, Arg("-gsFilter"), skipExisting: true);
+                Debug.Log("[GLSL Studies] " + summary);
+                if (summary.Contains("PROBLEMS"))
+                    code = 2;
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                code = 1;
+            }
+            if (Application.isBatchMode)
+                EditorApplication.Exit(code);
+        }
+
         static void RenderCamera(Camera cam, int w, int h, string file)
         {
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
@@ -129,18 +228,93 @@ namespace ConfusedGameDev.GlslStudies.Editor
                     var mat = new Material(shader);
                     mat.SetVector("_Resolution", new Vector4(item.width, item.height, 0, 0));
                     mat.SetFloat("_ProbeTime", item.time);
-                    var rt = new RenderTexture(item.width, item.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
-                    Graphics.Blit(null, rt, mat);
                     Directory.CreateDirectory(Path.GetDirectoryName(item.output));
-                    Save(rt, item.output, linear: true);
-                    rt.Release();
+                    SaveTiled(mat, item.width, item.height, item.output);
                     UnityEngine.Object.DestroyImmediate(mat);
                     Debug.Log($"[GLSL Studies] parity render {item.shader} -> {item.output}");
                 }
             });
         }
 
+        /// <summary>
+        /// Same renders as <see cref="RenderParity"/>, for an Editor that already has the project open
+        /// (parity.py unity-live). Returns a summary; shader errors are listed in it.
+        /// </summary>
+        public static string RenderParityJob(string jobPath)
+        {
+            bool wasAsync = ShaderUtil.allowAsyncCompilation;
+            ShaderUtil.allowAsyncCompilation = false;
+            var problems = new List<string>();
+            int done = 0;
+            try
+            {
+                var job = JsonUtility.FromJson<ParityJob>(File.ReadAllText(jobPath));
+                foreach (var item in job.items)
+                {
+                    var shader = Shader.Find(item.shader);
+                    if (shader == null)
+                    {
+                        problems.Add("shader not found: " + item.shader);
+                        continue;
+                    }
+                    var mat = new Material(shader);
+                    mat.SetVector("_Resolution", new Vector4(item.width, item.height, 0, 0));
+                    mat.SetFloat("_ProbeTime", item.time);
+                    var first = RenderTexture.GetTemporary(8, 8, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+                    Graphics.Blit(null, first, mat);   // compiles the shader so its messages are available
+                    RenderTexture.ReleaseTemporary(first);
+                    var errs = ShaderUtil.GetShaderMessages(shader)
+                        .Where(m => m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error)
+                        .Select(m => $"{item.shader}: {m.message} ({m.file}:{m.line})").Distinct().ToList();
+                    if (errs.Count > 0)
+                    {
+                        problems.AddRange(errs.Take(3));
+                    }
+                    else
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(item.output));
+                        SaveTiled(mat, item.width, item.height, item.output);
+                        done++;
+                    }
+                    UnityEngine.Object.DestroyImmediate(mat);
+                }
+            }
+            finally
+            {
+                ShaderUtil.allowAsyncCompilation = wasAsync;
+            }
+            return $"rendered {done} parity cases" + (problems.Count > 0 ? "; PROBLEMS:\n" + string.Join("\n", problems) : "");
+        }
+
         // ------------------------------------------------------------------ helpers
+
+        /// <summary>
+        /// Renders a parity material tile by tile (the shader's _Tile maps each tile's UVs) and saves the PNG.
+        /// One whole-frame draw of a heavy raymarched study can run long enough for Windows to reset the GPU.
+        /// </summary>
+        static void SaveTiled(Material mat, int width, int height, string file)
+        {
+            const int tile = 64;
+            int nx = Mathf.Max(1, width / tile), ny = Mathf.Max(1, height / tile);
+            int tw = width / nx, th = height / ny;
+            var rt = RenderTexture.GetTemporary(tw, th, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            var tex = new Texture2D(tw * nx, th * ny, TextureFormat.RGBA32, false, true);
+            var prev = RenderTexture.active;
+            for (int y = 0; y < ny; y++)
+            {
+                for (int x = 0; x < nx; x++)
+                {
+                    mat.SetVector("_Tile", new Vector4(1f / nx, 1f / ny, x / (float)nx, y / (float)ny));
+                    Graphics.Blit(null, rt, mat);
+                    RenderTexture.active = rt;
+                    tex.ReadPixels(new Rect(0, 0, tw, th), x * tw, y * th);
+                }
+            }
+            RenderTexture.active = prev;
+            RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(file, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
 
         static void Save(RenderTexture rt, string file, bool linear)
         {
@@ -220,6 +394,16 @@ namespace ConfusedGameDev.GlslStudies.Editor
                 Debug.Log("[GLSL Studies] No shader errors.");
             else
                 Debug.LogError("[GLSL Studies] Shader errors:\n" + string.Join("\n", errs));
+        }
+
+        /// <summary>Batch entry: -executeMethod ConfusedGameDev.GlslStudies.Editor.GlslStudiesBatch.CheckShaderErrorsBatch. Exits 1 on any error.</summary>
+        public static void CheckShaderErrorsBatch()
+        {
+            AssetDatabase.Refresh();
+            var errs = CollectShaderMessages().ToList();
+            Debug.Log(errs.Count == 0 ? "[GLSL Studies] No shader errors." : "[GLSL Studies] Shader errors:\n" + string.Join("\n", errs));
+            if (Application.isBatchMode)
+                EditorApplication.Exit(errs.Count == 0 ? 0 : 1);
         }
 
         static string Arg(string name)

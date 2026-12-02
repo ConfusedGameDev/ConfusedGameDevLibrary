@@ -1,0 +1,104 @@
+{
+  "01_mating_screw_threads": [
+    {"name": "screwColor", "label": "Screw Colour", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": "vec3(.56,.61,.65)"},
+    {"name": "screwRoughness", "label": "Screw Roughness", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": ".20", "min": 0.02, "max": 0.9},
+    {"name": "nutColor", "label": "Nut Colour", "in": "if(hit.y==BRASS){tint=vec3(.76,.365,.116);rough=.24;}", "value": "vec3(.76,.365,.116)"},
+    {"name": "nutRoughness", "label": "Nut Roughness", "in": "if(hit.y==BRASS){tint=vec3(.76,.365,.116);rough=.24;}", "value": ".24", "min": 0.02, "max": 0.9},
+    {"name": "cutFaceColor", "label": "Cut Face Colour", "in": "if(hit.y==GROUND){tint=vec3(.82,.65,.40);rough=.40;}", "value": "vec3(.82,.65,.40)"},
+    {"name": "journalColor", "label": "Journal Colour", "in": "if(hit.y==OXIDE){tint=vec3(.090,.119,.139);rough=.32;}", "value": "vec3(.090,.119,.139)"},
+    {"name": "threadPitch", "label": "Thread Pitch", "in": "const float pitch=.256,minor=.326,major=.448;", "value": ".256", "min": 0.12, "max": 0.4},
+    {"name": "threadWidth", "label": "Thread Width", "in": "float flank=(x-.049+(r-major)*.258)*.963;", "value": ".049", "min": 0.015, "max": 0.09}
+  ],
+  "02_involute_gear_pair": [
+    {"name": "wheelColor", "label": "Wheel Colour", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": "vec3(.56,.61,.65)"},
+    {"name": "wheelRoughness", "label": "Wheel Roughness", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": ".20", "min": 0.02, "max": 0.9},
+    {"name": "pinionColor", "label": "Pinion Colour", "in": "if(hit.y==BRASS){tint=vec3(.76,.365,.116);rough=.24;}", "value": "vec3(.76,.365,.116)"},
+    {"name": "pinionRoughness", "label": "Pinion Roughness", "in": "if(hit.y==BRASS){tint=vec3(.76,.365,.116);rough=.24;}", "value": ".24", "min": 0.02, "max": 0.9},
+    {"name": "toothThickness", "label": "Tooth Thickness", "in": "float halfAngle=1.535/count+invAngle(.349066)-invAngle(pressure);", "value": "1.535", "min": 1.0, "max": 1.9},
+    {"name": "pocketRadius", "label": "Pocket Radius", "in": "float pocket=max(r-pitch*.74,pitch*.37-r);", "value": ".74", "min": 0.45, "max": 0.85},
+    {"name": "windowSize", "label": "Window Size", "in": "-.095*pitch;", "value": ".095", "min": 0.02, "max": 0.14}
+  ],
+  "03_ratchet_and_pawl": [
+    {"name": "wheelColor", "label": "Wheel Colour", "in": "if(hit.y==BRASS){tint=vec3(.76,.365,.116);rough=.24;}", "value": "vec3(.76,.365,.116)"},
+    {"name": "wheelRoughness", "label": "Wheel Roughness", "in": "if(hit.y==BRASS){tint=vec3(.76,.365,.116);rough=.24;}", "value": ".24", "min": 0.02, "max": 0.9},
+    {"name": "plateColor", "label": "Plate Colour", "in": "if(hit.y==ENAMEL){tint=vec3(.044,.146,.14);rough=.40;metal=.2;}", "value": "vec3(.044,.146,.14)"},
+    {"name": "pawlColor", "label": "Pawl Colour", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": "vec3(.56,.61,.65)"},
+    {"name": "hubColor", "label": "Hub Colour", "in": "if(hit.y==OXIDE){tint=vec3(.090,.119,.139);rough=.32;}", "value": "vec3(.090,.119,.139)"},
+    {"name": "toothHeight", "label": "Tooth Height", "in": "peak=1.084*vec2(", "value": "1.084", "min": 0.95, "max": 1.09},
+    {"name": "windowSize", "label": "Window Size", "in": "rim=max(rim,.173-length(sector-vec2(.604,0)));", "value": ".173", "min": 0.03, "max": 0.24}
+  ],
+  "04_roller_chain_links": [
+    {"name": "outerPlateColor", "label": "Outer Plate Colour", "in": "if(hit.y==OXIDE){tint=vec3(.090,.119,.139);rough=.32;}", "value": "vec3(.090,.119,.139)"},
+    {"name": "innerPlateColor", "label": "Inner Plate Colour", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": "vec3(.56,.61,.65)"},
+    {"name": "plateRoughness", "label": "Plate Roughness", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": ".20", "min": 0.02, "max": 0.9},
+    {"name": "rollerColor", "label": "Roller Colour", "in": "if(hit.y==POLISHED){tint=vec3(.69,.73,.76);rough=.065;}", "value": "vec3(.69,.73,.76)"},
+    {"name": "rollerRoughness", "label": "Roller Roughness", "in": "if(hit.y==POLISHED){tint=vec3(.69,.73,.76);rough=.065;}", "value": ".065", "min": 0.01, "max": 0.8},
+    {"name": "pinColor", "label": "Pin Colour", "in": "if(hit.y==ALLOY){tint=vec3(.72,.75,.76);rough=.29;}", "value": "vec3(.72,.75,.76)"},
+    {"name": "plateWaist", "label": "Plate Waist Width", "in": "abs(uv.y)-(.485+radius*.67)", "value": ".67", "min": 0.35, "max": 1.0},
+    {"name": "rollerRadius", "label": "Roller Radius", "in": "float roller=roundDisk(vec3(q,p.z-.46),.230,.233,.020);", "value": ".230", "min": 0.17, "max": 0.26}
+  ],
+  "05_toothed_timing_belt": [
+    {"name": "beltColor", "label": "Belt Colour", "in": "if(hit.y==RUBBER){tint=vec3(.034,.038,.041);rough=.64;metal=.03;}", "value": "vec3(.034,.038,.041)"},
+    {"name": "beltRoughness", "label": "Belt Roughness", "in": "if(hit.y==RUBBER){tint=vec3(.034,.038,.041);rough=.64;metal=.03;}", "value": ".64", "min": 0.02, "max": 0.9},
+    {"name": "cordColor", "label": "Cord Colour", "in": "if(hit.y==GROUND){tint=vec3(.82,.65,.40);rough=.40;}", "value": "vec3(.82,.65,.40)"},
+    {"name": "drivePulleyColor", "label": "Drive Pulley Colour", "in": "if(hit.y==ALLOY){tint=vec3(.72,.75,.76);rough=.29;}", "value": "vec3(.72,.75,.76)"},
+    {"name": "idlerPulleyColor", "label": "Idler Pulley Colour", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": "vec3(.56,.61,.65)"},
+    {"name": "beltToothHeight", "label": "Belt Tooth Height", "in": "float inner=radius-.052+.045*tooth(TAU*path/pitch);", "value": ".045", "min": 0.0, "max": 0.07},
+    {"name": "beltThickness", "label": "Belt Thickness", "in": "r-(radius+.074)", "value": ".074", "min": 0.03, "max": 0.12}
+  ],
+  "06_closed_end_compression_spring": [
+    {"name": "coilColor", "label": "Coil Colour", "in": "if(hit.y==OXIDE){tint=vec3(.090,.119,.139);rough=.32;}", "value": "vec3(.090,.119,.139)"},
+    {"name": "coilRoughness", "label": "Coil Roughness", "in": "if(hit.y==OXIDE){tint=vec3(.090,.119,.139);rough=.32;}", "value": ".32", "min": 0.02, "max": 0.9},
+    {"name": "groundEndColor", "label": "Ground End Colour", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": "vec3(.56,.61,.65)"},
+    {"name": "groundEndRoughness", "label": "Ground End Roughness", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": ".20", "min": 0.02, "max": 0.9},
+    {"name": "metalness", "label": "Metalness", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": ".94", "min": 0, "max": 1}
+  ],
+  "07_caged_ball_bearing": [
+    {"name": "raceColor", "label": "Race Colour", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": "vec3(.56,.61,.65)"},
+    {"name": "raceRoughness", "label": "Race Roughness", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": ".20", "min": 0.02, "max": 0.9},
+    {"name": "ballColor", "label": "Ball Colour", "in": "if(hit.y==POLISHED){tint=vec3(.69,.73,.76);rough=.065;}", "value": "vec3(.69,.73,.76)"},
+    {"name": "ballRoughness", "label": "Ball Roughness", "in": "if(hit.y==POLISHED){tint=vec3(.69,.73,.76);rough=.065;}", "value": ".065", "min": 0.01, "max": 0.8},
+    {"name": "cageColor", "label": "Cage Colour", "in": "if(hit.y==BRASS){tint=vec3(.76,.365,.116);rough=.24;}", "value": "vec3(.76,.365,.116)"},
+    {"name": "cutFaceColor", "label": "Cut Face Colour", "in": "if(hit.y==ALLOY){tint=vec3(.72,.75,.76);rough=.29;}", "value": "vec3(.72,.75,.76)"},
+    {"name": "cageWindowLength", "label": "Cage Window Length", "in": "float window=(length(nearestBall/vec2(.108,.210))-1.)*.108;", "value": ".210", "min": 0.12, "max": 0.26},
+    {"name": "cutawayAngle", "label": "Cutaway Angle", "in": "float wedge=min(cut.x,-cut.y-.20*cut.x);", "value": ".20", "min": -0.5, "max": 1.5}
+  ],
+  "08_universal_joint": [
+    {"name": "yokeColor", "label": "Yoke Colour", "in": "if(hit.y==OXIDE){tint=vec3(.090,.119,.139);rough=.32;}", "value": "vec3(.090,.119,.139)"},
+    {"name": "yokeRoughness", "label": "Yoke Roughness", "in": "if(hit.y==OXIDE){tint=vec3(.090,.119,.139);rough=.32;}", "value": ".32", "min": 0.02, "max": 0.9},
+    {"name": "machinedColor", "label": "Machined Colour", "in": "if(hit.y==ALLOY){tint=vec3(.72,.75,.76);rough=.29;}", "value": "vec3(.72,.75,.76)"},
+    {"name": "shaftColor", "label": "Shaft Colour", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": "vec3(.56,.61,.65)"},
+    {"name": "sealColor", "label": "Seal Colour", "in": "if(hit.y==RUBBER){tint=vec3(.034,.038,.041);rough=.64;metal=.03;}", "value": "vec3(.034,.038,.041)"},
+    {"name": "fittingColor", "label": "Fitting Colour", "in": "if(hit.y==BRASS){tint=vec3(.76,.365,.116);rough=.24;}", "value": "vec3(.76,.365,.116)"},
+    {"name": "jointAngle", "label": "Joint Angle", "in": "vec2 axis=turn(-.54)*p.xy;", "value": ".54", "min": 0.0, "max": 0.58}
+  ],
+  "09_telescoping_tube_with_collar": [
+    {"name": "barrelColor", "label": "Barrel Colour", "in": "if(hit.y==OXIDE){tint=vec3(.090,.119,.139);rough=.32;}", "value": "vec3(.090,.119,.139)"},
+    {"name": "barrelRoughness", "label": "Barrel Roughness", "in": "if(hit.y==OXIDE){tint=vec3(.090,.119,.139);rough=.32;}", "value": ".32", "min": 0.02, "max": 0.9},
+    {"name": "alloyColor", "label": "Alloy Colour", "in": "if(hit.y==ALLOY){tint=vec3(.72,.75,.76);rough=.29;}", "value": "vec3(.72,.75,.76)"},
+    {"name": "slidingTubeColor", "label": "Sliding Tube Colour", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": "vec3(.56,.61,.65)"},
+    {"name": "colletColor", "label": "Collet Colour", "in": "if(hit.y==BRASS){tint=vec3(.76,.365,.116);rough=.24;}", "value": "vec3(.76,.365,.116)"},
+    {"name": "sealColor", "label": "Seal Colour", "in": "if(hit.y==RUBBER){tint=vec3(.034,.038,.041);rough=.64;metal=.03;}", "value": "vec3(.034,.038,.041)"},
+    {"name": "knurlDepth", "label": "Knurl Depth", "in": "float knurl=.019*smoothstep(.04,.69,diamond);", "value": ".019", "min": 0.0, "max": 0.04}
+  ],
+  "10_cam_and_follower": [
+    {"name": "camColor", "label": "Cam Colour", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": "vec3(.56,.61,.65)"},
+    {"name": "camRoughness", "label": "Cam Roughness", "in": "vec3 tint=vec3(.56,.61,.65);float rough=.20,metal=.94;", "value": ".20", "min": 0.02, "max": 0.9},
+    {"name": "polishedColor", "label": "Roller And Track Colour", "in": "if(hit.y==POLISHED){tint=vec3(.69,.73,.76);rough=.065;}", "value": "vec3(.69,.73,.76)"},
+    {"name": "baseColor", "label": "Base Colour", "in": "if(hit.y==ENAMEL){tint=vec3(.044,.146,.14);rough=.40;metal=.2;}", "value": "vec3(.044,.146,.14)"},
+    {"name": "baseRoughness", "label": "Base Roughness", "in": "if(hit.y==ENAMEL){tint=vec3(.044,.146,.14);rough=.40;metal=.2;}", "value": ".40", "min": 0.02, "max": 0.9},
+    {"name": "hubColor", "label": "Hub Colour", "in": "if(hit.y==OXIDE){tint=vec3(.090,.119,.139);rough=.32;}", "value": "vec3(.090,.119,.139)"},
+    {"name": "holeSize", "label": "Lightening Hole Size", "in": "float holes=length(sector-vec2(.482,0.))-.112;", "value": ".112", "min": 0.02, "max": 0.2},
+    {"name": "springPitch", "label": "Spring Pitch", "in": "float pitch=.068;", "value": ".068", "min": 0.04, "max": 0.12}
+  ],
+  "11_interleaved_hinge_knuckles": [
+    {"name": "woodColor", "label": "Wood Colour", "in": "wood(q.zyx,n.zyx,vec3(.59,.337,.156),vec3(.24,.108,.052),float(id));", "value": "vec3(.59,.337,.156)"},
+    {"name": "lateWoodColor", "label": "Late Wood Colour", "in": "wood(q.zyx,n.zyx,vec3(.59,.337,.156),vec3(.24,.108,.052),float(id));", "value": "vec3(.24,.108,.052)"},
+    {"name": "ringDensity", "label": "Growth Ring Density", "in": "float cycle=radius*15.3+", "value": "15.3", "min": 5, "max": 30},
+    {"name": "brassColor", "label": "Brass Leaf Colour", "in": "vec3 brass=mix(vec3(.56,.36,.135),vec3(.92,.73,.405),.36+.52*tarnish);", "value": "vec3(.92,.73,.405)"},
+    {"name": "bronzeColor", "label": "Bronze Leaf Colour", "in": "vec3 agedBronze=mix(vec3(.34,.255,.155),vec3(.61,.54,.36),.30+.55*tarnish);", "value": "vec3(.61,.54,.36)"},
+    {"name": "dirtAmount", "label": "Dirt Amount", "in": "brass=mix(brass,vec3(.27,.29,.18),dirt*.23);", "value": ".23", "min": 0.0, "max": 1.0},
+    {"name": "pinColor", "label": "Pin Colour", "in": "vec3 c=id==3?brass:(id==4?agedBronze:vec3(.63,.655,.64));", "value": "vec3(.63,.655,.64)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 c=vec3(.23,.267,.277)*(", "value": "vec3(.23,.267,.277)"}
+  ]
+}

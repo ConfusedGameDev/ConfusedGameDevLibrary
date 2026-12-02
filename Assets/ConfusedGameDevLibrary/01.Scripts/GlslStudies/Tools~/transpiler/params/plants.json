@@ -1,0 +1,147 @@
+{
+  "01_bark_lenticels": [
+    {"name": "barkColor", "label": "Bark Colour", "in": "vec3 skin=mix(vec3(.27,.135,.10),vec3(.56,.337,.245),.60*stripes+.40*axial);", "value": "vec3(.56,.337,.245)"},
+    {"name": "barkShadeColor", "label": "Bark Shade Colour", "in": "vec3 skin=mix(vec3(.27,.135,.10),vec3(.56,.337,.245),.60*stripes+.40*axial);", "value": "vec3(.27,.135,.10)"},
+    {"name": "corkColor", "label": "Cork Colour", "in": "vec3 cork=mix(vec3(.31,.211,.156),vec3(.76,.57,.40),smoothstep(.25,.75,debris));", "value": "vec3(.76,.57,.40)"},
+    {"name": "lenticelRows", "label": "Lenticel Rows", "in": "vec2 field=uv*vec2(2.6,5.7);", "value": "5.7", "min": 1.5, "max": 15},
+    {"name": "lenticelLength", "label": "Lenticel Length", "in": "float width=.11+.62*pow(seed,1.7);", "value": ".62", "min": 0, "max": 0.9},
+    {"name": "lenticelOpening", "label": "Lenticel Opening", "in": "float aperture=(.029+.086*seed)*taper;", "value": ".086", "min": 0, "max": 0.25},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 sky=backdrop(p,vec3(.135,.19,.19),vec3(.63,.68,.59),13.);", "value": "vec3(.63,.68,.59)"}
+  ],
+  "02_overlapping_bud_scales": [
+    {"name": "scaleColor", "label": "Scale Colour", "in": "vec3 shell=mix(vec3(.235,.071,.037),vec3(.59,.254,.108),.30+.43*t+.24*line);", "value": "vec3(.59,.254,.108)"},
+    {"name": "scaleShadeColor", "label": "Scale Shade Colour", "in": "vec3 shell=mix(vec3(.235,.071,.037),vec3(.59,.254,.108),.30+.43*t+.24*line);", "value": "vec3(.235,.071,.037)"},
+    {"name": "scaleEdgeColor", "label": "Scale Edge Colour", "in": "shell=mix(shell,vec3(.57,.31,.158),.72*edge);", "value": "vec3(.57,.31,.158)"},
+    {"name": "scaleEdgeStrength", "label": "Scale Edge Strength", "in": "shell=mix(shell,vec3(.57,.31,.158),.72*edge);", "value": ".72", "min": 0, "max": 1},
+    {"name": "outerScaleWidth", "label": "Outer Scale Width", "in": "mix(.85,1.26,rank)", "value": "1.26", "count": 2, "min": 0.5, "max": 2},
+    {"name": "twigColor", "label": "Twig Colour", "in": "vec3 wood=mix(vec3(.27,.211,.16),vec3(.55,.45,.31),fibers);", "value": "vec3(.55,.45,.31)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 bg=backdrop(uv,vec3(.14,.135,.15),vec3(.68,.62,.50),5.);", "value": "vec3(.68,.62,.50)"}
+  ],
+  "03_pine_cone_opening_with_scale_angle": [
+    {"name": "scaleColor", "label": "Scale Colour", "in": "vec3 lamina=mix(vec3(.26,.151,.086),vec3(.55,.333,.179),.43*t+.50*fiber);", "value": "vec3(.55,.333,.179)"},
+    {"name": "scaleShadeColor", "label": "Scale Shade Colour", "in": "vec3 lamina=mix(vec3(.26,.151,.086),vec3(.55,.333,.179),.43*t+.50*fiber);", "value": "vec3(.26,.151,.086)"},
+    {"name": "shieldColor", "label": "Shield Colour", "in": "vec3 face=mix(vec3(.48,.306,.197),vec3(.72,.53,.357),fiber);", "value": "vec3(.72,.53,.357)"},
+    {"name": "umboDarkness", "label": "Umbo Darkness", "in": "wood*=1.-.29*umbo;", "value": ".29", "min": 0, "max": 0.8},
+    {"name": "scaleLength", "label": "Scale Length", "in": "len=.142+.312*form;", "value": ".312", "count": 2, "min": 0.05, "max": 0.5},
+    {"name": "scaleWidth", "label": "Scale Width", "in": "float width=(.093+.073*form)*wing", "value": ".073", "min": 0, "max": 0.2},
+    {"name": "stalkColor", "label": "Stalk Colour", "in": "return lit(mix(vec3(.19,.139,.101),vec3(.40,.30,.19),grain)", "value": "vec3(.40,.30,.19)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "return backdrop(p,vec3(.105,.148,.146),vec3(.53,.535,.389),19.);", "value": "vec3(.53,.535,.389)"}
+  ],
+  "04_tendril_coiling_around_a_support": [
+    {"name": "tendrilColor", "label": "Tendril Colour", "in": "mix(vec3(.43,.55,.152),vec3(.66,.73,.30),groove);", "value": "vec3(.66,.73,.30)"},
+    {"name": "vineColor", "label": "Vine Colour", "in": "mix(vec3(.195,.34,.115),vec3(.40,.51,.195),groove)", "value": "vec3(.40,.51,.195)"},
+    {"name": "supportColor", "label": "Support Colour", "in": "vec3 wood=mix(vec3(.30,.205,.126),vec3(.67,.49,.285),fiber);", "value": "vec3(.67,.49,.285)"},
+    {"name": "leafColor", "label": "Leaf Colour", "in": "vec3 green=mix(vec3(.128,.245,.105),vec3(.37,.51,.186),cells", "value": "vec3(.37,.51,.186)"},
+    {"name": "coilTurns", "label": "Coil Turns", "in": "float a=-1.68+TAU*(2.75*t+.45*t*t);", "value": "2.75", "min": 0.5, "max": 6},
+    {"name": "springLoops", "label": "Spring Loops", "in": "float loop=TAU*(3.2*t+.16)", "value": "3.2", "min": 0, "max": 8},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 bg=backdrop(p,vec3(.086,.155,.114),vec3(.60,.67,.371),12.);", "value": "vec3(.60,.67,.371)"}
+  ],
+  "05_buttress_root_flare": [
+    {"name": "barkColor", "label": "Bark Colour", "in": "vec3 timber=mix(vec3(.29,.255,.213),vec3(.57,.51,.402),grain*.68+fleck*.32);", "value": "vec3(.57,.51,.402)"},
+    {"name": "barkShadeColor", "label": "Bark Shade Colour", "in": "vec3 timber=mix(vec3(.29,.255,.213),vec3(.57,.51,.402),grain*.68+fleck*.32);", "value": "vec3(.29,.255,.213)"},
+    {"name": "mossColor", "label": "Moss Colour", "in": "timber=mix(timber,vec3(.29,.327,.177),.56*smoothstep(.56,.80,algae));", "value": "vec3(.29,.327,.177)"},
+    {"name": "mossAmount", "label": "Moss Amount", "in": "timber=mix(timber,vec3(.29,.327,.177),.56*smoothstep(.56,.80,algae));", "value": ".56", "min": 0, "max": 1},
+    {"name": "rootReach", "label": "Root Reach", "in": "float longRoot=.81+.65*hash(vec2(j,12.));", "value": ".81", "min": 0.1, "max": 1.6},
+    {"name": "rootThickness", "label": "Root Thickness", "in": "float thickness=.139*exp(-1.14*max(0.,run))+.014;", "value": ".139", "min": 0.03, "max": 0.3},
+    {"name": "soilColor", "label": "Soil Colour", "in": "vec3 ground=mix(vec3(.175,.132,.090),vec3(.38,.299,.178),grain);", "value": "vec3(.38,.299,.178)"},
+    {"name": "leafLitterColor", "label": "Leaf Litter Colour", "in": "vec3 blade=mix(vec3(.29,.165,.080),vec3(.62,.45,.215),", "value": "vec3(.62,.45,.215)"}
+  ],
+  "06_hanging_aerial_roots": [
+    {"name": "rootColor", "label": "Root Colour", "in": "vec3 root=mix(vec3(.26,.144,.090),vec3(.61,.37,.198),fibers);", "value": "vec3(.61,.37,.198)"},
+    {"name": "rootShadeColor", "label": "Root Shade Colour", "in": "vec3 root=mix(vec3(.26,.144,.090),vec3(.61,.37,.198),fibers);", "value": "vec3(.26,.144,.090)"},
+    {"name": "rootTipColor", "label": "Root Tip Colour", "in": "root=mix(root,vec3(.79,.58,.352),smoothstep(.77,.97,t)*.87);", "value": "vec3(.79,.58,.352)"},
+    {"name": "rootLength", "label": "Root Length", "in": "float len=.24+(.43+.90*large)*(.35+.71*seed);", "value": ".90", "min": 0, "max": 2},
+    {"name": "branchColor", "label": "Branch Colour", "in": "vec3 wood=mix(vec3(.249,.208,.163),vec3(.48,.397,.284),grain);", "value": "vec3(.48,.397,.284)"},
+    {"name": "mossColor", "label": "Moss Colour", "in": "wood=mix(wood,vec3(.36,.405,.215),.83*smoothstep(.57,.89,moss));", "value": "vec3(.36,.405,.215)"},
+    {"name": "mossAmount", "label": "Moss Amount", "in": "wood=mix(wood,vec3(.36,.405,.215),.83*smoothstep(.57,.89,moss));", "value": ".83", "min": 0, "max": 1},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 bg=backdrop(p,vec3(.165,.216,.165),vec3(.72,.735,.565),7.);", "value": "vec3(.72,.735,.565)"}
+  ],
+  "07_recurved_stem_prickles": [
+    {"name": "prickleColor", "label": "Prickle Colour", "in": "vec3 base=mix(vec3(.39,.178,.126),vec3(.63,.337,.218),fiber);", "value": "vec3(.63,.337,.218)"},
+    {"name": "prickleShadeColor", "label": "Prickle Shade Colour", "in": "vec3 base=mix(vec3(.39,.178,.126),vec3(.63,.337,.218),fiber);", "value": "vec3(.39,.178,.126)"},
+    {"name": "prickleTipColor", "label": "Prickle Tip Colour", "in": "base=mix(base,vec3(.37,.238,.153),smoothstep(.70,.99,t));", "value": "vec3(.37,.238,.153)"},
+    {"name": "prickleSize", "label": "Prickle Size", "in": "float size=.72+.53*hash(vec2(j,17.));", "value": ".72", "count": 2, "min": 0.2, "max": 1.5},
+    {"name": "stemColor", "label": "Stem Colour", "in": "vec3 green=mix(vec3(.30,.379,.159),vec3(.58,.585,.274),fiber);", "value": "vec3(.58,.585,.274)"},
+    {"name": "blushColor", "label": "Blush Colour", "in": "green=mix(green,vec3(.55,.263,.179),smoothstep(.49,.78,blush)*.72);", "value": "vec3(.55,.263,.179)"},
+    {"name": "blushAmount", "label": "Blush Amount", "in": "green=mix(green,vec3(.55,.263,.179),smoothstep(.49,.78,blush)*.72);", "value": ".72", "min": 0, "max": 1},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 bg=backdrop(p,vec3(.142,.166,.119),vec3(.65,.618,.441),28.);", "value": "vec3(.65,.618,.441)"}
+  ],
+  "08_winged_samara_seed": [
+    {"name": "wingColor", "label": "Wing Colour", "in": "vec3 membrane=mix(vec3(.94,.73,.34),vec3(.71,.255,.115),pigment);", "value": "vec3(.94,.73,.34)"},
+    {"name": "wingPigmentColor", "label": "Wing Pigment Colour", "in": "vec3 membrane=mix(vec3(.94,.73,.34),vec3(.71,.255,.115),pigment);", "value": "vec3(.71,.255,.115)"},
+    {"name": "pigmentSpread", "label": "Pigment Spread", "in": "float pigment=sat(.19+.50*(1.-crossWing)", "value": ".50", "min": 0, "max": 1.2},
+    {"name": "veinCount", "label": "Vein Count", "in": "fract(v*13.+", "value": "13.", "count": 2, "min": 3, "max": 30},
+    {"name": "strandStrength", "label": "Strand Strength", "in": "membrane*=1.-.21*strand*", "value": ".21", "min": 0, "max": 0.8},
+    {"name": "sparColor", "label": "Spar Colour", "in": "membrane=mix(membrane,vec3(.49,.29,.105),spar*.78);", "value": "vec3(.49,.29,.105)"},
+    {"name": "seedColor", "label": "Seed Colour", "in": "vec3 nut=mix(vec3(.31,.28,.11),vec3(.68,.59,.27),grooves);", "value": "vec3(.68,.59,.27)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 paper=mix(vec3(.78,.735,.615),vec3(.94,.91,.80),", "value": "vec3(.94,.91,.80)"}
+  ],
+  "09_packed_pomegranate_arils": [
+    {"name": "arilColor", "label": "Aril Colour", "in": "vec3 juice=mix(vec3(.43,.012,.055),vec3(.86,.064,.14),a);", "value": "vec3(.86,.064,.14)"},
+    {"name": "arilShadeColor", "label": "Aril Shade Colour", "in": "vec3 juice=mix(vec3(.43,.012,.055),vec3(.86,.064,.14),a);", "value": "vec3(.43,.012,.055)"},
+    {"name": "arilDensity", "label": "Aril Density", "in": "vec2 g=q*9.1+vec2(", "value": "9.1", "min": 4, "max": 20},
+    {"name": "rindColor", "label": "Rind Colour", "in": "vec3 rind=mix(vec3(.31,.034,.043),vec3(.80,.16,.107),mottled);", "value": "vec3(.80,.16,.107)"},
+    {"name": "pithColor", "label": "Pith Colour", "in": "vec3 pith=mix(vec3(.78,.55,.36),vec3(.98,.88,.68),sponge);", "value": "vec3(.98,.88,.68)"},
+    {"name": "pithWallWidth", "label": "Pith Wall Width", "in": "float tissue=.5*(second-first)-.010+", "value": ".010", "min": 0, "max": 0.12},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 table=mix(vec3(.112,.086,.091),vec3(.27,.203,.197),", "value": "vec3(.27,.203,.197)"}
+  ],
+  "10_seed_pod_splitting_along_a_seam": [
+    {"name": "podColor", "label": "Pod Colour", "in": "vec3 hull=mix(vec3(.91,.78,.51),vec3(.52,.35,.155),outer);", "value": "vec3(.52,.35,.155)"},
+    {"name": "podInnerColor", "label": "Pod Inner Colour", "in": "vec3 hull=mix(vec3(.91,.78,.51),vec3(.52,.35,.155),outer);", "value": "vec3(.91,.78,.51)"},
+    {"name": "splitOpening", "label": "Split Opening", "in": "(.13+.10*", "value": ".13", "count": 2, "min": 0, "max": 0.3},
+    {"name": "seedColor", "label": "Seed Colour", "in": "vec3 coat=mix(vec3(.85,.65,.43),vec3(.38,.105,.105),smoothstep(.55,.72,fleck));", "value": "vec3(.85,.65,.43)"},
+    {"name": "speckleColor", "label": "Speckle Colour", "in": "vec3 coat=mix(vec3(.85,.65,.43),vec3(.38,.105,.105),smoothstep(.55,.72,fleck));", "value": "vec3(.38,.105,.105)"},
+    {"name": "speckleThreshold", "label": "Speckle Threshold", "in": "vec3 coat=mix(vec3(.85,.65,.43),vec3(.38,.105,.105),smoothstep(.55,.72,fleck));", "value": ".55", "min": 0.2, "max": 0.7},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 col=mix(vec3(.125,.155,.143),vec3(.36,.37,.28),", "value": "vec3(.36,.37,.28)"}
+  ],
+  "11_sunflower_seed_head_packing": [
+    {"name": "petalColor", "label": "Petal Colour", "in": "vec3 pigment=mix(vec3(.71,.35,.049),vec3(.99,.78,.22),sat(", "value": "vec3(.99,.78,.22)"},
+    {"name": "petalBaseColor", "label": "Petal Base Colour", "in": "vec3 pigment=mix(vec3(.71,.35,.049),vec3(.99,.78,.22),sat(", "value": "vec3(.71,.35,.049)"},
+    {"name": "petalWidth", "label": "Petal Width", "in": "float width=(.047+.025*hash(", "value": ".047", "min": 0.01, "max": 0.12},
+    {"name": "seedColor", "label": "Seed Colour", "in": "vec3 achene=mix(vec3(.145,.118,.085),vec3(.32,.265,.174),seed);", "value": "vec3(.32,.265,.174)"},
+    {"name": "seedStripeColor", "label": "Seed Stripe Colour", "in": "achene+=vec3(.36,.31,.22)*stripe", "value": "vec3(.36,.31,.22)"},
+    {"name": "floretColor", "label": "Floret Colour", "in": "vec3 floret=mix(vec3(.36,.21,.074),vec3(.89,.56,.15),", "value": "vec3(.89,.56,.15)"},
+    {"name": "floretDiscSize", "label": "Floret Disc Size", "in": "maturity=smoothstep(.18,.43,r+", "value": ".43", "min": 0.2, "max": 0.75},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 bg=mix(vec3(.075,.12,.102),vec3(.23,.29,.16),", "value": "vec3(.23,.29,.16)"}
+  ],
+  "12_birch_bark": [
+    {"name": "barkColor", "label": "Bark Colour", "in": "vec3 bark=mix(vec3(.71,.66,.55),vec3(.95,.94,.88),sat(.32+cloud*.70));", "value": "vec3(.95,.94,.88)"},
+    {"name": "barkShadeColor", "label": "Bark Shade Colour", "in": "vec3 bark=mix(vec3(.71,.66,.55),vec3(.95,.94,.88),sat(.32+cloud*.70));", "value": "vec3(.71,.66,.55)"},
+    {"name": "lenticelColor", "label": "Lenticel Colour", "in": "bark=mix(bark,vec3(.19,.165,.134)*(.70+.7*fibre),marks*(.73+.25*fibre));", "value": "vec3(.19,.165,.134)"},
+    {"name": "lenticelStrength", "label": "Lenticel Strength", "in": "bark=mix(bark,vec3(.19,.165,.134)*(.70+.7*fibre),marks*(.73+.25*fibre));", "value": ".73", "min": 0, "max": 1.5},
+    {"name": "lenticelLength", "label": "Lenticel Length", "in": "len=.04+.39*k*k;", "value": ".39", "min": 0, "max": 0.8},
+    {"name": "lenticelRows", "label": "Lenticel Rows", "in": "vec2 g=p*vec2(2.8+2.*b,14.+17.*b);", "value": "14.", "min": 4, "max": 40},
+    {"name": "innerBarkColor", "label": "Inner Bark Colour", "in": "vec3 under=mix(vec3(.54,.34,.22),vec3(.81,.60,.42),fbm(uv*vec2(12.,55.)));", "value": "vec3(.81,.60,.42)"},
+    {"name": "scarColor", "label": "Scar Colour", "in": "bark=mix(bark,vec3(.33,.25,.19),wound*", "value": "vec3(.33,.25,.19)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 bg=mix(vec3(.15,.19,.16),vec3(.38,.39,.27),fbm(p*2.+2.));", "value": "vec3(.38,.39,.27)"}
+  ],
+  "13_pine_bark_plates": [
+    {"name": "barkColor", "label": "Bark Colour", "in": "vec3 old=mix(vec3(.40,.235,.155),vec3(.70,.434,.246),age);", "value": "vec3(.70,.434,.246)"},
+    {"name": "barkShadeColor", "label": "Bark Shade Colour", "in": "vec3 old=mix(vec3(.40,.235,.155),vec3(.70,.434,.246),age);", "value": "vec3(.40,.235,.155)"},
+    {"name": "freshFlakeColor", "label": "Fresh Flake Colour", "in": "vec3 exposed=mix(vec3(.64,.285,.135),vec3(.81,.51,.28),scaleAge);", "value": "vec3(.64,.285,.135)"},
+    {"name": "creviceColor", "label": "Crevice Colour", "in": "vec3 crevice=mix(vec3(.079,.057,.050),vec3(.30,.168,.103),", "value": "vec3(.30,.168,.103)"},
+    {"name": "plateColumns", "label": "Plate Columns", "in": "vec2 g=p*vec2(3.15,1.63);", "value": "3.15", "min": 1, "max": 8},
+    {"name": "plateRows", "label": "Plate Rows", "in": "vec2 g=p*vec2(3.15,1.63);", "value": "1.63", "min": 0.5, "max": 5},
+    {"name": "crackWidth", "label": "Crack Width", "in": "float edge=block.gap-.039-", "value": ".039", "min": 0, "max": 0.2},
+    {"name": "flakingAmount", "label": "Flaking Amount", "in": "(.70+.36*stria),.26*smoothstep", "value": ".26", "min": 0, "max": 1}
+  ],
+  "14_rose_petals": [
+    {"name": "petalColor", "label": "Petal Colour", "in": "vec3 pigment=mix(vec3(.43,.030,.084),vec3(.98,.42,.44),", "value": "vec3(.98,.42,.44)"},
+    {"name": "petalShadeColor", "label": "Petal Shade Colour", "in": "vec3 pigment=mix(vec3(.43,.030,.084),vec3(.98,.42,.44),", "value": "vec3(.43,.030,.084)"},
+    {"name": "rolledEdgeColor", "label": "Rolled Edge Colour", "in": "flesh+=vec3(.19,.12,.095)*rolled", "value": "vec3(.19,.12,.095)"},
+    {"name": "veinStrength", "label": "Vein Strength", "in": "+.21*seed+.17*veins+", "value": ".17", "min": 0, "max": 0.6},
+    {"name": "petalShrink", "label": "Petal Shrink", "in": "float size=.85*exp(-.077*i)", "value": ".077", "min": 0.02, "max": 0.15},
+    {"name": "marginWaviness", "label": "Margin Waviness", "in": "+.059*cos(3.*angle+i)", "value": ".059", "min": 0, "max": 0.2},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 col=mix(vec3(.083,.125,.107),vec3(.254,.265,.174),", "value": "vec3(.254,.265,.174)"}
+  ],
+  "15_strawberry": [
+    {"name": "skinColor", "label": "Skin Colour", "in": "vec3 skin=mix(vec3(.60,.019,.028),vec3(.93,.13,.074),", "value": "vec3(.93,.13,.074)"},
+    {"name": "skinShadeColor", "label": "Skin Shade Colour", "in": "vec3 skin=mix(vec3(.60,.019,.028),vec3(.93,.13,.074),", "value": "vec3(.60,.019,.028)"},
+    {"name": "seedColor", "label": "Seed Colour", "in": "vec3 kernel=mix(vec3(.64,.37,.095),vec3(.97,.74,.35),chosen);", "value": "vec3(.97,.74,.35)"},
+    {"name": "seedRows", "label": "Seed Rows", "in": "5.25", "value": "5.25", "count": 4, "min": 2, "max": 10},
+    {"name": "seedsPerRow", "label": "Seeds Per Row", "in": "round(26.*cos(", "value": "26.", "min": 8, "max": 50},
+    {"name": "pitDepth", "label": "Pit Depth", "in": "float pocket=-.012*exp(", "value": ".012", "min": 0, "max": 0.04},
+    {"name": "leafColor", "label": "Leaf Colour", "in": "vec3 leaf=mix(vec3(.14,.235,.059),vec3(.37,.455,.12),", "value": "vec3(.37,.455,.12)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 bg=mix(vec3(.19,.145,.140),vec3(.39,.305,.25),", "value": "vec3(.39,.305,.25)"}
+  ]
+}

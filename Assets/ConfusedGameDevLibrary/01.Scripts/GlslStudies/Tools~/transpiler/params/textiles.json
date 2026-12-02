@@ -1,0 +1,125 @@
+{
+  "02_cable_knit_crossings": [
+    {"name": "cableColor", "label": "Cable Colour", "in": "vec3 wool=mix(vec3(.74,.642,.485),vec3(.88,.774,.602),seed*.51);", "value": "vec3(.74,.642,.485)"},
+    {"name": "cableHighlightColor", "label": "Cable Highlight Colour", "in": "vec3 wool=mix(vec3(.74,.642,.485),vec3(.88,.774,.602),seed*.51);", "value": "vec3(.88,.774,.602)"},
+    {"name": "cableColourVariation", "label": "Cable Colour Variation", "in": "vec3 wool=mix(vec3(.74,.642,.485),vec3(.88,.774,.602),seed*.51);", "value": ".51", "min": 0, "max": 2},
+    {"name": "cableThickness", "label": "Cable Yarn Thickness", "in": "tube(prev,now,.154,run,wool,0.);", "value": ".154", "min": 0.08, "max": 0.22},
+    {"name": "cableSway", "label": "Cable Sway", "in": "return lane*1.16*tanh(2.2*sin(.62*y));", "value": "1.16", "min": 0.5, "max": 1.3},
+    {"name": "groundYarnColor", "label": "Purl Ground Colour", "in": "tube(basePos+prev*scale,basePos+now*scale,.115,run,vec3(.635,.56,.438),0.);", "value": "vec3(.635,.56,.438)"},
+    {"name": "groundYarnThickness", "label": "Purl Ground Thickness", "in": "tube(basePos+prev*scale,basePos+now*scale,.115,run,vec3(.635,.56,.438),0.);", "value": ".115", "min": 0.06, "max": 0.16},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 base=vec3(.24,.211,.167);", "value": "vec3(.24,.211,.167)"}
+  ],
+  "03_crochet_chain": [
+    {"name": "cottonColor", "label": "Cotton Colour", "in": "vec3 cotton=vec3(.13,.39,.415);", "value": "vec3(.13,.39,.415)"},
+    {"name": "chainThickness", "label": "Chain Yarn Thickness", "in": "tube(prev,now,.099,run,cotton,0.);", "value": ".099", "min": 0.05, "max": 0.14},
+    {"name": "chainMeander", "label": "Chain Meander", "in": "float spine(float y){return .51*sin(y*1.13)-.14*y;}", "value": ".51", "min": 0, "max": 1},
+    {"name": "hookColor", "label": "Hook Colour", "in": "tube(prev,now,r,u+4.,vec3(.79,.554,.252),2.);", "value": "vec3(.79,.554,.252)"},
+    {"name": "hookTipColor", "label": "Hook Tip Colour", "in": "tube(prev,now,mix(.070,.025,t),4.3+t*.4,vec3(.83,.60,.29),2.);", "value": "vec3(.83,.60,.29)"},
+    {"name": "clothColor", "label": "Cloth Colour", "in": "vec3 base=cloth(p,vec3(.70,.635,.53),31.);", "value": "vec3(.70,.635,.53)"},
+    {"name": "clothWeaveDensity", "label": "Cloth Weave Density", "in": "vec3 base=cloth(p,vec3(.70,.635,.53),31.);", "value": "31.", "min": 10, "max": 60}
+  ],
+  "04_bobbin_lace_junctions": [
+    {"name": "flaxColor", "label": "Thread Colour", "in": "vec3 flax=vec3(.89,.806,.648);", "value": "vec3(.89,.806,.648)"},
+    {"name": "threadThickness", "label": "Thread Thickness", "in": "tube(prev,now,.034,run,flax*(.93+.025*float(k)),0.);", "value": ".034", "min": 0.015, "max": 0.06},
+    {"name": "pillowColor", "label": "Pillow Colour", "in": "vec3 base=cloth(p,vec3(.184,.303,.335),39.);", "value": "vec3(.184,.303,.335)"},
+    {"name": "pillowWeaveDensity", "label": "Pillow Weave Density", "in": "vec3 base=cloth(p,vec3(.184,.303,.335),39.);", "value": "39.", "min": 10, "max": 70},
+    {"name": "pinHeadColor", "label": "Pin Head Colour", "in": "tube(vec3(tail,.17),vec3(tail+vec2(.001,0),.171),.050,0.,vec3(.89,.62,.23),3.);", "value": "vec3(.89,.62,.23)"},
+    {"name": "pinHeadSize", "label": "Pin Head Size", "in": "tube(vec3(tail,.17),vec3(tail+vec2(.001,0),.171),.050,0.,vec3(.89,.62,.23),3.);", "value": ".050", "min": 0.02, "max": 0.09}
+  ],
+  "05_terry_cloth_loop_pile": [
+    {"name": "loopColor", "label": "Loop Colour", "in": "vec3 dye=mix(vec3(.49,.67,.60),vec3(.82,.86,.72),.29+.42*seed);", "value": "vec3(.82,.86,.72)"},
+    {"name": "loopShadeColor", "label": "Loop Shade Colour", "in": "vec3 dye=mix(vec3(.49,.67,.60),vec3(.82,.86,.72),.29+.42*seed);", "value": "vec3(.49,.67,.60)"},
+    {"name": "stripeColor", "label": "Stripe Colour", "in": "if(mod(row+6.,27.)<2.) dye=vec3(.27,.43,.42);", "value": "vec3(.27,.43,.42)"},
+    {"name": "groundColor", "label": "Ground Weave Colour", "in": "vec3 ground=vec3(.44,.53,.48)*weave(g*3.5,fp*3.5);", "value": "vec3(.44,.53,.48)"},
+    {"name": "loopThickness", "label": "Loop Thickness", "in": "float radius=.132+.032*seed;", "value": ".132", "min": 0.07, "max": 0.2},
+    {"name": "loopHeight", "label": "Loop Height", "in": "float y=(.55+.37*seed)*lift", "value": ".55", "min": 0.25, "max": 0.9},
+    {"name": "loopDisorder", "label": "Loop Disorder", "in": "float lean=.28*sin(.36*col+.73*row)+.51*(hash(id+19.)-.5);", "value": ".51", "min": 0, "max": 1.2}
+  ],
+  "06_satin_stitch_embroidery_following_a_contour": [
+    {"name": "leafOneColor", "label": "Lower Leaf Colour", "in": "leaf(c,p,vec2(-.035,-.48),-.89,.88,vec3(.64,.24,.15));", "value": "vec3(.64,.24,.15)"},
+    {"name": "leafTwoColor", "label": "Middle Leaf Colour", "in": "leaf(c,p,vec2(.058,-.055),.94,1.01,vec3(.78,.42,.21));", "value": "vec3(.78,.42,.21)"},
+    {"name": "leafThreeColor", "label": "Upper Leaf Colour", "in": "leaf(c,p,vec2(.112,.29),-.53,.74,vec3(.62,.31,.17));", "value": "vec3(.62,.31,.17)"},
+    {"name": "sheenColor", "label": "Silk Sheen Colour", "in": "+vec3(.32,.26,.17)*reflection*", "value": "vec3(.32,.26,.17)"},
+    {"name": "stemColor", "label": "Stem Colour", "in": "c=mix(c,vec3(.39,.46,.28)*", "value": "vec3(.39,.46,.28)"},
+    {"name": "clothColor", "label": "Cloth Colour", "in": "vec3 c=vec3(.57,.58,.48)*cloth*", "value": "vec3(.57,.58,.48)"},
+    {"name": "stitchDensity", "label": "Stitch Density", "in": "along*33.+.5", "count": 2, "value": "33.", "min": 10, "max": 70},
+    {"name": "leafWidth", "label": "Leaf Width", "in": "float width=.25*pow(", "value": ".25", "min": 0.1, "max": 0.4}
+  ],
+  "07_zipper_teeth_and_slider": [
+    {"name": "denimColor", "label": "Denim Colour", "in": "vec3 denim=vec3(.19,.29,.36)*(", "value": "vec3(.19,.29,.36)"},
+    {"name": "tapeColor", "label": "Tape Colour", "in": "vec3 webbing=vec3(.27,.32,.32)*weave(", "value": "vec3(.27,.32,.32)"},
+    {"name": "stitchColor", "label": "Stitch Colour", "in": "c=mix(c,vec3(.78,.57,.32)*(", "value": "vec3(.78,.57,.32)"},
+    {"name": "metalColor", "label": "Metal Colour", "in": "vec3 bronze=vec3(.40,.308,.197)*(", "value": "vec3(.40,.308,.197)"},
+    {"name": "metalHighlightColor", "label": "Metal Highlight Colour", "in": "bronze+=vec3(.57,.50,.37)*panel;", "value": "vec3(.57,.50,.37)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 c=backdrop(p,vec3(.122,.105,.093));", "value": "vec3(.122,.105,.093)"},
+    {"name": "openingSpread", "label": "Opening Spread", "in": "return .018+.55*pow(max(y+.01,0.),1.38);", "value": ".55", "min": 0, "max": 1.2}
+  ],
+  "08_two_thread_lockstitch_seam": [
+    {"name": "needleThreadColor", "label": "Needle Thread Colour", "in": "threadPath(hit,samplePoint,true,fp,vec3(.76,.225,.116));", "value": "vec3(.76,.225,.116)"},
+    {"name": "bobbinThreadColor", "label": "Bobbin Thread Colour", "in": "threadPath(hit,samplePoint,false,fp,vec3(.92,.81,.57));", "value": "vec3(.92,.81,.57)"},
+    {"name": "needleThreadThickness", "label": "Needle Thread Thickness", "in": "strand(hit,p,prev,next,needle?.022:.023,u,207.,fp,dye);", "value": ".022", "min": 0.01, "max": 0.04},
+    {"name": "bobbinThreadThickness", "label": "Bobbin Thread Thickness", "in": "strand(hit,p,prev,next,needle?.022:.023,u,207.,fp,dye);", "value": ".023", "min": 0.01, "max": 0.04},
+    {"name": "topClothColor", "label": "Top Cloth Colour", "in": "vec3 topcloth=vec3(.42,.49,.43)*weave(", "value": "vec3(.42,.49,.43)"},
+    {"name": "cutWeftColor", "label": "Cut Weft Colour", "in": "vec3 crossYarn=mix(vec3(.48,.48,.405),vec3(.71,.70,.57),seed);", "value": "vec3(.71,.70,.57)"},
+    {"name": "cutWarpColor", "label": "Cut Warp Colour", "in": "vec3 lengthYarn=mix(vec3(.19,.29,.29),vec3(.36,.40,.34),", "value": "vec3(.19,.29,.29)"},
+    {"name": "seamPull", "label": "Seam Pull", "in": "float dent=.035*exp(-sq(x/.104));", "value": ".035", "min": 0, "max": 0.08}
+  ],
+  "09_quilted_batting_between_stitches": [
+    {"name": "topClothColor", "label": "Top Cloth Colour", "in": "vec3 cloth=vec3(.26,.49,.48)*weave(", "value": "vec3(.26,.49,.48)"},
+    {"name": "stitchColor", "label": "Stitch Colour", "in": "vec3 cotton=vec3(.84,.77,.58)*(", "value": "vec3(.84,.77,.58)"},
+    {"name": "battingColor", "label": "Batting Colour", "in": "vec3 wadding=vec3(.88,.85,.72)*(", "value": "vec3(.88,.85,.72)"},
+    {"name": "backingColor", "label": "Backing Colour", "in": "c=mix(c,vec3(.33,.42,.35)*weave(p*111.,fp*111.),aa(backing,fp));", "value": "vec3(.33,.42,.35)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 c=backdrop(p,vec3(.46,.382,.30));", "value": "vec3(.46,.382,.30)"},
+    {"name": "loft", "label": "Loft", "in": "return .165*fill+", "value": ".165", "min": 0, "max": 0.3},
+    {"name": "quiltingDensity", "label": "Quilting Density", "in": "p.x-.76*p.y+.06*sin(4.*p.y))*1.53;", "value": "1.53", "min": 0.8, "max": 3}
+  ],
+  "10_woven_selvedge": [
+    {"name": "indigoColor", "label": "Indigo Colour", "in": "vec3 indigo=mix(vec3(.138,.228,.283),vec3(.29,.40,.43),", "value": "vec3(.138,.228,.283)"},
+    {"name": "indigoLightColor", "label": "Indigo Light Colour", "in": "vec3 indigo=mix(vec3(.138,.228,.283),vec3(.29,.40,.43),", "value": "vec3(.29,.40,.43)"},
+    {"name": "selvedgeWarpColor", "label": "Selvedge Warp Colour", "in": "vec3 dye=ix< -6.5?indigo:vec3(.83,.79,.64);", "value": "vec3(.83,.79,.64)"},
+    {"name": "accentStripeColor", "label": "Accent Stripe Colour", "in": "dye=vec3(.66,.204,.154);", "value": "vec3(.66,.204,.154)"},
+    {"name": "weftColor", "label": "Weft Colour", "in": "vec3 pick=mix(vec3(.40,.48,.48),vec3(.76,.73,.61),", "value": "vec3(.40,.48,.48)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 c=backdrop(p,vec3(.45,.375,.30));", "value": "vec3(.45,.375,.30)"},
+    {"name": "warpWidth", "label": "Warp Width", "in": "float width=mix(.43,.38,", "value": ".43", "min": 0.2, "max": 0.5}
+  ],
+  "11_unraveling_knit_with_a_dropped_stitch": [
+    {"name": "woolColor", "label": "Wool Colour", "in": "vec3 dye=mix(vec3(.65,.38,.245),vec3(.87,.65,.44),.20+.47*hash(id));", "value": "vec3(.87,.65,.44)"},
+    {"name": "woolShadeColor", "label": "Wool Shade Colour", "in": "vec3 dye=mix(vec3(.65,.38,.245),vec3(.87,.65,.44),.20+.47*hash(id));", "value": "vec3(.65,.38,.245)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 c=backdrop(p,vec3(.165,.145,.145));", "value": "vec3(.165,.145,.145)"},
+    {"name": "yarnThickness", "label": "Yarn Thickness", "in": "float r=id.x==0. && id.y>=0.?.109:.174;", "value": ".174", "min": 0.1, "max": 0.24},
+    {"name": "ladderThickness", "label": "Ladder Strand Thickness", "in": "float r=id.x==0. && id.y>=0.?.109:.174;", "value": ".109", "min": 0.05, "max": 0.16},
+    {"name": "ladderSpread", "label": "Ladder Spread", "in": "world.x+=.205*tanh(", "value": ".205", "min": 0, "max": 0.45},
+    {"name": "heatherStrength", "label": "Heather Strength", "in": "wool*=.89+.20*heather;", "value": ".20", "min": 0, "max": 0.5}
+  ],
+  "12_velvet": [
+    {"name": "velvetColor", "label": "Velvet Colour", "in": "vec3 c=vec3(.255,.051,.108)*(.63+.53*rake)+vec3(.57,.188,.263)*sheen;", "value": "vec3(.255,.051,.108)"},
+    {"name": "sheenColor", "label": "Sheen Colour", "in": "vec3 c=vec3(.255,.051,.108)*(.63+.53*rake)+vec3(.57,.188,.263)*sheen;", "value": "vec3(.57,.188,.263)"},
+    {"name": "foldHighlightColor", "label": "Fold Highlight Colour", "in": "face+=vec3(.18,.076,.11)*exp(", "value": "vec3(.18,.076,.11)"},
+    {"name": "brushMarkStrength", "label": "Brush Mark Strength", "in": "float lay=1.03+face*1.82+2.05*brush+", "value": "2.05", "min": 0, "max": 4},
+    {"name": "fibreLength", "label": "Fibre Length", "in": "float len=.62+.70*hash(id+13.);", "value": ".62", "min": 0.2, "max": 1}
+  ],
+  "13_corduroy": [
+    {"name": "waleColor", "label": "Wale Colour", "in": "vec3 dye=mix(vec3(.55,.39,.226),vec3(.735,.56,.345),", "value": "vec3(.735,.56,.345)"},
+    {"name": "waleShadeColor", "label": "Wale Shade Colour", "in": "vec3 dye=mix(vec3(.55,.39,.226),vec3(.735,.56,.345),", "value": "vec3(.55,.39,.226)"},
+    {"name": "groundColor", "label": "Furrow Colour", "in": "vec3 ground=vec3(.29,.235,.151)*weave(", "value": "vec3(.29,.235,.151)"},
+    {"name": "stitchColor", "label": "Stitch Colour", "in": "vec3 thread=vec3(.87,.69,.43)*(", "value": "vec3(.87,.69,.43)"},
+    {"name": "waleDensity", "label": "Wale Density", "in": "6.75", "count": 2, "value": "6.75", "min": 3, "max": 14},
+    {"name": "waleWidth", "label": "Wale Width", "in": "float width=.412+", "value": ".412", "min": 0.2, "max": 0.5}
+  ],
+  "14_chainmail": [
+    {"name": "steelColor", "label": "Steel Colour", "in": "vec3 steel=vec3(.29,.305,.297)*(", "value": "vec3(.29,.305,.297)"},
+    {"name": "steelHighlightColor", "label": "Steel Highlight Colour", "in": "+vec3(.54,.58,.59)*strip", "value": "vec3(.54,.58,.59)"},
+    {"name": "rivetColor", "label": "Rivet Colour", "in": "steel=mix(steel,vec3(.59,.43,.25)*(.70+.53*strip),h.rivet*.92);", "value": "vec3(.59,.43,.25)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 c=backdrop(p,vec3(.34,.249,.188));", "value": "vec3(.34,.249,.188)"},
+    {"name": "wireGauge", "label": "Wire Gauge", "in": "float gauge=.115+.047*scarf", "value": ".115", "min": 0.06, "max": 0.18},
+    {"name": "pitting", "label": "Pitting", "in": "+.10*pitting;", "value": ".10", "min": 0, "max": 0.4}
+  ],
+  "15_sequins": [
+    {"name": "silkColor", "label": "Silk Colour", "in": "vec3 silk=vec3(.13,.035,.057)*(", "value": "vec3(.13,.035,.057)"},
+    {"name": "copperSequinColor", "label": "Copper Sequin Colour", "in": "vec3 foil=mix(vec3(.70,.33,.25),vec3(.88,.71,.47),champagne);", "value": "vec3(.70,.33,.25)"},
+    {"name": "champagneSequinColor", "label": "Champagne Sequin Colour", "in": "vec3 foil=mix(vec3(.70,.33,.25),vec3(.88,.71,.47),champagne);", "value": "vec3(.88,.71,.47)"},
+    {"name": "threadColor", "label": "Thread Colour", "in": "vec3(.36,.19,.128)+.19*gauss", "value": "vec3(.36,.19,.128)"},
+    {"name": "sequinRoughness", "label": "Sequin Roughness", "in": "studio(normalize(vec3(slope,1.)),.035);", "value": ".035", "min": 0, "max": 0.5},
+    {"name": "facetStrength", "label": "Facet Strength", "in": "vec2 slope=.42*vec2(cos(direction),sin(direction))", "value": ".42", "min": 0, "max": 1}
+  ]
+}
