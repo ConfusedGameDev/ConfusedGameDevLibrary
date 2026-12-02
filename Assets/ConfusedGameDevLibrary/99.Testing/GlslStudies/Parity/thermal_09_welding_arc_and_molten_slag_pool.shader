@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/thermal_09_welding_arc_and_molten_slag_pool"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/thermal/09_welding_arc_and_molten_slag_pool.hlsl"
 
             float4 _Resolution;

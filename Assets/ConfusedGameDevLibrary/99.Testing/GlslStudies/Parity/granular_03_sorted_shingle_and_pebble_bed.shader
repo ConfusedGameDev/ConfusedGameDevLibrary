@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/granular_03_sorted_shingle_and_pebble_bed"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/granular/03_sorted_shingle_and_pebble_bed.hlsl"
 
             float4 _Resolution;

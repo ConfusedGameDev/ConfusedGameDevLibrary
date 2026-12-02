@@ -24,7 +24,7 @@ Shader "GLSL Studies/Scenes/Thermal/Pahoehoe Lava Crust Folding"
         HLSLINCLUDE
         #pragma target 4.5
         // DXC compiles a whole inlined study in seconds where FXC takes minutes. Unity offers it on Direct3D 12 only.
-        #pragma use_dxc d3d12
+        #pragma use_dxc d3d11
         // FXC does not finish compiling this study (studies.json scenes_no_fxc), it needs Direct3D 12 (DXC).
         // A Direct3D 11 device has no other compiler: there, importing this shader stalls.
         #pragma shader_feature_local _GSQUALITY_LOW _GSQUALITY_MEDIUM _GSQUALITY_HIGH

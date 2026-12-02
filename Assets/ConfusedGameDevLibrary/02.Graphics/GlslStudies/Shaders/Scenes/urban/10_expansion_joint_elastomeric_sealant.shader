@@ -24,7 +24,7 @@ Shader "GLSL Studies/Scenes/Urban/Expansion Joint Elastomeric Sealant"
         HLSLINCLUDE
         #pragma target 4.5
         // DXC compiles a whole inlined study in seconds where FXC takes minutes. Unity offers it on Direct3D 12 only.
-        #pragma use_dxc d3d12
+        #pragma use_dxc d3d11
         #pragma shader_feature_local _GSQUALITY_LOW _GSQUALITY_MEDIUM _GSQUALITY_HIGH
         #pragma multi_compile_instancing
 

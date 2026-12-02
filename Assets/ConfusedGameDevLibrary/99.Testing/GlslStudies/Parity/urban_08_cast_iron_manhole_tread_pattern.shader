@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/urban_08_cast_iron_manhole_tread_pattern"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/urban/08_cast_iron_manhole_tread_pattern.hlsl"
 
             float4 _Resolution;

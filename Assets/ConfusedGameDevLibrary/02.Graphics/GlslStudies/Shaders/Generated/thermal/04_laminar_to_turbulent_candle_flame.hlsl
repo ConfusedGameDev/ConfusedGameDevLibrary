@@ -812,7 +812,7 @@ void gs_thermal_laminar_to_turbulent_candle_flame_main()
         col = ((float3)g);
     }
     gs_thermal_laminar_to_turbulent_candle_flame_fragColor = float4(col, 1.0);
-    gs_thermal_laminar_to_turbulent_candle_flame_gsT = t;
+    gs_thermal_laminar_to_turbulent_candle_flame_gsT = tHit;
     gs_thermal_laminar_to_turbulent_candle_flame_gsHit = hit;
 }
 

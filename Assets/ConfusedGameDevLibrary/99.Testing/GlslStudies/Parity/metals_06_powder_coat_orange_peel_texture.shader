@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/metals_06_powder_coat_orange_peel_texture"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/metals/06_powder_coat_orange_peel_texture.hlsl"
 
             float4 _Resolution;

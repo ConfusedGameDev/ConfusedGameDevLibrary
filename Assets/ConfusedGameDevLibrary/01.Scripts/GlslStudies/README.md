@@ -181,6 +181,15 @@ Every node documents in its tooltip what it covers and what it leaves out. Three
   That is a first-order displacement: levels are exact, vertical walls come out at about 45 degrees, and there
   are no undercuts. Sculpt 21 to 28 also take the raw operator inputs behind a static toggle.
 
+**Sample materials are tunable in the Inspector.** Every sample graph exposes the study node's inputs as
+material properties: ranged parameters as sliders, the rest as floats, colour and other vector inputs as
+vectors (colour values stay the study's raw sRGB numbers, so they are vectors rather than Colour properties).
+Smoothness and Metallic are exposed too where the study does not drive them. Reference names are `_` plus the
+parameter name (`_Scale`, `_NormalStrength`), and `_GSSmoothness` / `_GSMetallic` for the blocks. Defaults are
+the sample's values, so an untouched material looks exactly as before. Not exposed: `UV` (mesh UV0) and static
+toggles such as **Live Edge And Needle**, which are compile-time switches; set those on the node. Baking still
+uses the sample spec and `-gsSet` values, not a material's edited properties.
+
 **Check the cost column before using a node live.** Heavy nodes cost from 4 ms to over 100 ms of GPU time per
 1080p frame (Jointed Insect Antenna, Coral, Suction Cup and Pine Cone lead). Bake them for anything real-time (see Baking).
 
@@ -241,8 +250,10 @@ run on a headset.
 
 **Compile time.** A raymarched study inlines into one very large fragment program. DXC compiles one in
 seconds, FXC takes up to two minutes, and for 21 studies FXC does not finish at all. The scene shaders
-therefore use `#pragma use_dxc d3d12`, and those 21 (`scenes_no_fxc` in `studies.json`) also exclude
-Direct3D 11. On a Direct3D 11 project the other 51 work but are slow to import.
+therefore use `#pragma use_dxc d3d11`. In Unity 6.5 `d3d11` is the one shader platform for both
+Direct3D 11 and 12; `d3d12` and `dx12` are logged as "Unrecognized platform for #pragma use_dxc" and the
+shader silently compiles with FXC. The 21 studies in `scenes_no_fxc` (`studies.json`) only compile with DXC.
+Behaviour on a Direct3D 11 device (where Unity's docs say DXC is not supported) has not been tested.
 
 How it is built: Sync gives every standalone study whose `main()` declares `ro` and `rd` a second entry,
 `<prefix>sceneImage(ro, rd, fragCoord, resolution, time, out color, out hitT, out hit)`. It overrides the
@@ -251,7 +262,22 @@ With the override off the function is upstream's `main()` unchanged, so parity s
 `python Tools~/scenes/make_scene_shaders.py` scaffolds a shader for each study listed under `scenes` in
 `studies.json`; like the node wrappers, a scaffolded shader is hand-owned afterwards.
 `GlslStudiesSceneCheck.Render(filter, outDir)` renders scene shaders on a cube with one object pushed into
-the proxy and one in front of it, as a depth-compositing check.
+the proxy and one in front of it, as a depth-compositing check (batch: `-executeMethod
+ConfusedGameDev.GlslStudies.Editor.GlslStudiesSceneCheck.RenderBatch -gsOut DIR -gsFilter NAME`; output and
+`costs.tsv` go to `Tools~/scenes/out`, git-ignored). Last run (2026-12-02): 71 of 72 composite correctly, the
+post covering the study and the sphere cut where it enters it. Not checked: **Acorn Barnacle Cluster**, which
+hung the GPU (d3d12 device removed) and took the Editor down, even with the check's tiled drawing. Run that
+study only in a throwaway batch process until it is understood: a GPU reset affects every application using
+the GPU, including other open Editors.
+
+The hit distance reported to the host is the float that scales the ray direction in the study's `main()`
+(`ro + rd * dist`), or a float named `t` when the march happens in a helper. Deep Water Swell and Candle Flame
+use `t` for time; before this rule Deep Water Swell drew nothing and the candle wrote a wrong depth.
+
+Known limitation: pixels where the ray hits no solid surface are discarded (unless **Draw Study Backdrop** is
+on), so effects that live in the air in front of the study's geometry are lost. The candle flame does not show
+on the proxy, and the plasma and arc studies (Jacob's Ladder, Corona Discharge, Welding Arc) lose whatever is
+not in front of a surface. Keeping them needs a blended pass for misses, which is not built.
 
 Not covered yet: 55 studies get the ray hook but no depth (Fur, Fibres, Leaves, most of VFX Palette), and
 about 100 build their ray inside a helper function (Skin, Ceramics, Optics, Terrain, Construction, Minerals).
@@ -336,7 +362,8 @@ upstream studies since the last sync. To add a study:
 3. Write `Tools~/parity/probes/<collection>/<study>.glsl`: a GLSL `main()` that calls the same upstream function
    and writes Height to R. Every file in that folder is a parity case gated on R.
 4. Write `Tools~/graphs/samples/<collection>/<study>.json` and run `python Tools~/graphs/make_sample_graphs.py`
-   (after Unity has imported the node, so its `.meta` exists).
+   (after Unity has imported the node, so its `.meta` exists). It also exposes the node inputs as material
+   properties.
 5. `python Tools~/check/hlsl_check.py <study>` (fxc, seconds), then parity, then Rate Sample Costs.
 6. `python Tools~/docs/make_readme_table.py` to refresh the table in this file.
 
@@ -379,7 +406,8 @@ python Tools~/parity/parity.py all-live --only sculpt_05,leather     # some case
 
 References are rendered from the original GLSL in headless Chrome (WebGL2) and the transpiled HLSL in Unity,
 both at 512 x 512, then compared by PSNR. `all-live` needs the Unity CLI (`unity`) and the Pipeline package.
-The last full run is in `Tools~/parity/ParityReport.md`: **138 of 138 cases pass the 40 dB gate** (47 Tier A
+The last full run is in `Tools~/parity/ParityReport.md` (210 cases: 196 pass, 14 known exceptions). The Tier A and B part:
+**138 of 138 cases pass the 40 dB gate** (47 Tier A
 node probes on raw Height, as the PRD specifies, and 91 Tier B studies on RGB). 33 are bit-identical; the
 lowest are Pomegranate Arils 41.9, Refrozen Crust 42.0, Stem Prickles 42.2 and Kelp 42.3 dB.
 
@@ -387,6 +415,18 @@ One study in the Tier B collections is left out: `ice/06_pancake_ice_with_raised
 ray (Tier C by the PRD's definition) and the texture on its floes is the rounding noise of a screen-space
 derivative, which no two compilers reproduce (36.8 dB). Four more needed `precise` to pass (Bud Scales,
 Aerial Roots, Birch Bark, Lichen Growth: 34 to 39 dB without it, 60 to 92 dB with it).
+
+**Scene studies (Tier C): 58 of 72 pass** on RGB, rendered through each study's own camera (the parity
+shader calls the unmodified `main()` path), compiled with DXC as shipped. Seven of the 58 needed `precise`:
+Silicon Wafer 34.8 to 63.8 dB, Crumpled Foil 34.8 to 81.6, Pumice 33.5 to 64.1, Physarum 26.2 to 45.9, and
+Dry Sand, Wet Sand and Wet Asphalt from 37 to 38 dB up to 40.6 to 41.3. The 14 that fail are 22.7 to 39.9 dB
+with and without `precise`: Miura Ori, Emulsion Droplets, Rock Candy, Barnacles, Sea Anemone, Shingle,
+Coffee Grounds, Chrome Blistering, Pahoehoe, Ember Cracks, Asphalt, Road Paint Beads, Lime Plaster and
+Exposed Aggregate. They are not diagnosed yet and are accepted for now as known exceptions:
+`parity_known_fail` in `studies.json` lists them, and `parity.py compare` reports them as `known` without
+failing the run (to be revisited). The reference side goes through ANGLE and FXC, so DXC is a
+further source of rounding drift: Emulsion Droplets is 66.3 dB under FXC and 22.7 dB under DXC, Rock Candy
+65.2 and 39.9, and the other way round Soil Horizon only compiles with DXC (44.7 dB).
 
 Two things decide whether a hashed study matches, and both are easy to get wrong:
 

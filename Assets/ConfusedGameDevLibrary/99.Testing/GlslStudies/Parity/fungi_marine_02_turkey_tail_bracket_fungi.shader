@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/fungi_marine_02_turkey_tail_bracket_fungi"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/fungi_marine/02_turkey_tail_bracket_fungi.hlsl"
 
             float4 _Resolution;

@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/vfx_palette_04_arcane_ground_slam_sigil"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/vfx_palette/04_arcane_ground_slam_sigil.hlsl"
 
             float4 _Resolution;

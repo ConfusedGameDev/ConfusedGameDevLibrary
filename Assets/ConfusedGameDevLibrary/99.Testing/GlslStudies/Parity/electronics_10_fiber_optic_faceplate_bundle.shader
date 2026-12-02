@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/electronics_10_fiber_optic_faceplate_bundle"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/electronics/10_fiber_optic_faceplate_bundle.hlsl"
 
             float4 _Resolution;

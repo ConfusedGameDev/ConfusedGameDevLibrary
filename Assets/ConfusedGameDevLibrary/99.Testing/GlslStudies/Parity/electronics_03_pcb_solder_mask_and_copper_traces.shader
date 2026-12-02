@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/electronics_03_pcb_solder_mask_and_copper_trac
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/electronics/03_pcb_solder_mask_and_copper_traces.hlsl"
 
             float4 _Resolution;

@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/electronics_09_vfd_vacuum_fluorescent_segments
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/electronics/09_vfd_vacuum_fluorescent_segments.hlsl"
 
             float4 _Resolution;

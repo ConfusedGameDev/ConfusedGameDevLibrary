@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/fungi_marine_04_sphagnum_moss_star_carpet"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/fungi_marine/04_sphagnum_moss_star_carpet.hlsl"
 
             float4 _Resolution;

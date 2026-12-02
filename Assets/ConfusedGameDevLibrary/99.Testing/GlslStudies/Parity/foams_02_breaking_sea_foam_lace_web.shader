@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/foams_02_breaking_sea_foam_lace_web"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/foams/02_breaking_sea_foam_lace_web.hlsl"
 
             float4 _Resolution;

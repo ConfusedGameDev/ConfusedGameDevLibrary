@@ -205,7 +205,7 @@ void gs_liquids_deep_water_swell_main()
         col = gs_liquids_deep_water_swell_shadeBuoy(pos, lantern, capSize, paint);
     }
     gs_liquids_deep_water_swell_fragColor = float4(col, 1.0);
-    gs_liquids_deep_water_swell_gsT = t;
+    gs_liquids_deep_water_swell_gsT = dist;
     gs_liquids_deep_water_swell_gsHit = hit;
 }
 

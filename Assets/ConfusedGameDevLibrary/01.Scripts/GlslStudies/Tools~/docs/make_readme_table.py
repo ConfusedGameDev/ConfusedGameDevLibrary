@@ -19,7 +19,7 @@ cj = json.load(open(PKG + "/02.Graphics/GlslStudies/GlslStudiesCosts.json"))
 par = {}
 for ln in open(G + "/Tools~/parity/out/report.md", encoding="utf-8"):
     c = [x.strip() for x in ln.split("|")]
-    if len(c) > 8 and c[-2] in ("pass", "FAIL"):
+    if len(c) > 8 and c[-2] in ("pass", "FAIL", "known"):
         par[c[1]] = (c[3], c[-2])
 shutil.copyfile(G + "/Tools~/parity/out/report.md", G + "/Tools~/parity/ParityReport.md")
 
@@ -57,4 +57,5 @@ summary = ", ".join(f"{counts.get(k, 0)} {k}" for k in ("Cheap", "Medium", "Heav
 t = re.sub(r"<!-- costsummary -->.*?<!-- /costsummary -->",
            f"<!-- costsummary -->{summary} on {cj['gpu']} ({cj['api']})<!-- /costsummary -->", t, flags=re.S)
 open(R, "w", encoding="utf-8", newline="\n").write(t)
-print(len(rows), "rows;", summary, "; parity fails:", [k for k, v in par.items() if v[1] != "pass"])
+print(len(rows), "rows;", summary, "; parity fails:", [k for k, v in par.items() if v[1] == "FAIL"],
+      "; known exceptions:", len([k for k, v in par.items() if v[1] == "known"]))

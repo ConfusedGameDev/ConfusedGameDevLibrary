@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/food_02_laminated_croissant_pastry_layers"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/food/02_laminated_croissant_pastry_layers.hlsl"
 
             float4 _Resolution;

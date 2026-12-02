@@ -50,19 +50,25 @@ float gs_electronics_silicon_wafer_die_diffraction_hash21(float2 p)
 {
     p = frac(p * float2(123.34, 456.21));
     p += dot(p, p + 45.32);
-    return frac(p.x * p.y);
+    {
+        precise float precise_ret_ = frac(p.x * p.y);
+        return precise_ret_;
+    }
 }
 
 float gs_electronics_silicon_wafer_die_diffraction_vnoise(float2 p)
 {
     float2 i = floor(p);
-    float2 f = frac(p);
+    precise float2 f = frac(p);
     f = f * f * (3.0 - 2.0 * f);
-    float a = gs_electronics_silicon_wafer_die_diffraction_hash21(i);
-    float b = gs_electronics_silicon_wafer_die_diffraction_hash21(i + float2(1.0, 0.0));
-    float c = gs_electronics_silicon_wafer_die_diffraction_hash21(i + float2(0.0, 1.0));
-    float d = gs_electronics_silicon_wafer_die_diffraction_hash21(i + float2(1.0, 1.0));
-    return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+    precise float a = gs_electronics_silicon_wafer_die_diffraction_hash21(i);
+    precise float b = gs_electronics_silicon_wafer_die_diffraction_hash21(i + float2(1.0, 0.0));
+    precise float c = gs_electronics_silicon_wafer_die_diffraction_hash21(i + float2(0.0, 1.0));
+    precise float d = gs_electronics_silicon_wafer_die_diffraction_hash21(i + float2(1.0, 1.0));
+    {
+        precise float precise_ret_ = lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+        return precise_ret_;
+    }
 }
 
 float gs_electronics_silicon_wafer_die_diffraction_fbm(float2 p)
@@ -75,7 +81,10 @@ float gs_electronics_silicon_wafer_die_diffraction_fbm(float2 p)
         p = p * 2.03 + float2(17.1, 31.7);
         a *= 0.5;
     }
-    return v;
+    {
+        precise float precise_ret_ = v;
+        return precise_ret_;
+    }
 }
 
 // Smooth boolean ops
@@ -211,9 +220,12 @@ float gs_electronics_silicon_wafer_die_diffraction_filteredStripe(float x, float
     float w = max(fw, 0.0005);
     float x0 = x - 0.5 * w;
     float x1 = x + 0.5 * w;
-    float i0 = floor(x0) * duty + min(frac(x0), duty);
-    float i1 = floor(x1) * duty + min(frac(x1), duty);
-    return clamp((i1 - i0) / w, 0.0, 1.0);
+    precise float i0 = floor(x0) * duty + min(frac(x0), duty);
+    precise float i1 = floor(x1) * duty + min(frac(x1), duty);
+    {
+        precise float precise_ret_ = clamp((i1 - i0) / w, 0.0, 1.0);
+        return precise_ret_;
+    }
 }
 
 // ---------- IC Die Micro-Architecture Layout ----------
@@ -276,7 +288,7 @@ gs_electronics_silicon_wafer_die_diffraction_DieSample gs_electronics_silicon_wa
     float2 dieSize = float2(0.24, 0.18);
     float2 g = q / dieSize + float2(0.5, 0.5);
     float2 dieID = floor(g);
-    float2 uv = frac(g);
+    precise float2 uv = frac(g);
     float2 fwUV = abs(dqdx / dieSize) + abs(dqdy / dieSize);
     float fw = max(fwUV.x, fwUV.y);
     ds.fwDie = fw;
@@ -287,8 +299,8 @@ gs_electronics_silicon_wafer_die_diffraction_DieSample gs_electronics_silicon_wa
     float inDie = inDieX * inDieY;
     ds.dieMask = inDie;
     float streetZone = 1.0 - inDie;
-    float keyX = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(uv.x * 14.0, 0.28, fwUV.x * 14.0);
-    float keyY = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(uv.y * 10.0, 0.28, fwUV.y * 10.0);
+    precise float keyX = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(uv.x * 14.0, 0.28, fwUV.x * 14.0);
+    precise float keyY = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(uv.y * 10.0, 0.28, fwUV.y * 10.0);
     float centerStreetX = 1.0 - smoothstep(0.008, 0.016 + fwUV.x, abs(dEdge.x - streetW * 0.5));
     float centerStreetY = 1.0 - smoothstep(0.008, 0.016 + fwUV.y, abs(dEdge.y - streetW * 0.5));
     ds.fiducialMask = streetZone * clamp(centerStreetX * keyY + centerStreetY * keyX, 0.0, 1.0);
@@ -298,8 +310,8 @@ gs_electronics_silicon_wafer_die_diffraction_DieSample gs_electronics_silicon_wa
     float2 pDist = min(iuv, 1.0 - iuv);
     float inPadRing = inDie * (1.0 - smoothstep(padBand - fwI.x, padBand + fwI.x, min(pDist.x, pDist.y)));
     float padInset = smoothstep(0.010, 0.018 + fw, min(pDist.x, pDist.y));
-    float padsH = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(iuv.x * 22.0, 0.52, fwI.x * 22.0) * (1.0 - smoothstep(padBand - fwI.y, padBand + fwI.y, pDist.y));
-    float padsV = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(iuv.y * 16.0, 0.52, fwI.y * 16.0) * (1.0 - smoothstep(padBand - fwI.x, padBand + fwI.x, pDist.x));
+    precise float padsH = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(iuv.x * 22.0, 0.52, fwI.x * 22.0) * (1.0 - smoothstep(padBand - fwI.y, padBand + fwI.y, pDist.y));
+    precise float padsV = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(iuv.y * 16.0, 0.52, fwI.y * 16.0) * (1.0 - smoothstep(padBand - fwI.x, padBand + fwI.x, pDist.x));
     float cornerCut = step(0.045, max(pDist.x, pDist.y));
     ds.padMask = inDie * inPadRing * padInset * cornerCut * clamp(padsH + padsV, 0.0, 1.0);
     float coreMargin = 0.072;
@@ -311,23 +323,23 @@ gs_electronics_silicon_wafer_die_diffraction_DieSample gs_electronics_silicon_wa
     float isMemRegion = clamp(1.0 - splitX + splitX * splitY, 0.0, 1.0);
     float isLogicRegion = 1.0 - isMemRegion;
     float2 memGrid = cuv * float2(4.0, 4.0);
-    float2 memFrac = frac(memGrid);
+    precise float2 memFrac = frac(memGrid);
     float2 memEdge = min(memFrac, 1.0 - memFrac);
     float memSubBank = smoothstep(0.045 - fwC.x * 4.0, 0.045 + fwC.x * 4.0, memEdge.x) * smoothstep(0.055 - fwC.y * 4.0, 0.055 + fwC.y * 4.0, memEdge.y);
     float2 logGrid = cuv * float2(6.0, 5.0);
-    float2 logFrac = frac(logGrid);
+    precise float2 logFrac = frac(logGrid);
     float2 logEdge = min(logFrac, 1.0 - logFrac);
     float logSubBlock = smoothstep(0.06 - fwC.x * 6.0, 0.06 + fwC.x * 6.0, logEdge.x) * smoothstep(0.06 - fwC.y * 5.0, 0.06 + fwC.y * 5.0, logEdge.y);
     ds.memMask = inCore * isMemRegion * memSubBank;
     ds.logicMask = inCore * isLogicRegion * logSubBlock;
-    float memLinesX = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(cuv.x * 96.0, 0.48, fwC.x * 96.0);
-    float memLinesY = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(cuv.y * 72.0, 0.45, fwC.y * 72.0);
-    float logLinesX = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(cuv.x * 64.0, 0.50, fwC.x * 64.0);
-    float logLinesY = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(cuv.y * 52.0, 0.50, fwC.y * 52.0);
+    precise float memLinesX = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(cuv.x * 96.0, 0.48, fwC.x * 96.0);
+    precise float memLinesY = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(cuv.y * 72.0, 0.45, fwC.y * 72.0);
+    precise float logLinesX = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(cuv.x * 64.0, 0.50, fwC.x * 64.0);
+    precise float logLinesY = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(cuv.y * 52.0, 0.50, fwC.y * 52.0);
     ds.lineTex = ds.memMask * (0.65 * memLinesX + 0.35 * memLinesY) + ds.logicMask * (0.50 * logLinesX + 0.50 * logLinesY);
     float2 subID = floor(cuv * float2(4.0, 4.0));
-    float hSub = gs_electronics_silicon_wafer_die_diffraction_hash21(subID + float2(3.7, 9.1));
-    float hDie = gs_electronics_silicon_wafer_die_diffraction_hash21(dieID * 0.13 + float2(1.9, 4.3));
+    precise float hSub = gs_electronics_silicon_wafer_die_diffraction_hash21(subID + float2(3.7, 9.1));
+    precise float hDie = gs_electronics_silicon_wafer_die_diffraction_hash21(dieID * 0.13 + float2(1.9, 4.3));
     float2 memPitch = float2(1280.0 + 140.0 * hSub, 1520.0 - 110.0 * hSub);
     float2 logPitch = float2(1640.0 + 180.0 * hSub, 1180.0 + 130.0 * hSub);
     float2 ioPitch = float2(1950.0, 1950.0);
@@ -559,11 +571,11 @@ void gs_electronics_silicon_wafer_die_diffraction_main()
             float3 N = float3(0.0, 1.0, 0.0);
             float2 bUV = p.xz;
             float fwB = max(length(ddx(bUV)), length(ddy(bUV)));
-            float grain = gs_electronics_silicon_wafer_die_diffraction_fbm(bUV * 26.0) * 0.5 + gs_electronics_silicon_wafer_die_diffraction_vnoise(bUV * 95.0) * 0.5;
-            float gx = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(bUV.x * 1.25, 0.014, fwB * 1.25);
-            float gz = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(bUV.y * 1.25, 0.014, fwB * 1.25);
+            precise float grain = gs_electronics_silicon_wafer_die_diffraction_fbm(bUV * 26.0) * 0.5 + gs_electronics_silicon_wafer_die_diffraction_vnoise(bUV * 95.0) * 0.5;
+            precise float gx = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(bUV.x * 1.25, 0.014, fwB * 1.25);
+            precise float gz = gs_electronics_silicon_wafer_die_diffraction_filteredStripe(bUV.y * 1.25, 0.014, fwB * 1.25);
             float esdGrid = clamp(gx + gz, 0.0, 1.0) * 0.16;
-            float3 nPerturb = float3(gs_electronics_silicon_wafer_die_diffraction_vnoise(bUV * 70.0 + float2(0.1, 0.0)) - gs_electronics_silicon_wafer_die_diffraction_vnoise(bUV * 70.0 - float2(0.1, 0.0)), 0.0, gs_electronics_silicon_wafer_die_diffraction_vnoise(bUV * 70.0 + float2(0.0, 0.1)) - gs_electronics_silicon_wafer_die_diffraction_vnoise(bUV * 70.0 - float2(0.0, 0.1)));
+            precise float3 nPerturb = float3(gs_electronics_silicon_wafer_die_diffraction_vnoise(bUV * 70.0 + float2(0.1, 0.0)) - gs_electronics_silicon_wafer_die_diffraction_vnoise(bUV * 70.0 - float2(0.1, 0.0)), 0.0, gs_electronics_silicon_wafer_die_diffraction_vnoise(bUV * 70.0 + float2(0.0, 0.1)) - gs_electronics_silicon_wafer_die_diffraction_vnoise(bUV * 70.0 - float2(0.0, 0.1)));
             N = normalize(N + nPerturb * 0.04 / (1.0 + fwB * 18.0));
             float3 benchAlbedo = neutralMode ? ((float3)0.044) + (grain - 0.5) * 0.010 + esdGrid * 0.018 : float3(0.030, 0.036, 0.046) + (grain - 0.5) * 0.009 + esdGrid * float3(0.016, 0.022, 0.028);
             float3 benchF0 = ((float3)0.032);
@@ -599,8 +611,8 @@ void gs_electronics_silicon_wafer_die_diffraction_main()
             {
                 float eps = max(0.00045, max(length(dqdx), length(dqdy)) * 0.65);
                 float hC = ds.height;
-                float hX = gs_electronics_silicon_wafer_die_diffraction_evalWaferDie(q + float2(eps, 0.0), dqdx, dqdy).height;
-                float hZ = gs_electronics_silicon_wafer_die_diffraction_evalWaferDie(q + float2(0.0, eps), dqdx, dqdy).height;
+                precise float hX = gs_electronics_silicon_wafer_die_diffraction_evalWaferDie(q + float2(eps, 0.0), dqdx, dqdy).height;
+                precise float hZ = gs_electronics_silicon_wafer_die_diffraction_evalWaferDie(q + float2(0.0, eps), dqdx, dqdy).height;
                 float2 gradLocal = float2(hX - hC, hZ - hC) / eps;
                 float2 gradWorld = mul(gradLocal, gs_electronics_silicon_wafer_die_diffraction_rot2(ang));
                 float bumpStrength = 0.0042 * topMask * ds.activeMask / (1.0 + ds.fwDie * 3.5);

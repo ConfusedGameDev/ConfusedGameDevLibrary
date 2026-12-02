@@ -37,40 +37,55 @@ float gs_granular_dry_sand_avalanche_and_repose_hash11(float p)
     p = frac(p * 0.1031);
     p *= p + 33.33;
     p *= p + p;
-    return frac(p);
+    {
+        precise float precise_ret_ = frac(p);
+        return precise_ret_;
+    }
 }
 
 float gs_granular_dry_sand_avalanche_and_repose_hash12(float2 p)
 {
-    float3 p3 = frac(p.xyx * 0.1031);
+    precise float3 p3 = frac(p.xyx * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
-    return frac((p3.x + p3.y) * p3.z);
+    {
+        precise float precise_ret_ = frac((p3.x + p3.y) * p3.z);
+        return precise_ret_;
+    }
 }
 
 float2 gs_granular_dry_sand_avalanche_and_repose_hash22(float2 p)
 {
-    float3 p3 = frac(p.xyx * float3(0.1031, 0.1030, 0.0973));
+    precise float3 p3 = frac(p.xyx * float3(0.1031, 0.1030, 0.0973));
     p3 += dot(p3, p3.yzx + 33.33);
-    return frac((p3.xx + p3.yz) * p3.zy);
+    {
+        precise float2 precise_ret_ = frac((p3.xx + p3.yz) * p3.zy);
+        return precise_ret_;
+    }
 }
 
 float3 gs_granular_dry_sand_avalanche_and_repose_hash33(float3 p3)
 {
     p3 = frac(p3 * float3(0.1031, 0.1030, 0.0973));
     p3 += dot(p3, p3.yxz + 33.33);
-    return frac((p3.xxy + p3.yxx) * p3.zyx);
+    {
+        precise float3 precise_ret_ = frac((p3.xxy + p3.yxx) * p3.zyx);
+        return precise_ret_;
+    }
 }
 
 float gs_granular_dry_sand_avalanche_and_repose_vnoise2(float2 p)
 {
     float2 i = floor(p);
-    float2 f = frac(p);
+    precise float2 f = frac(p);
     float2 u = f * f * (3.0 - 2.0 * f);
-    float a = gs_granular_dry_sand_avalanche_and_repose_hash12(i);
-    float b = gs_granular_dry_sand_avalanche_and_repose_hash12(i + float2(1.0, 0.0));
-    float c = gs_granular_dry_sand_avalanche_and_repose_hash12(i + float2(0.0, 1.0));
-    float d = gs_granular_dry_sand_avalanche_and_repose_hash12(i + float2(1.0, 1.0));
-    return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+    precise float a = gs_granular_dry_sand_avalanche_and_repose_hash12(i);
+    precise float b = gs_granular_dry_sand_avalanche_and_repose_hash12(i + float2(1.0, 0.0));
+    precise float c = gs_granular_dry_sand_avalanche_and_repose_hash12(i + float2(0.0, 1.0));
+    precise float d = gs_granular_dry_sand_avalanche_and_repose_hash12(i + float2(1.0, 1.0));
+    {
+        precise float precise_ret_ = lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+        return precise_ret_;
+    }
 }
 
 float gs_granular_dry_sand_avalanche_and_repose_fbm2(float2 p)
@@ -84,7 +99,10 @@ float gs_granular_dry_sand_avalanche_and_repose_fbm2(float2 p)
         p = mul(p, rot) * 2.03 + float2(17.1, 31.7);
         a *= 0.5;
     }
-    return v;
+    {
+        precise float precise_ret_ = v;
+        return precise_ret_;
+    }
 }
 
 float gs_granular_dry_sand_avalanche_and_repose_smin(float a, float b, float k)
@@ -152,10 +170,10 @@ gs_granular_dry_sand_avalanche_and_repose_SandFieldInfo gs_granular_dry_sand_ava
         float fi = float(i);
         float cAng = -2.6 + fi * 1.0472 + 0.18 * sin(fi * 2.7);
         float dAng = atan2(sin(ang - cAng), cos(ang - cAng));
-        float width = 0.16 + 0.05 * gs_granular_dry_sand_avalanche_and_repose_hash11(fi + 3.1) + 0.09 * smoothstep(0.2, 0.95, rn);
+        precise float width = 0.16 + 0.05 * gs_granular_dry_sand_avalanche_and_repose_hash11(fi + 3.1) + 0.09 * smoothstep(0.2, 0.95, rn);
         float crossProfile = exp(-(dAng * dAng) / (2.0 * width * width));
         float chuteCut = -0.022 * crossProfile * smoothstep(0.08, 0.25, rn) * (1.0 - smoothstep(0.45, 0.72, rn));
-        float snoutEnd = 0.78 + 0.16 * gs_granular_dry_sand_avalanche_and_repose_hash11(fi + 11.4);
+        precise float snoutEnd = 0.78 + 0.16 * gs_granular_dry_sand_avalanche_and_repose_hash11(fi + 11.4);
         float lobeBody = 0.034 * crossProfile * smoothstep(0.32, 0.62, rn) * (1.0 - smoothstep(snoutEnd - 0.08, snoutEnd + 0.05, rn));
         float flank = exp(-pow((abs(dAng) - width * 0.92) / (width * 0.34), 2.0));
         float levee = 0.011 * flank * smoothstep(0.22, 0.55, rn) * (1.0 - smoothstep(snoutEnd - 0.05, snoutEnd + 0.04, rn));
@@ -168,7 +186,7 @@ gs_granular_dry_sand_avalanche_and_repose_SandFieldInfo gs_granular_dry_sand_ava
         float fi = float(i);
         float sAng = -0.58 + fi * 0.62;
         float dAng = atan2(sin(ang - sAng), cos(ang - sAng));
-        float cycle = frac(gs_granular_dry_sand_avalanche_and_repose_uTime * (0.11 + 0.025 * fi) + fi * 0.37);
+        precise float cycle = frac(gs_granular_dry_sand_avalanche_and_repose_uTime * (0.11 + 0.025 * fi) + fi * 0.37);
         float headR = lerp(0.16, 0.96, cycle);
         float tailR = max(0.08, headR - 0.36);
         float w = 0.075 + 0.04 * smoothstep(0.15, 0.9, rn);
@@ -208,7 +226,7 @@ gs_granular_dry_sand_avalanche_and_repose_SandFieldInfo gs_granular_dry_sand_ava
         leveeAccum += shearLevee * 28.0;
     }
     float microRipple = (gs_granular_dry_sand_avalanche_and_repose_fbm2(float2(ang * 5.5, r * 11.0)) - 0.5) * 0.014 * smoothstep(0.05, 0.35, rn);
-    float fineGrainBump = (gs_granular_dry_sand_avalanche_and_repose_vnoise2(xz * 68.0) - 0.5) * 0.0038;
+    precise float fineGrainBump = (gs_granular_dry_sand_avalanche_and_repose_vnoise2(xz * 68.0) - 0.5) * 0.0038;
     float h = coneH + lobeRelief + slipRelief + slumpRelief + microRipple + fineGrainBump;
     info.height = h;
     info.lobeLevee = clamp(leveeAccum, 0.0, 1.0);
@@ -223,7 +241,10 @@ float gs_granular_dry_sand_avalanche_and_repose_mapStrayGrains(float3 p)
     float r = length(p.xz);
     if (p.y > 0.08 || r < 1.02 || r > 2.38)
     {
-        return max(p.y - 0.05, max(1.02 - r, r - 2.38)) + 0.025;
+        {
+            precise float precise_ret_ = max(p.y - 0.05, max(1.02 - r, r - 2.38)) + 0.025;
+            return precise_ret_;
+        }
     }
     float openVal = clamp(gs_granular_dry_sand_avalanche_and_repose_uOpen, 0.0, 1.0);
     float ang = atan2(p.x, p.z);
@@ -232,7 +253,7 @@ float gs_granular_dry_sand_avalanche_and_repose_mapStrayGrains(float3 p)
     float cellScale = 14.5;
     float2 g = p.xz * cellScale;
     float2 id = floor(g);
-    float2 f = frac(g);
+    precise float2 f = frac(g);
     float dMin = 1e5;
     for (int y = -1; y <= 1; y++)
     {
@@ -240,22 +261,25 @@ float gs_granular_dry_sand_avalanche_and_repose_mapStrayGrains(float3 p)
         {
             float2 nb = float2(float(x), float(y));
             float2 cid = id + nb;
-            float2 rnd = gs_granular_dry_sand_avalanche_and_repose_hash22(cid);
-            float hExist = gs_granular_dry_sand_avalanche_and_repose_hash12(cid + 41.7);
+            precise float2 rnd = gs_granular_dry_sand_avalanche_and_repose_hash22(cid);
+            precise float hExist = gs_granular_dry_sand_avalanche_and_repose_hash12(cid + 41.7);
             if (hExist < density * 0.72)
             {
                 float2 center = nb + 0.18 + 0.64 * rnd;
                 float2 diffXZ = (f - center) / cellScale;
-                float sizeRnd = gs_granular_dry_sand_avalanche_and_repose_hash12(cid + 93.2);
+                precise float sizeRnd = gs_granular_dry_sand_avalanche_and_repose_hash12(cid + 93.2);
                 float rad = lerp(0.0048, 0.0135, sizeRnd * sizeRnd);
-                float flatY = lerp(0.68, 0.92, gs_granular_dry_sand_avalanche_and_repose_hash12(cid + 17.9));
+                precise float flatY = lerp(0.68, 0.92, gs_granular_dry_sand_avalanche_and_repose_hash12(cid + 17.9));
                 float3 q = float3(diffXZ.x, (p.y - rad * flatY * 0.88) / flatY, diffXZ.y);
                 float dGrain = (length(q) - rad) * flatY;
                 dMin = min(dMin, dGrain);
             }
         }
     }
-    return dMin;
+    {
+        precise float precise_ret_ = dMin;
+        return precise_ret_;
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -266,12 +290,18 @@ float gs_granular_dry_sand_avalanche_and_repose_mapHero(float3 p)
     float dBound = length(p - float3(0.0, 0.35, 0.0)) - 2.55;
     if (dBound > 0.25)
     {
-        return dBound;
+        {
+            precise float precise_ret_ = dBound;
+            return precise_ret_;
+        }
     }
     gs_granular_dry_sand_avalanche_and_repose_SandFieldInfo s = gs_granular_dry_sand_avalanche_and_repose_evalSandPile(p.xz);
     float dPile = (p.y - s.height) * 0.56;
-    float dStray = gs_granular_dry_sand_avalanche_and_repose_mapStrayGrains(p);
-    return min(dPile, dStray);
+    precise float dStray = gs_granular_dry_sand_avalanche_and_repose_mapStrayGrains(p);
+    {
+        precise float precise_ret_ = min(dPile, dStray);
+        return precise_ret_;
+    }
 }
 
 float gs_granular_dry_sand_avalanche_and_repose_map(float3 p)
@@ -345,7 +375,7 @@ gs_granular_dry_sand_avalanche_and_repose_GrainSample make_gs_granular_dry_sand_
 gs_granular_dry_sand_avalanche_and_repose_GrainSample gs_granular_dry_sand_avalanche_and_repose_evalVoronoi3D(float3 p)
 {
     float3 i = floor(p);
-    float3 f = frac(p);
+    precise float3 f = frac(p);
     float md = 8.0;
     float md2 = 8.0;
     float3 mr = ((float3)0.0);
@@ -357,7 +387,7 @@ gs_granular_dry_sand_avalanche_and_repose_GrainSample gs_granular_dry_sand_avala
             for (int x = -1; x <= 1; x++)
             {
                 float3 g = float3(float(x), float(y), float(z));
-                float3 o = gs_granular_dry_sand_avalanche_and_repose_hash33(i + g);
+                precise float3 o = gs_granular_dry_sand_avalanche_and_repose_hash33(i + g);
                 float3 r = g + (0.15 + 0.70 * o) - f;
                 float d = dot(r, r);
                 if (d < md)
@@ -632,7 +662,7 @@ void gs_granular_dry_sand_avalanche_and_repose_main()
         {
             float r = length(p.xz);
             float stoneTex = gs_granular_dry_sand_avalanche_and_repose_fbm2(p.xz * 6.5) * 0.5 + gs_granular_dry_sand_avalanche_and_repose_fbm2(p.xz * 24.0) * 0.5;
-            float microPore = gs_granular_dry_sand_avalanche_and_repose_vnoise2(p.xz * 95.0);
+            precise float microPore = gs_granular_dry_sand_avalanche_and_repose_vnoise2(p.xz * 95.0);
             float3 benchAlbedo = lerp(float3(0.16, 0.155, 0.15), float3(0.22, 0.215, 0.205), stoneTex);
             benchAlbedo *= 0.94 + 0.12 * microPore;
             float openVal = clamp(gs_granular_dry_sand_avalanche_and_repose_uOpen, 0.0, 1.0);
@@ -647,7 +677,7 @@ void gs_granular_dry_sand_avalanche_and_repose_main()
                 dustCol = ((float3)0.50);
             }
             float3 albedo = lerp(benchAlbedo, dustCol, dustMask * 0.52);
-            float3 bN = normalize(float3((gs_granular_dry_sand_avalanche_and_repose_vnoise2(p.xz * 42.0 + float2(0.1, 0.0)) - gs_granular_dry_sand_avalanche_and_repose_vnoise2(p.xz * 42.0 - float2(0.1, 0.0))) * 0.06, 1.0, (gs_granular_dry_sand_avalanche_and_repose_vnoise2(p.xz * 42.0 + float2(0.0, 0.1)) - gs_granular_dry_sand_avalanche_and_repose_vnoise2(p.xz * 42.0 - float2(0.0, 0.1))) * 0.06));
+            precise float3 bN = normalize(float3((gs_granular_dry_sand_avalanche_and_repose_vnoise2(p.xz * 42.0 + float2(0.1, 0.0)) - gs_granular_dry_sand_avalanche_and_repose_vnoise2(p.xz * 42.0 - float2(0.1, 0.0))) * 0.06, 1.0, (gs_granular_dry_sand_avalanche_and_repose_vnoise2(p.xz * 42.0 + float2(0.0, 0.1)) - gs_granular_dry_sand_avalanche_and_repose_vnoise2(p.xz * 42.0 - float2(0.0, 0.1))) * 0.06));
             float diffKey = max(dot(bN, keyDir), 0.0) * shKey;
             float diffFill = max(dot(bN, fillDir), 0.0);
             float diffRim = max(dot(bN, rimDir), 0.0);
@@ -671,7 +701,7 @@ void gs_granular_dry_sand_avalanche_and_repose_main()
             advP.y += sInfo.flowPhase * 0.18;
             float grainFreq = 86.0;
             gs_granular_dry_sand_avalanche_and_repose_GrainSample g1 = gs_granular_dry_sand_avalanche_and_repose_evalVoronoi3D(advP * grainFreq);
-            float3 h1 = gs_granular_dry_sand_avalanche_and_repose_hash33(g1.cellId);
+            precise float3 h1 = gs_granular_dry_sand_avalanche_and_repose_hash33(g1.cellId);
             gs_granular_dry_sand_avalanche_and_repose_GrainSample g2 = gs_granular_dry_sand_avalanche_and_repose_evalVoronoi3D(advP * 195.0 + ((float3)13.7));
             float detailFade = 1.0 - smoothstep(0.004, 0.026, pixFoot);
             float3 gN = normalize(N + g1.grainDir * (0.48 * detailFade) + g2.grainDir * (0.18 * detailFade));

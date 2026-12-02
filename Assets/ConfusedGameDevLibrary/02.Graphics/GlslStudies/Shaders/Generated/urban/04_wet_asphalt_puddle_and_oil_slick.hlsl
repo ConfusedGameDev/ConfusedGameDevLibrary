@@ -50,35 +50,47 @@ static const float gs_urban_wet_asphalt_puddle_and_oil_slick_BLOCK_BEVEL = 0.032
 // ----------------------------------------------------------------------------
 float gs_urban_wet_asphalt_puddle_and_oil_slick_hash12(float2 p)
 {
-    float3 p3 = frac(p.xyx * 0.1031);
+    precise float3 p3 = frac(p.xyx * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
-    return frac((p3.x + p3.y) * p3.z);
+    {
+        precise float precise_ret_ = frac((p3.x + p3.y) * p3.z);
+        return precise_ret_;
+    }
 }
 
 float2 gs_urban_wet_asphalt_puddle_and_oil_slick_hash22(float2 p)
 {
-    float3 p3 = frac(p.xyx * float3(0.1031, 0.1030, 0.0973));
+    precise float3 p3 = frac(p.xyx * float3(0.1031, 0.1030, 0.0973));
     p3 += dot(p3, p3.yzx + 33.33);
-    return frac((p3.xx + p3.yz) * p3.zy);
+    {
+        precise float2 precise_ret_ = frac((p3.xx + p3.yz) * p3.zy);
+        return precise_ret_;
+    }
 }
 
 float3 gs_urban_wet_asphalt_puddle_and_oil_slick_hash33(float3 p3)
 {
     p3 = frac(p3 * float3(0.1031, 0.1030, 0.0973));
     p3 += dot(p3, p3.yxz + 33.33);
-    return frac((p3.xxy + p3.yxx) * p3.zyx);
+    {
+        precise float3 precise_ret_ = frac((p3.xxy + p3.yxx) * p3.zyx);
+        return precise_ret_;
+    }
 }
 
 float gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(float2 p)
 {
     float2 i = floor(p);
-    float2 f = frac(p);
+    precise float2 f = frac(p);
     float2 u = f * f * (3.0 - 2.0 * f);
-    float a = gs_urban_wet_asphalt_puddle_and_oil_slick_hash12(i);
-    float b = gs_urban_wet_asphalt_puddle_and_oil_slick_hash12(i + float2(1.0, 0.0));
-    float c = gs_urban_wet_asphalt_puddle_and_oil_slick_hash12(i + float2(0.0, 1.0));
-    float d = gs_urban_wet_asphalt_puddle_and_oil_slick_hash12(i + float2(1.0, 1.0));
-    return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+    precise float a = gs_urban_wet_asphalt_puddle_and_oil_slick_hash12(i);
+    precise float b = gs_urban_wet_asphalt_puddle_and_oil_slick_hash12(i + float2(1.0, 0.0));
+    precise float c = gs_urban_wet_asphalt_puddle_and_oil_slick_hash12(i + float2(0.0, 1.0));
+    precise float d = gs_urban_wet_asphalt_puddle_and_oil_slick_hash12(i + float2(1.0, 1.0));
+    {
+        precise float precise_ret_ = lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+        return precise_ret_;
+    }
 }
 
 float gs_urban_wet_asphalt_puddle_and_oil_slick_fbm2(float2 p)
@@ -92,14 +104,17 @@ float gs_urban_wet_asphalt_puddle_and_oil_slick_fbm2(float2 p)
         p = mul(p, rot) * 2.04 + float2(13.7, 7.1);
         a *= 0.5;
     }
-    return v;
+    {
+        precise float precise_ret_ = v;
+        return precise_ret_;
+    }
 }
 
 // Angular crushed-aggregate Voronoi: returns (F1, edgeDist = F2 - F1, cellId)
 float3 gs_urban_wet_asphalt_puddle_and_oil_slick_voronoiAggregate(float2 x)
 {
     float2 n = floor(x);
-    float2 f = frac(x);
+    precise float2 f = frac(x);
     float md1 = 8.0;
     float md2 = 8.0;
     float2 bestCell = ((float2)0.0);
@@ -108,7 +123,7 @@ float3 gs_urban_wet_asphalt_puddle_and_oil_slick_voronoiAggregate(float2 x)
         for (int i = -1; i <= 1; i++)
         {
             float2 g = float2(float(i), float(j));
-            float2 o = gs_urban_wet_asphalt_puddle_and_oil_slick_hash22(n + g);
+            precise float2 o = gs_urban_wet_asphalt_puddle_and_oil_slick_hash22(n + g);
             float2 r = g + (0.12 + 0.76 * o) - f;
             float d = dot(r, r);
             if (d < md1)
@@ -128,14 +143,17 @@ float3 gs_urban_wet_asphalt_puddle_and_oil_slick_voronoiAggregate(float2 x)
     }
     float f1 = sqrt(md1);
     float f2 = sqrt(md2);
-    return float3(f1, f2 - f1, gs_urban_wet_asphalt_puddle_and_oil_slick_hash12(bestCell));
+    {
+        precise float3 precise_ret_ = float3(f1, f2 - f1, gs_urban_wet_asphalt_puddle_and_oil_slick_hash12(bestCell));
+        return precise_ret_;
+    }
 }
 
 // 3D Voronoi for cut-side aggregate pebbles
 float2 gs_urban_wet_asphalt_puddle_and_oil_slick_voronoi3D(float3 x)
 {
     float3 n = floor(x);
-    float3 f = frac(x);
+    precise float3 f = frac(x);
     float md1 = 8.0;
     float md2 = 8.0;
     float id = 0.0;
@@ -146,7 +164,7 @@ float2 gs_urban_wet_asphalt_puddle_and_oil_slick_voronoi3D(float3 x)
             for (int i = -1; i <= 1; i++)
             {
                 float3 g = float3(float(i), float(j), float(k));
-                float3 o = gs_urban_wet_asphalt_puddle_and_oil_slick_hash33(n + g);
+                precise float3 o = gs_urban_wet_asphalt_puddle_and_oil_slick_hash33(n + g);
                 float3 r = g + (0.15 + 0.70 * o) - f;
                 float d = dot(r, r);
                 if (d < md1)
@@ -165,7 +183,10 @@ float2 gs_urban_wet_asphalt_puddle_and_oil_slick_voronoi3D(float3 x)
             }
         }
     }
-    return float2(sqrt(md2) - sqrt(md1), id);
+    {
+        precise float2 precise_ret_ = float2(sqrt(md2) - sqrt(md1), id);
+        return precise_ret_;
+    }
 }
 
 // ----------------------------------------------------------------------------
@@ -210,13 +231,13 @@ gs_urban_wet_asphalt_puddle_and_oil_slick_AsphaltMicro make_gs_urban_wet_asphalt
 gs_urban_wet_asphalt_puddle_and_oil_slick_AsphaltMicro gs_urban_wet_asphalt_puddle_and_oil_slick_evalAsphaltMicro(float2 xz)
 {
     gs_urban_wet_asphalt_puddle_and_oil_slick_AsphaltMicro m = (gs_urban_wet_asphalt_puddle_and_oil_slick_AsphaltMicro)0;
-    float3 vCoarse = gs_urban_wet_asphalt_puddle_and_oil_slick_voronoiAggregate(xz * 15.5 + float2(1.3, 4.7));
+    precise float3 vCoarse = gs_urban_wet_asphalt_puddle_and_oil_slick_voronoiAggregate(xz * 15.5 + float2(1.3, 4.7));
     float coarseStone = smoothstep(0.04, 0.22, vCoarse.y);
     float coarseH = coarseStone * (0.45 + 0.55 * vCoarse.z) * 0.0125;
-    float3 vMed = gs_urban_wet_asphalt_puddle_and_oil_slick_voronoiAggregate(xz * 31.0 + float2(9.2, -3.4));
+    precise float3 vMed = gs_urban_wet_asphalt_puddle_and_oil_slick_voronoiAggregate(xz * 31.0 + float2(9.2, -3.4));
     float medStone = smoothstep(0.05, 0.24, vMed.y);
     float medH = medStone * (0.40 + 0.60 * vMed.z) * 0.0068;
-    float grit = gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(xz * 78.0) * 0.55 + gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(xz * 155.0) * 0.45;
+    precise float grit = gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(xz * 78.0) * 0.55 + gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(xz * 155.0) * 0.45;
     float macroUndul = (gs_urban_wet_asphalt_puddle_and_oil_slick_fbm2(xz * 4.2 + float2(7.3, -1.9)) - 0.5) * 0.009;
     float stonePeak = max(coarseH, medH * 1.12);
     float voidPit = (1.0 - max(coarseStone, medStone * 0.85)) * -0.0055;
@@ -262,7 +283,10 @@ float gs_urban_wet_asphalt_puddle_and_oil_slick_mapAsphalt(float3 p)
     float dEnv = gs_urban_wet_asphalt_puddle_and_oil_slick_sdBeveledBlock(p, gs_urban_wet_asphalt_puddle_and_oil_slick_BLOCK_HALF, gs_urban_wet_asphalt_puddle_and_oil_slick_BLOCK_BEVEL);
     if (dEnv > 0.08)
     {
-        return dEnv;
+        {
+            precise float precise_ret_ = dEnv;
+            return precise_ret_;
+        }
     }
     float2 edgeDist = gs_urban_wet_asphalt_puddle_and_oil_slick_BLOCK_HALF.xz - abs(p.xz);
     float insideTop = smoothstep(0.015, 0.095, min(edgeDist.x, edgeDist.y));
@@ -271,11 +295,14 @@ float gs_urban_wet_asphalt_puddle_and_oil_slick_mapAsphalt(float3 p)
     gs_urban_wet_asphalt_puddle_and_oil_slick_AsphaltMicro m = gs_urban_wet_asphalt_puddle_and_oil_slick_evalAsphaltMicro(p.xz);
     float topDisp = (-dep + m.height * (0.35 + 0.65 * insideTop)) * nearTop;
     float sideMask = (1.0 - smoothstep(0.29, 0.33, p.y)) * smoothstep(0.01, 0.04, p.y);
-    float sideChip = (gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(float2(p.x + p.z, p.y) * 42.0) - 0.5) * 0.0028 * sideMask;
+    precise float sideChip = (gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(float2(p.x + p.z, p.y) * 42.0) - 0.5) * 0.0028 * sideMask;
     float dTop = p.y - (gs_urban_wet_asphalt_puddle_and_oil_slick_BLOCK_TOP + topDisp);
     float dBlock = max(dEnv + sideChip, dTop);
     dBlock = max(dBlock, -p.y);
-    return dBlock * 0.82;
+    {
+        precise float precise_ret_ = dBlock * 0.82;
+        return precise_ret_;
+    }
 }
 
 // Mirror-flat rain puddle surface SDF (contained strictly inside block top rim)
@@ -636,9 +663,9 @@ void gs_urban_wet_asphalt_puddle_and_oil_slick_evalAsphaltMaterial(float3 p, flo
     gs_urban_wet_asphalt_puddle_and_oil_slick_AsphaltMicro m = gs_urban_wet_asphalt_puddle_and_oil_slick_evalAsphaltMicro(p.xz);
     float topMask = smoothstep(0.55, 0.85, N.y);
     float eps = 0.0025;
-    float g0 = gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(p.xz * 95.0) * 0.5 + gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(p.xz * 190.0) * 0.5;
-    float gx = gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2((p.xz + float2(eps, 0.0)) * 95.0) * 0.5 + gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2((p.xz + float2(eps, 0.0)) * 190.0) * 0.5;
-    float gz = gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2((p.xz + float2(0.0, eps)) * 95.0) * 0.5 + gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2((p.xz + float2(0.0, eps)) * 190.0) * 0.5;
+    precise float g0 = gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(p.xz * 95.0) * 0.5 + gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(p.xz * 190.0) * 0.5;
+    precise float gx = gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2((p.xz + float2(eps, 0.0)) * 95.0) * 0.5 + gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2((p.xz + float2(eps, 0.0)) * 190.0) * 0.5;
+    precise float gz = gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2((p.xz + float2(0.0, eps)) * 95.0) * 0.5 + gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2((p.xz + float2(0.0, eps)) * 190.0) * 0.5;
     float3 microBump = float3((g0 - gx) / eps, 0.0, (g0 - gz) / eps) * 0.011 * topMask;
     perturbedN = normalize(N + microBump);
     float3 dryBitumen = neutral ? ((float3)0.095) : float3(0.090, 0.094, 0.102);
@@ -665,7 +692,7 @@ void gs_urban_wet_asphalt_puddle_and_oil_slick_evalAsphaltMaterial(float3 p, flo
     float topRough = lerp(0.84, 0.30, wetness);
     topRough = lerp(topRough, 0.10 + 0.05 * (1.0 - m.stoneMask), fullWet);
     float3 topF0 = lerp(((float3)0.032), ((float3)0.048), fullWet);
-    float2 cutV = gs_urban_wet_asphalt_puddle_and_oil_slick_voronoi3D(p * 18.0 + float3(2.1, 0.7, -1.4));
+    precise float2 cutV = gs_urban_wet_asphalt_puddle_and_oil_slick_voronoi3D(p * 18.0 + float3(2.1, 0.7, -1.4));
     float cutPebble = smoothstep(0.05, 0.18, cutV.x);
     float3 cutBinder = neutral ? ((float3)0.068) : float3(0.064, 0.068, 0.074);
     float3 cutRock1 = neutral ? ((float3)0.185) : float3(0.175, 0.180, 0.188);
@@ -770,7 +797,7 @@ float3 gs_urban_wet_asphalt_puddle_and_oil_slick_shadeBench(float3 p, float3 V, 
 {
     float3 N = float3(0.0, 1.0, 0.0);
     float dist = length(p.xz);
-    float grain = gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(p.xz * 18.0) * 0.5 + gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(p.xz * 52.0) * 0.5;
+    precise float grain = gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(p.xz * 18.0) * 0.5 + gs_urban_wet_asphalt_puddle_and_oil_slick_vnoise2(p.xz * 52.0) * 0.5;
     float3 baseCol = L.neutral ? ((float3)0.24) : float3(0.23, 0.235, 0.245);
     baseCol *= 0.96 + 0.08 * grain;
     float vignette = smoothstep(5.5, 0.9, dist);
@@ -780,7 +807,10 @@ float3 gs_urban_wet_asphalt_puddle_and_oil_slick_shadeBench(float3 p, float3 V, 
     float dFoot = gs_urban_wet_asphalt_puddle_and_oil_slick_sdBox(p - float3(0.0, 0.0, 0.0), float3(gs_urban_wet_asphalt_puddle_and_oil_slick_BLOCK_HALF.x, 0.05, gs_urban_wet_asphalt_puddle_and_oil_slick_BLOCK_HALF.z));
     float contactAO = smoothstep(-0.02, 0.14, dFoot);
     ao *= lerp(0.28, 1.0, contactAO);
-    return gs_urban_wet_asphalt_puddle_and_oil_slick_shadePBR(p, N, V, baseCol, 0.62, ((float3)0.028), ao, L, lightMode, shadowKey);
+    {
+        precise float3 precise_ret_ = gs_urban_wet_asphalt_puddle_and_oil_slick_shadePBR(p, N, V, baseCol, 0.62, ((float3)0.028), ao, L, lightMode, shadowKey);
+        return precise_ret_;
+    }
 }
 
 // ----------------------------------------------------------------------------

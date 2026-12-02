@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/fungi_marine_07_sea_anemone_tentacle_crown"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/fungi_marine/07_sea_anemone_tentacle_crown.hlsl"
 
             float4 _Resolution;

@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/thermal_05_jacobs_ladder_plasma_arc"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/thermal/05_jacobs_ladder_plasma_arc.hlsl"
 
             float4 _Resolution;

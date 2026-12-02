@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/foams_08_oil_in_water_emulsion_droplets"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/foams/08_oil_in_water_emulsion_droplets.hlsl"
 
             float4 _Resolution;

@@ -35,26 +35,35 @@ float gs_fungi_marine_physarum_slime_mold_vein_network_hash21(float2 p)
 {
     p = frac(p * float2(123.34, 456.21));
     p += dot(p, p + 45.32);
-    return frac(p.x * p.y);
+    {
+        precise float precise_ret_ = frac(p.x * p.y);
+        return precise_ret_;
+    }
 }
 
 float2 gs_fungi_marine_physarum_slime_mold_vein_network_hash22(float2 p)
 {
-    float3 p3 = frac(p.xyx * float3(0.1031, 0.1030, 0.0973));
+    precise float3 p3 = frac(p.xyx * float3(0.1031, 0.1030, 0.0973));
     p3 += dot(p3, p3.yzx + 33.33);
-    return frac((p3.xx + p3.yz) * p3.zy);
+    {
+        precise float2 precise_ret_ = frac((p3.xx + p3.yz) * p3.zy);
+        return precise_ret_;
+    }
 }
 
 float gs_fungi_marine_physarum_slime_mold_vein_network_noise2(float2 p)
 {
     float2 i = floor(p);
-    float2 f = frac(p);
+    precise float2 f = frac(p);
     float2 u = f * f * (3.0 - 2.0 * f);
-    float a = gs_fungi_marine_physarum_slime_mold_vein_network_hash21(i);
-    float b = gs_fungi_marine_physarum_slime_mold_vein_network_hash21(i + float2(1.0, 0.0));
-    float c = gs_fungi_marine_physarum_slime_mold_vein_network_hash21(i + float2(0.0, 1.0));
-    float d = gs_fungi_marine_physarum_slime_mold_vein_network_hash21(i + float2(1.0, 1.0));
-    return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+    precise float a = gs_fungi_marine_physarum_slime_mold_vein_network_hash21(i);
+    precise float b = gs_fungi_marine_physarum_slime_mold_vein_network_hash21(i + float2(1.0, 0.0));
+    precise float c = gs_fungi_marine_physarum_slime_mold_vein_network_hash21(i + float2(0.0, 1.0));
+    precise float d = gs_fungi_marine_physarum_slime_mold_vein_network_hash21(i + float2(1.0, 1.0));
+    {
+        precise float precise_ret_ = lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+        return precise_ret_;
+    }
 }
 
 float gs_fungi_marine_physarum_slime_mold_vein_network_fbm2(float2 p)
@@ -68,7 +77,10 @@ float gs_fungi_marine_physarum_slime_mold_vein_network_fbm2(float2 p)
         p = mul(p, rot) * 2.03 + float2(17.1, 31.7);
         a *= 0.5;
     }
-    return v;
+    {
+        precise float precise_ret_ = v;
+        return precise_ret_;
+    }
 }
 
 float gs_fungi_marine_physarum_slime_mold_vein_network_fbm2Fine(float2 p)
@@ -82,7 +94,10 @@ float gs_fungi_marine_physarum_slime_mold_vein_network_fbm2Fine(float2 p)
         p = mul(p, rot) * 2.05 + float2(13.7, 29.3);
         a *= 0.5;
     }
-    return v;
+    {
+        precise float precise_ret_ = v;
+        return precise_ret_;
+    }
 }
 
 // --- Smooth Boolean Primitives ---
@@ -137,7 +152,7 @@ float2 gs_fungi_marine_physarum_slime_mold_vein_network_sdQuadCurve(float2 p, fl
 float2 gs_fungi_marine_physarum_slime_mold_vein_network_voronoiEdge(float2 x)
 {
     float2 n = floor(x);
-    float2 f = frac(x);
+    precise float2 f = frac(x);
     float2 mg = (float2)0;
     float2 mr = (float2)0;
     float md = 8.0;
@@ -147,7 +162,7 @@ float2 gs_fungi_marine_physarum_slime_mold_vein_network_voronoiEdge(float2 x)
         for (int i = -1; i <= 1; i++)
         {
             float2 g = float2(float(i), float(j));
-            float2 o = gs_fungi_marine_physarum_slime_mold_vein_network_hash22(n + g);
+            precise float2 o = gs_fungi_marine_physarum_slime_mold_vein_network_hash22(n + g);
             o = 0.14 + 0.72 * o;
             float2 r = g + o - f;
             float d = dot(r, r);
@@ -166,7 +181,7 @@ float2 gs_fungi_marine_physarum_slime_mold_vein_network_voronoiEdge(float2 x)
         for (int i = -1; i <= 1; i++)
         {
             float2 g = mg + float2(float(i), float(j));
-            float2 o = gs_fungi_marine_physarum_slime_mold_vein_network_hash22(n + g);
+            precise float2 o = gs_fungi_marine_physarum_slime_mold_vein_network_hash22(n + g);
             o = 0.14 + 0.72 * o;
             float2 r = g + o - f;
             if (dot(mr - r, mr - r) > 1e-5)
@@ -175,7 +190,10 @@ float2 gs_fungi_marine_physarum_slime_mold_vein_network_voronoiEdge(float2 x)
             }
         }
     }
-    return float2(md, id);
+    {
+        precise float2 precise_ret_ = float2(md, id);
+        return precise_ret_;
+    }
 }
 
 // ============================================================================
@@ -187,11 +205,14 @@ float gs_fungi_marine_physarum_slime_mold_vein_network_barkPlanSDF(float2 xz)
     float2 q = xz;
     q.y -= 0.04 * sin(q.x * 1.8 + 0.4);
     float edgeNoise = (gs_fungi_marine_physarum_slime_mold_vein_network_fbm2(xz * 2.6 + float2(3.1, 7.4)) - 0.5) * 0.11;
-    float chipNoise = (gs_fungi_marine_physarum_slime_mold_vein_network_noise2(xz * 8.5 + float2(1.2, 5.9)) - 0.5) * 0.025;
+    precise float chipNoise = (gs_fungi_marine_physarum_slime_mold_vein_network_noise2(xz * 8.5 + float2(1.2, 5.9)) - 0.5) * 0.025;
     float2 b = float2(1.02, 0.64);
     float2 d = abs(q) - b;
     float box = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - 0.08;
-    return box + edgeNoise + chipNoise;
+    {
+        precise float precise_ret_ = box + edgeNoise + chipNoise;
+        return precise_ret_;
+    }
 }
 
 // Smooth arched base height of the bark slab
@@ -355,11 +376,11 @@ gs_fungi_marine_physarum_slime_mold_vein_network_SlimeField gs_fungi_marine_phys
     dTrunk = gs_fungi_marine_physarum_slime_mold_vein_network_smax(dTrunk, dCol + 0.01, 0.03);
     float2 radialDir = normalize(xz - org + ((float2)1e-4));
     float2 flowWarp = wp + radialDir * (0.04 * sin(radOrg * 8.0)) + vWarp * 0.6;
-    float2 vMed = gs_fungi_marine_physarum_slime_mold_vein_network_voronoiEdge(flowWarp * 5.6 + float2(2.1, 4.7));
+    precise float2 vMed = gs_fungi_marine_physarum_slime_mold_vein_network_voronoiEdge(flowWarp * 5.6 + float2(2.1, 4.7));
     float medWidth = lerp(0.0125, 0.0072, clamp(radOrg * 0.72, 0.0, 1.0)) * (0.93 + 0.14 * pulse);
     float dMed = vMed.x / 5.6 - medWidth;
     dMed = gs_fungi_marine_physarum_slime_mold_vein_network_smax(dMed, dCol + 0.015, 0.025);
-    float2 vFine = gs_fungi_marine_physarum_slime_mold_vein_network_voronoiEdge(flowWarp * 11.8 + float2(8.3, 1.9));
+    precise float2 vFine = gs_fungi_marine_physarum_slime_mold_vein_network_voronoiEdge(flowWarp * 11.8 + float2(8.3, 1.9));
     float fineZone = smoothstep(0.18, 0.65, radOrg) * smoothstep(0.02, -0.18, dCol);
     float fineWidth = lerp(0.0042, 0.0068, fineZone) * (0.95 + 0.10 * pulse);
     float dFine = vFine.x / 11.8 - fineWidth;
@@ -622,7 +643,7 @@ float3 gs_fungi_marine_physarum_slime_mold_vein_network_shade(float3 p, float3 r
     float3 col = ((float3)0.0);
     if (isBench)
     {
-        float grain = gs_fungi_marine_physarum_slime_mold_vein_network_fbm2(p.xz * 7.5) * 0.035 + gs_fungi_marine_physarum_slime_mold_vein_network_noise2(p.xz * 32.0) * 0.012;
+        precise float grain = gs_fungi_marine_physarum_slime_mold_vein_network_fbm2(p.xz * 7.5) * 0.035 + gs_fungi_marine_physarum_slime_mold_vein_network_noise2(p.xz * 32.0) * 0.012;
         float3 benchCol = float3(0.175, 0.180, 0.192) + grain - 0.02;
         float pool = exp(-dot(p.xz, p.xz) * 0.14);
         benchCol *= lerp(0.62, 1.12, pool);
@@ -630,7 +651,7 @@ float3 gs_fungi_marine_physarum_slime_mold_vein_network_shade(float3 p, float3 r
         {
             benchCol = ((float3)gs_fungi_marine_physarum_slime_mold_vein_network_luma(benchCol));
         }
-        float rough = 0.48 + 0.12 * gs_fungi_marine_physarum_slime_mold_vein_network_noise2(p.xz * 9.0);
+        precise float rough = 0.48 + 0.12 * gs_fungi_marine_physarum_slime_mold_vein_network_noise2(p.xz * 9.0);
         float3 f0 = ((float3)0.035);
         col += gs_fungi_marine_physarum_slime_mold_vein_network_evalBRDF(N, V, keyDir, benchCol, rough, f0, 0.0) * keyCol * shKey;
         col += gs_fungi_marine_physarum_slime_mold_vein_network_evalBRDF(N, V, fillDir, benchCol, rough, f0, 0.0) * fillCol * (0.4 + 0.6 * ao);
@@ -717,7 +738,10 @@ float3 gs_fungi_marine_physarum_slime_mold_vein_network_shade(float3 p, float3 r
     float fog = 1.0 - exp(-max(t - 5.8, 0.0) * 0.16);
     float3 bgCol = gs_fungi_marine_physarum_slime_mold_vein_network_studioEnv(rd, gs_fungi_marine_physarum_slime_mold_vein_network_uLightMode) * 0.48;
     col = lerp(col, bgCol, clamp(fog, 0.0, 0.85));
-    return col;
+    {
+        precise float3 precise_ret_ = col;
+        return precise_ret_;
+    }
 }
 
 // ============================================================================

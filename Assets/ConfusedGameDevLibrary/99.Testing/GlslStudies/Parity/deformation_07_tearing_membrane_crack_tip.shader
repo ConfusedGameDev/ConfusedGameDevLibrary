@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/deformation_07_tearing_membrane_crack_tip"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/deformation/07_tearing_membrane_crack_tip.hlsl"
 
             float4 _Resolution;

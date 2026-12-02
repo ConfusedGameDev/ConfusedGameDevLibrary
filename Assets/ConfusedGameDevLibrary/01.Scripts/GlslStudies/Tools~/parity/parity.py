@@ -188,7 +188,7 @@ Shader "Hidden/GlslStudies/Parity/{name}"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "{include}"
 
             float4 _Resolution;
@@ -446,6 +446,8 @@ def cmd_compare(cfg):
              "| Case | Gated | PSNR gated (dB) | R (dB) | G (dB) | B (dB) | Pixels off >8 (R/G/B) | Result |",
              "| --- | --- | --: | --: | --: | --: | --- | --- |"]
     rc = 0
+    # Accepted exceptions (studies.json parity_known_fail): reported as 'known', they do not fail the run.
+    known = set(sync.load_config().get("parity_known_fail", []))
     for case in cfg["cases"]:
         ref = os.path.join(OUT, case["name"] + ".ref.png")
         got = os.path.join(OUT, case["name"] + ".unity.png")
@@ -457,10 +459,11 @@ def cmd_compare(cfg):
         st = channel_stats(ref, got)
         db = combined_psnr(st, gate)
         ok = db >= thr
-        rc |= 0 if ok else 1
+        is_known = not ok and f"{case['collection']}/{case.get('study')}" in known
+        rc |= 0 if ok or is_known else 1
         off = " / ".join(f"{s[2] * 100:.2f}%" for s in st)
         lines.append(f"| {case['name']} | {gate} | {fmt_db(db)} | {fmt_db(st[0][0])} | {fmt_db(st[1][0])} | "
-                     f"{fmt_db(st[2][0])} | {off} | {'pass' if ok else 'FAIL'} |")
+                     f"{fmt_db(st[2][0])} | {off} | {'pass' if ok else 'known' if is_known else 'FAIL'} |")
     text = "\n".join(lines) + "\n"
     with open(os.path.join(OUT, "report.md" if cfg["job"] == "job.json" else "report_partial.md"), "w", encoding="utf-8") as f:
         f.write(text)

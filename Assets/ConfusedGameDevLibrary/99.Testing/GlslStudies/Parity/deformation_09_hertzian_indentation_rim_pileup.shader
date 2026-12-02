@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/deformation_09_hertzian_indentation_rim_pileup
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/deformation/09_hertzian_indentation_rim_pileup.hlsl"
 
             float4 _Resolution;

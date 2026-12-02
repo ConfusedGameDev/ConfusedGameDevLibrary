@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/food_06_espresso_crema_and_latte_art"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/food/06_espresso_crema_and_latte_art.hlsl"
 
             float4 _Resolution;

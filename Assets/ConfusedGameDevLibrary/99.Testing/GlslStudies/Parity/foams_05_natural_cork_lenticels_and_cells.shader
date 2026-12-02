@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/foams_05_natural_cork_lenticels_and_cells"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/foams/05_natural_cork_lenticels_and_cells.hlsl"
 
             float4 _Resolution;

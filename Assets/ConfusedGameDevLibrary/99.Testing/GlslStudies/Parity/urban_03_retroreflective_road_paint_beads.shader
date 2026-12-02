@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/urban_03_retroreflective_road_paint_beads"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/urban/03_retroreflective_road_paint_beads.hlsl"
 
             float4 _Resolution;

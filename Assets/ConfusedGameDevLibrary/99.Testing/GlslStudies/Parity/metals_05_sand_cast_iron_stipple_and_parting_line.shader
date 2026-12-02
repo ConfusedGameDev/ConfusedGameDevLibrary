@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/metals_05_sand_cast_iron_stipple_and_parting_l
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/metals/05_sand_cast_iron_stipple_and_parting_line.hlsl"
 
             float4 _Resolution;

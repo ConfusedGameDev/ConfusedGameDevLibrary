@@ -39,37 +39,46 @@ float gs_foams_volcanic_pumice_vesicles_hash13(float3 p3)
 {
     p3 = frac(p3 * 0.1031);
     p3 += dot(p3, p3.zyx + 31.32);
-    return frac((p3.x + p3.y) * p3.z);
+    {
+        precise float precise_ret_ = frac((p3.x + p3.y) * p3.z);
+        return precise_ret_;
+    }
 }
 
 float3 gs_foams_volcanic_pumice_vesicles_hash33(float3 p3)
 {
     p3 = frac(p3 * float3(0.1031, 0.1030, 0.0973));
     p3 += dot(p3, p3.yxz + 33.33);
-    return frac((p3.xxy + p3.yxx) * p3.zyx);
+    {
+        precise float3 precise_ret_ = frac((p3.xxy + p3.yxx) * p3.zyx);
+        return precise_ret_;
+    }
 }
 
 // --- Smooth 3D value noise & fBm ---
 float gs_foams_volcanic_pumice_vesicles_vnoise(float3 p)
 {
     float3 i = floor(p);
-    float3 f = frac(p);
+    precise float3 f = frac(p);
     float3 u = f * f * (3.0 - 2.0 * f);
-    float n000 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(0.0, 0.0, 0.0));
-    float n100 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(1.0, 0.0, 0.0));
-    float n010 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(0.0, 1.0, 0.0));
-    float n110 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(1.0, 1.0, 0.0));
-    float n001 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(0.0, 0.0, 1.0));
-    float n101 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(1.0, 0.0, 1.0));
-    float n011 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(0.0, 1.0, 1.0));
-    float n111 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(1.0, 1.0, 1.0));
+    precise float n000 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(0.0, 0.0, 0.0));
+    precise float n100 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(1.0, 0.0, 0.0));
+    precise float n010 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(0.0, 1.0, 0.0));
+    precise float n110 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(1.0, 1.0, 0.0));
+    precise float n001 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(0.0, 0.0, 1.0));
+    precise float n101 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(1.0, 0.0, 1.0));
+    precise float n011 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(0.0, 1.0, 1.0));
+    precise float n111 = gs_foams_volcanic_pumice_vesicles_hash13(i + float3(1.0, 1.0, 1.0));
     float nx00 = lerp(n000, n100, u.x);
     float nx10 = lerp(n010, n110, u.x);
     float nx01 = lerp(n001, n101, u.x);
     float nx11 = lerp(n011, n111, u.x);
     float nxy0 = lerp(nx00, nx10, u.y);
     float nxy1 = lerp(nx01, nx11, u.y);
-    return lerp(nxy0, nxy1, u.z);
+    {
+        precise float precise_ret_ = lerp(nxy0, nxy1, u.z);
+        return precise_ret_;
+    }
 }
 
 float gs_foams_volcanic_pumice_vesicles_fbm3(float3 p)
@@ -83,7 +92,10 @@ float gs_foams_volcanic_pumice_vesicles_fbm3(float3 p)
         p = mul(p, rot) * 2.04 + float3(13.7, 7.1, 19.3);
         a *= 0.5;
     }
-    return v;
+    {
+        precise float precise_ret_ = v;
+        return precise_ret_;
+    }
 }
 
 float gs_foams_volcanic_pumice_vesicles_fbm4(float3 p)
@@ -97,7 +109,10 @@ float gs_foams_volcanic_pumice_vesicles_fbm4(float3 p)
         p = mul(p, rot) * 2.03 + float3(11.3, 5.7, 17.9);
         a *= 0.5;
     }
-    return v;
+    {
+        precise float precise_ret_ = v;
+        return precise_ret_;
+    }
 }
 
 // --- Smooth boolean operators ---
@@ -139,14 +154,14 @@ float2 gs_foams_volcanic_pumice_vesicles_vesicleLayer(float3 p, float density, f
             for (int x = 0; x <= 1; x++)
             {
                 float3 cell = base + float3(float(x), float(y), float(z));
-                float3 h = gs_foams_volcanic_pumice_vesicles_hash33(cell + seedOffset);
-                float occ = gs_foams_volcanic_pumice_vesicles_hash13(cell * 1.73 + seedOffset + 4.19);
+                precise float3 h = gs_foams_volcanic_pumice_vesicles_hash33(cell + seedOffset);
+                precise float occ = gs_foams_volcanic_pumice_vesicles_hash13(cell * 1.73 + seedOffset + 4.19);
                 if (occ > density)
                 {
                     continue;
                 }
                 float3 center = cell + lerp(((float3)0.20), ((float3)0.80), h);
-                float rad = lerp(rMin, rMax, frac(h.x * 7.13 + h.z * 3.71));
+                precise float rad = lerp(rMin, rMax, frac(h.x * 7.13 + h.z * 3.71));
                 float d = length(p - center) - rad;
                 if (d < d1)
                 {
@@ -163,7 +178,10 @@ float2 gs_foams_volcanic_pumice_vesicles_vesicleLayer(float3 p, float density, f
             }
         }
     }
-    return float2(d1, d2);
+    {
+        precise float2 precise_ret_ = float2(d1, d2);
+        return precise_ret_;
+    }
 }
 
 // --- Angular fractured pumice outer hull (before vesicle carving) ---
@@ -171,7 +189,7 @@ float gs_foams_volcanic_pumice_vesicles_mapRockHull(float3 p)
 {
     float3 q = p - float3(0.0, 0.58, 0.0);
     float nLow = gs_foams_volcanic_pumice_vesicles_fbm3(q * 1.75 + float3(2.4, 1.1, 3.7)) - 0.5;
-    float nRidge = abs(gs_foams_volcanic_pumice_vesicles_vnoise(q * 3.8 + float3(5.2, 2.9, 1.4)) - 0.5);
+    precise float nRidge = abs(gs_foams_volcanic_pumice_vesicles_vnoise(q * 3.8 + float3(5.2, 2.9, 1.4)) - 0.5);
     float disp = nLow * 0.145 + (0.25 - nRidge) * 0.045;
     float d = -1e5;
     d = gs_foams_volcanic_pumice_vesicles_smax(d, dot(q, normalize(float3(0.00, 0.96, 0.28))) - 0.54, 0.055);
@@ -186,9 +204,12 @@ float gs_foams_volcanic_pumice_vesicles_mapRockHull(float3 p)
     d = gs_foams_volcanic_pumice_vesicles_smax(d, dot(q, normalize(float3(0.58, -0.68, 0.44))) - 0.56, 0.050);
     d = gs_foams_volcanic_pumice_vesicles_smax(d, dot(q, normalize(float3(-0.55, -0.72, -0.42))) - 0.56, 0.050);
     d += disp;
-    float basePlane = -p.y + 0.002 + 0.008 * gs_foams_volcanic_pumice_vesicles_vnoise(p * 7.0);
+    precise float basePlane = -p.y + 0.002 + 0.008 * gs_foams_volcanic_pumice_vesicles_vnoise(p * 7.0);
     d = gs_foams_volcanic_pumice_vesicles_smax(d, basePlane, 0.022);
-    return d;
+    {
+        precise float precise_ret_ = d;
+        return precise_ret_;
+    }
 }
 
 // --- Geological cross-section slice plane controlled by uOpen (0..1) ---
@@ -197,12 +218,18 @@ float gs_foams_volcanic_pumice_vesicles_mapSlicePlane(float3 p)
     float openAmt = clamp(gs_foams_volcanic_pumice_vesicles_uOpen, 0.0, 1.0);
     if (openAmt <= 0.0001)
     {
-        return -10.0;
+        {
+            precise float precise_ret_ = -10.0;
+            return precise_ret_;
+        }
     }
     float3 nSlice = normalize(float3(0.28, 0.18, 0.943));
     float offset = lerp(0.84, -0.06, openAmt);
-    float microSaw = (gs_foams_volcanic_pumice_vesicles_vnoise(p * 18.0) - 0.5) * 0.003;
-    return dot(p - float3(0.0, 0.56, 0.0), nSlice) - offset + microSaw;
+    precise float microSaw = (gs_foams_volcanic_pumice_vesicles_vnoise(p * 18.0) - 0.5) * 0.003;
+    {
+        precise float precise_ret_ = dot(p - float3(0.0, 0.56, 0.0), nSlice) - offset + microSaw;
+        return precise_ret_;
+    }
 }
 
 // --- Multi-scale directional stretched vesicle cavity SDF ---
@@ -211,17 +238,20 @@ float gs_foams_volcanic_pumice_vesicles_mapVesicles(float3 p)
 {
     float3 q = gs_foams_volcanic_pumice_vesicles_toFlowSpace(p);
     float3 s1 = float3(2.25, 4.95, 4.95);
-    float2 v1 = gs_foams_volcanic_pumice_vesicles_vesicleLayer(q * s1, 0.68, 0.24, 0.44, float3(1.3, 4.7, 9.1));
+    precise float2 v1 = gs_foams_volcanic_pumice_vesicles_vesicleLayer(q * s1, 0.68, 0.24, 0.44, float3(1.3, 4.7, 9.1));
     float d1 = v1.x / 4.95;
     float3 s2 = float3(5.6, 10.4, 10.4);
-    float2 v2 = gs_foams_volcanic_pumice_vesicles_vesicleLayer(q * s2, 0.82, 0.22, 0.41, float3(21.7, 13.2, 5.9));
+    precise float2 v2 = gs_foams_volcanic_pumice_vesicles_vesicleLayer(q * s2, 0.82, 0.22, 0.41, float3(21.7, 13.2, 5.9));
     float d2 = v2.x / 10.4;
     float3 s3 = float3(14.5, 21.0, 21.0);
-    float2 v3 = gs_foams_volcanic_pumice_vesicles_vesicleLayer(q * s3, 0.86, 0.20, 0.37, float3(47.1, 31.8, 19.4));
+    precise float2 v3 = gs_foams_volcanic_pumice_vesicles_vesicleLayer(q * s3, 0.86, 0.20, 0.37, float3(47.1, 31.8, 19.4));
     float d3 = v3.x / 21.0;
     float dCav = gs_foams_volcanic_pumice_vesicles_smin(d1, d2, 0.008);
     dCav = gs_foams_volcanic_pumice_vesicles_smin(dCav, d3, 0.0035);
-    return dCav;
+    {
+        precise float precise_ret_ = dCav;
+        return precise_ret_;
+    }
 }
 
 // --- Complete hero pumice SDF ---
@@ -416,8 +446,8 @@ void gs_foams_volcanic_pumice_vesicles_inspectPumicePoint(float3 p, out float ca
     cavityDepth = clamp(-dBody / 0.16, 0.0, 1.0);
     cutMask = gs_foams_volcanic_pumice_vesicles_uOpen > 0.001 ? smoothstep(0.025, 0.002, abs(dSlice)) * step(dHull, 0.01) : 0.0;
     float3 q = gs_foams_volcanic_pumice_vesicles_toFlowSpace(p);
-    float2 v1 = gs_foams_volcanic_pumice_vesicles_vesicleLayer(q * float3(2.25, 4.95, 4.95), 0.68, 0.24, 0.44, float3(1.3, 4.7, 9.1));
-    float2 v2 = gs_foams_volcanic_pumice_vesicles_vesicleLayer(q * float3(5.6, 10.4, 10.4), 0.82, 0.22, 0.41, float3(21.7, 13.2, 5.9));
+    precise float2 v1 = gs_foams_volcanic_pumice_vesicles_vesicleLayer(q * float3(2.25, 4.95, 4.95), 0.68, 0.24, 0.44, float3(1.3, 4.7, 9.1));
+    precise float2 v2 = gs_foams_volcanic_pumice_vesicles_vesicleLayer(q * float3(5.6, 10.4, 10.4), 0.82, 0.22, 0.41, float3(21.7, 13.2, 5.9));
     float sep1 = smoothstep(0.28, 0.02, abs(v1.y - v1.x));
     float sep2 = smoothstep(0.32, 0.03, abs(v2.y - v2.x));
     septumMask = clamp(max(sep1, sep2 * 0.85), 0.0, 1.0);
@@ -566,13 +596,13 @@ void gs_foams_volcanic_pumice_vesicles_main()
         if (isBench)
         {
             float grain = gs_foams_volcanic_pumice_vesicles_fbm4(p * 11.5);
-            float microGrain = gs_foams_volcanic_pumice_vesicles_vnoise(p * 52.0);
+            precise float microGrain = gs_foams_volcanic_pumice_vesicles_vnoise(p * 52.0);
             float radial = exp(-dot(p.xz, p.xz) * 0.14);
             float3 benchAlbedo = float3(0.044, 0.046, 0.050) * (0.86 + 0.28 * grain) * (0.94 + 0.12 * microGrain);
             benchAlbedo *= lerp(0.65, 1.08, radial);
             float benchRough = lerp(0.52, 0.68, grain);
             float3 F0_g = ((float3)0.035);
-            float3 Nb = normalize(N + float3(gs_foams_volcanic_pumice_vesicles_vnoise(p * 38.0) - 0.5, 0.0, gs_foams_volcanic_pumice_vesicles_vnoise(p * 38.0 + 7.1) - 0.5) * 0.035);
+            precise float3 Nb = normalize(N + float3(gs_foams_volcanic_pumice_vesicles_vnoise(p * 38.0) - 0.5, 0.0, gs_foams_volcanic_pumice_vesicles_vnoise(p * 38.0 + 7.1) - 0.5) * 0.035);
             col = ((float3)0.0);
             col += gs_foams_volcanic_pumice_vesicles_shadePBR(Nb, V, L1_g, C1_g, benchAlbedo, benchRough, F0_g, sh1);
             col += gs_foams_volcanic_pumice_vesicles_shadePBR(Nb, V, L2_g, C2_g, benchAlbedo, benchRough, F0_g, 0.85);
@@ -597,7 +627,7 @@ void gs_foams_volcanic_pumice_vesicles_main()
             float3 Np = gs_foams_volcanic_pumice_vesicles_perturbPumiceNormal(p, N, cavityDepth);
             float band = gs_foams_volcanic_pumice_vesicles_fbm3(float3(qFlow.x * 1.4, qFlow.y * 5.8, qFlow.z * 5.8));
             float fineVar = gs_foams_volcanic_pumice_vesicles_fbm4(qFlow * 16.0);
-            float speck = smoothstep(0.86, 0.94, gs_foams_volcanic_pumice_vesicles_vnoise(qFlow * 42.0));
+            precise float speck = smoothstep(0.86, 0.94, gs_foams_volcanic_pumice_vesicles_vnoise(qFlow * 42.0));
             float3 creamGlass = float3(0.79, 0.76, 0.70);
             float3 ashGray = float3(0.58, 0.57, 0.54);
             float3 paleRim = float3(0.86, 0.84, 0.79);
@@ -616,7 +646,7 @@ void gs_foams_volcanic_pumice_vesicles_main()
             col += gs_foams_volcanic_pumice_vesicles_shadePBR(Np, V, L1_g, C1_g, albedo, baseRough, F0_g, sh1);
             col += gs_foams_volcanic_pumice_vesicles_shadePBR(Np, V, L2_g, C2_g, albedo, baseRough, F0_g, 0.82);
             col += gs_foams_volcanic_pumice_vesicles_shadePBR(Np, V, L3_g, C3_g, albedo, baseRough, F0_g, sh3);
-            float sparkleNoise = gs_foams_volcanic_pumice_vesicles_vnoise(qFlow * 78.0 + Np * 2.4);
+            precise float sparkleNoise = gs_foams_volcanic_pumice_vesicles_vnoise(qFlow * 78.0 + Np * 2.4);
             float glintMask = smoothstep(0.68, 0.92, sparkleNoise) * (0.35 + 0.65 * rimMask) * (1.0 - cavityDepth * 0.65);
             float3 H1_g = normalize(V + L1_g);
             float3 H3_g = normalize(V + L3_g);

@@ -1306,6 +1306,20 @@ class Transpiler:
         self.cur_func = None
 
     # ------------------------------------------------------------------ scene hooks (Tier C)
+    def _ray_scales(self, node, rd_name, out=None):
+        """{name: count} of plain variables multiplied with `rd_name` (rd * x or x * rd) anywhere inside."""
+        out = {} if out is None else out
+        if isinstance(node, Binary) and node.op == "*":
+            for a, b in ((node.a, node.b), (node.b, node.a)):
+                if isinstance(a, Ident) and a.name == rd_name and isinstance(b, Ident):
+                    out[b.name] = out.get(b.name, 0) + 1
+        if isinstance(node, Node):
+            for v in vars(node).values():
+                for x in (v if isinstance(v, (list, tuple)) else [v]):
+                    if isinstance(x, Node):
+                        self._ray_scales(x, rd_name, out)
+        return out
+
     def _assigns(self, node, name):
         """True if `node` declares-with-initialiser or assigns the plain variable `name` anywhere inside."""
         if isinstance(node, VarDecl):
@@ -1368,7 +1382,13 @@ class Transpiler:
                 inject_at = max(first.values())
             else:
                 ray = False
-        has_t = ray and top.get("t") == FLOAT and not self._has_return(fd.body)
+        # The hit distance is the float that scales the ray direction (`ro + rd * dist`). Studies that march in
+        # a helper (`t = march(ro, rd)`) show no such product, so fall back to a float named `t`. A plain `t` is
+        # not trusted when another float scales rd: Deep Water Swell uses `t` for time and `dist` for distance.
+        scales = self._ray_scales(fd.body, rd_name) if ray else {}
+        cands = sorted((n for n in scales if top.get(n) == FLOAT), key=lambda n: (-scales[n], n))
+        t_name = cands[0] if cands else ("t" if top.get("t") == FLOAT else None)
+        has_t = ray and t_name is not None and not self._has_return(fd.body)
         depth = has_t and (top.get("hit") == BOOL or top.get("tMax") == FLOAT)
         self.scene = {"ray": ray, "depth": depth}
         if ray:
@@ -1390,11 +1410,11 @@ class Transpiler:
                 self.emit(f"    {rd} = {p}gsRd;")
                 self.emit("}")
         if depth:
-            self.emit(f"{p}gsT = {self.lookup_var('t').hname};")
+            self.emit(f"{p}gsT = {self.lookup_var(t_name).hname};")
             if top.get("hit") == BOOL:
                 self.emit(f"{p}gsHit = {self.lookup_var('hit').hname};")
             else:
-                self.emit(f"{p}gsHit = {self.lookup_var('t').hname} < {self.lookup_var('tMax').hname};")
+                self.emit(f"{p}gsHit = {self.lookup_var(t_name).hname} < {self.lookup_var('tMax').hname};")
         self.indent -= 1
         self.emit("}")
 

@@ -186,6 +186,120 @@ def provider_node(graph_name, role, hlsl, func, x, y, values=None):
     return node, slots, slot_ids
 
 
+def sg_guid(*parts):
+    h = oid("guid", *parts)
+    return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:]}"
+
+
+# Reference names Unity or URP already declare; a property with one of these would clash.
+RESERVED_REFS = {"_Time", "_SinTime", "_CosTime", "_DeltaTime", "_ScreenParams", "_MainTex", "_Color",
+                 "_Smoothness", "_Metallic", "_BaseColor", "_BaseMap", "_Cutoff", "_Surface", "_Blend"}
+
+
+def display_of(hint, pname):
+    m = re.search(r"<sg:DisplayName>(.*?)</sg:DisplayName>", hint)
+    return m.group(1).strip() if m else pname[:1].upper() + pname[1:]
+
+
+def range_of(hint):
+    m = re.search(r"<sg:Range>\s*([-\d.eE+]+)\s*,\s*([-\d.eE+]+)\s*</sg:Range>", hint)
+    return (float(m.group(1)), float(m.group(2))) if m else None
+
+
+def make_property(graph_name, key, display, ref, ty, value, rng=None):
+    """A material property (Blackboard entry) of Shader Graph type float/float2/float3/float4."""
+    prop = {"m_SGVersion": 1, "m_ObjectId": oid(graph_name, "prop", key),
+            "m_Guid": {"m_GuidSerialized": sg_guid(graph_name, key)},
+            "promotedFromAssetID": "", "promotedFromCategoryName": "", "promotedOrdering": -1,
+            "m_Name": display, "m_DefaultRefNameVersion": 1, "m_RefNameGeneratedByDisplayName": display,
+            "m_DefaultReferenceName": "_" + re.sub(r"[^A-Za-z0-9]+", "_", display).strip("_"),
+            "m_OverrideReferenceName": ref, "m_GeneratePropertyBlock": True, "m_UseCustomSlotLabel": False,
+            "m_CustomSlotLabel": "", "m_DismissedVersion": 0, "m_Precision": 0, "overrideHLSLDeclaration": False,
+            "hlslDeclarationOverride": 0, "hideConnector": False, "m_Hidden": False, "m_PerRendererData": False,
+            "m_customAttributes": []}
+    if ty == "float":
+        prop.update({"m_Type": "UnityEditor.ShaderGraph.Internal.Vector1ShaderProperty", "m_Value": value,
+                     "m_FloatType": 1 if rng else 0, "m_LiteralFloatMode": False,
+                     "m_RangeValues": {"x": rng[0], "y": rng[1]} if rng else {"x": 0.0, "y": 1.0},
+                     "m_SliderType": 0, "m_SliderPower": 3.0, "m_EnumType": 0, "m_CSharpEnumString": "",
+                     "m_EnumNames": ["Default"], "m_EnumValues": [0]})
+    else:
+        n = int(ty[-1])
+        prop.update({"m_Type": f"UnityEditor.ShaderGraph.Internal.Vector{n}ShaderProperty",
+                     "m_Value": dict(zip("xyzw", (list(value) + [0.0] * 4)[:4]))})
+    return prop
+
+
+def property_node(graph_name, key, prop, ty, x, y):
+    """A Property node that reads `prop`; its one output slot has id 0."""
+    node_id = oid(graph_name, "propnode", key)
+    n = 1 if ty == "float" else int(ty[-1])
+    slot = {"m_SGVersion": 0, "m_ObjectId": oid(node_id, "out"), "m_Id": 0, "m_DisplayName": prop["m_Name"],
+            "m_SlotType": 1, "m_Hidden": False, "m_HideConnector": False, "m_ShaderOutputName": "Out",
+            "m_StageCapability": 3, "m_CustomBinding": "", "m_Labels": []}
+    if n == 1:
+        slot.update({"m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot", "m_Value": 0.0, "m_DefaultValue": 0.0,
+                     "m_LiteralMode": False})
+    else:
+        zero = dict(zip("xyzw", [0.0] * n))
+        slot.update({"m_Type": f"UnityEditor.ShaderGraph.Vector{n}MaterialSlot", "m_Value": zero,
+                     "m_DefaultValue": zero})
+    node = {"m_SGVersion": 0, "m_Type": "UnityEditor.ShaderGraph.PropertyNode", "m_ObjectId": node_id,
+            "m_Group": {"m_Id": ""}, "m_Name": "Property",
+            "m_DrawState": {"m_Expanded": True, "m_Position": {"serializedVersion": "2", "x": x, "y": y,
+                                                                "width": 0.0, "height": 0.0}},
+            "m_Slots": [{"m_Id": slot["m_ObjectId"]}], "synonyms": [], "m_Precision": 0,
+            "m_PreviewExpanded": True, "m_DismissedVersion": 0, "m_PreviewMode": 0,
+            "m_CustomColors": {"m_SerializableColors": []}, "m_Property": {"m_Id": prop["m_ObjectId"]}}
+    return node, slot
+
+
+def expose_inputs(name, sample, slot_maps, blocks, by_id):
+    """Material properties for the study node's inputs and the unwired Smoothness/Metallic blocks, so each
+    material can be tuned in the Inspector. Skips uv (mesh UV0) and static bools (compile-time switches).
+    Returns (objects, edges, property ids)."""
+    hlsl, func = sample["nodes"]["study"]
+    _, _, params = parse_function(hlsl, func)
+    values = sample.get("values", {}).get("study", {})
+    node_id, ids = slot_maps["study"]
+    objs, edges, props, used = [], [], [], set()
+    y = -200.0
+
+    def add(key, display, ref, ty, value, rng, dst_node, dst_slot):
+        nonlocal y
+        if display in used:
+            display = f"{display} ({key})"
+        used.add(display)
+        prop = make_property(name, key, display, ref, ty, value, rng)
+        node, slot = property_node(name, key, prop, ty, -1750.0, y)
+        y += 44.0
+        objs.extend([prop, node, slot])
+        props.append(prop["m_ObjectId"])
+        edges.append({"m_OutputSlot": {"m_Node": {"m_Id": node["m_ObjectId"]}, "m_SlotId": 0},
+                      "m_InputSlot": {"m_Node": {"m_Id": dst_node}, "m_SlotId": dst_slot}})
+
+    for qual, ty, pname, hint in params:
+        if qual == "out" or ty == "bool" or "<UV" in hint or ty not in ("float", "float2", "float3", "float4"):
+            continue
+        n = 1 if ty == "float" else int(ty[-1])
+        v = values.get(pname, default_of(hint, n))
+        if isinstance(v, dict):
+            v = [v.get(c, 0.0) for c in "xyzw"][:n]
+        v = (v if isinstance(v, list) else [v])[:n] if n > 1 else (v[0] if isinstance(v, list) else float(v))
+        ref = "_" + pname[:1].upper() + pname[1:]
+        add(pname, display_of(hint, pname), ref + "_" if ref in RESERVED_REFS else ref, ty, v, range_of(hint),
+            node_id, ids[(pname, "in")])
+
+    wired = {dst[6:] for _, _, dst, _ in sample["wires"] if dst.startswith("block:")}
+    for bname in ("Smoothness", "Metallic"):
+        if bname in wired or bname not in blocks:
+            continue
+        b = blocks[bname]
+        v = by_id[b["m_Slots"][0]["m_Id"]]["m_Value"]
+        add("block_" + bname, bname, "_GS" + bname, "float", float(v), (0.0, 1.0), b["m_ObjectId"], 0)
+    return objs, edges, props
+
+
 def load_template(path):
     txt = open(path, encoding="utf-8").read()
     return [json.loads(c) for c in re.split(r"\n\n(?=\{)", txt.strip())]
@@ -254,6 +368,14 @@ def build(sample, template):
             in_slot = d_ids[(dp, "in")]
         edges.append({"m_OutputSlot": {"m_Node": {"m_Id": s_node}, "m_SlotId": out_slot},
                       "m_InputSlot": {"m_Node": {"m_Id": d_node}, "m_SlotId": in_slot}})
+    prop_objs, prop_edges, prop_ids = expose_inputs(name, sample, slot_maps, blocks, by_id)
+    new_objs.extend(prop_objs)
+    edges.extend(prop_edges)
+    graph["m_Nodes"].extend({"m_Id": o["m_ObjectId"]} for o in prop_objs if o["m_Type"].endswith(".PropertyNode"))
+    graph["m_Properties"] = [{"m_Id": i} for i in prop_ids]
+    for o in objs:
+        if o["m_Type"].endswith(".CategoryData"):
+            o["m_ChildObjectList"] = [{"m_Id": i} for i in prop_ids]
     graph["m_Edges"] = edges
 
     all_objs = objs + new_objs

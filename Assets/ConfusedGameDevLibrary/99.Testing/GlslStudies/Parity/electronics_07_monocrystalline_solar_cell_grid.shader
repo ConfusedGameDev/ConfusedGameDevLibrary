@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/electronics_07_monocrystalline_solar_cell_grid
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/electronics/07_monocrystalline_solar_cell_grid.hlsl"
 
             float4 _Resolution;

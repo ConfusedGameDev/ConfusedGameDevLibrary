@@ -54,7 +54,9 @@ Shader "GLSL Studies/Scenes/{coll_title}/{name}"
         HLSLINCLUDE
         #pragma target 4.5
         // DXC compiles a whole inlined study in seconds where FXC takes minutes. Unity offers it on Direct3D 12 only.
-        #pragma use_dxc d3d12
+        // The platform is "d3d11": Unity 6.5 has one shader platform for Direct3D 11 and 12. "d3d12" and "dx12" are
+        // rejected as unknown platforms and the pragma is dropped, so FXC compiles the shader.
+        #pragma use_dxc d3d11
 {no_fxc}        #pragma shader_feature_local _GSQUALITY_LOW _GSQUALITY_MEDIUM _GSQUALITY_HIGH
         #pragma multi_compile_instancing
 

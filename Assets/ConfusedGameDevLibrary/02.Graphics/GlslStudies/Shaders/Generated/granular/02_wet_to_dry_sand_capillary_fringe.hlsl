@@ -34,57 +34,72 @@ static const float3 gs_granular_wet_to_dry_sand_capillary_fringe_BLOCK_HALF = fl
 // -----------------------------------------------------------------------------
 float gs_granular_wet_to_dry_sand_capillary_fringe_hash12(float2 p)
 {
-    float3 p3 = frac(p.xyx * 0.1031);
+    precise float3 p3 = frac(p.xyx * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
-    return frac((p3.x + p3.y) * p3.z);
+    {
+        precise float precise_ret_ = frac((p3.x + p3.y) * p3.z);
+        return precise_ret_;
+    }
 }
 
 float gs_granular_wet_to_dry_sand_capillary_fringe_hash13(float3 p3)
 {
     p3 = frac(p3 * 0.1031);
     p3 += dot(p3, p3.zyx + 31.32);
-    return frac((p3.x + p3.y) * p3.z);
+    {
+        precise float precise_ret_ = frac((p3.x + p3.y) * p3.z);
+        return precise_ret_;
+    }
 }
 
 float3 gs_granular_wet_to_dry_sand_capillary_fringe_hash33(float3 p3)
 {
     p3 = frac(p3 * float3(0.1031, 0.1030, 0.0973));
     p3 += dot(p3, p3.yxz + 33.33);
-    return frac((p3.xxy + p3.yxx) * p3.zyx);
+    {
+        precise float3 precise_ret_ = frac((p3.xxy + p3.yxx) * p3.zyx);
+        return precise_ret_;
+    }
 }
 
 float gs_granular_wet_to_dry_sand_capillary_fringe_vnoise2(float2 p)
 {
     float2 i = floor(p);
-    float2 f = frac(p);
+    precise float2 f = frac(p);
     float2 u = f * f * (3.0 - 2.0 * f);
-    float a = gs_granular_wet_to_dry_sand_capillary_fringe_hash12(i + float2(0.0, 0.0));
-    float b = gs_granular_wet_to_dry_sand_capillary_fringe_hash12(i + float2(1.0, 0.0));
-    float c = gs_granular_wet_to_dry_sand_capillary_fringe_hash12(i + float2(0.0, 1.0));
-    float d = gs_granular_wet_to_dry_sand_capillary_fringe_hash12(i + float2(1.0, 1.0));
-    return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+    precise float a = gs_granular_wet_to_dry_sand_capillary_fringe_hash12(i + float2(0.0, 0.0));
+    precise float b = gs_granular_wet_to_dry_sand_capillary_fringe_hash12(i + float2(1.0, 0.0));
+    precise float c = gs_granular_wet_to_dry_sand_capillary_fringe_hash12(i + float2(0.0, 1.0));
+    precise float d = gs_granular_wet_to_dry_sand_capillary_fringe_hash12(i + float2(1.0, 1.0));
+    {
+        precise float precise_ret_ = lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+        return precise_ret_;
+    }
 }
 
 float gs_granular_wet_to_dry_sand_capillary_fringe_vnoise3(float3 p)
 {
     float3 i = floor(p);
-    float3 f = frac(p);
+    precise float3 f = frac(p);
     float3 u = f * f * (3.0 - 2.0 * f);
-    float n000 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(0.0, 0.0, 0.0));
-    float n100 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(1.0, 0.0, 0.0));
-    float n010 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(0.0, 1.0, 0.0));
-    float n110 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(1.0, 1.0, 0.0));
-    float n001 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(0.0, 0.0, 1.0));
-    float n101 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(1.0, 0.0, 1.0));
-    float n011 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(0.0, 1.0, 1.0));
-    float n111 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(1.0, 1.0, 1.0));
+    precise float n000 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(0.0, 0.0, 0.0));
+    precise float n100 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(1.0, 0.0, 0.0));
+    precise float n010 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(0.0, 1.0, 0.0));
+    precise float n110 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(1.0, 1.0, 0.0));
+    precise float n001 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(0.0, 0.0, 1.0));
+    precise float n101 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(1.0, 0.0, 1.0));
+    precise float n011 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(0.0, 1.0, 1.0));
+    precise float n111 = gs_granular_wet_to_dry_sand_capillary_fringe_hash13(i + float3(1.0, 1.0, 1.0));
     float nx00 = lerp(n000, n100, u.x);
     float nx10 = lerp(n010, n110, u.x);
     float nx01 = lerp(n001, n101, u.x);
     float nx11 = lerp(n011, n111, u.x);
     float nxy0 = lerp(nx00, nx10, u.y);
     float nxy1 = lerp(nx01, nx11, u.y);
-    return lerp(nxy0, nxy1, u.z);
+    {
+        precise float precise_ret_ = lerp(nxy0, nxy1, u.z);
+        return precise_ret_;
+    }
 }
 
 float gs_granular_wet_to_dry_sand_capillary_fringe_fbm2(float2 p)
@@ -98,7 +113,10 @@ float gs_granular_wet_to_dry_sand_capillary_fringe_fbm2(float2 p)
         p = mul(p, m) * 2.04 + float2(17.1, 31.7);
         a *= 0.5;
     }
-    return v;
+    {
+        precise float precise_ret_ = v;
+        return precise_ret_;
+    }
 }
 
 // 3D Voronoi for packed quartz/feldspar/shell sand grains
@@ -106,7 +124,7 @@ float gs_granular_wet_to_dry_sand_capillary_fringe_fbm2(float2 p)
 float3 gs_granular_wet_to_dry_sand_capillary_fringe_sandVoronoi(float3 p)
 {
     float3 n = floor(p);
-    float3 f = frac(p);
+    precise float3 f = frac(p);
     float md1 = 8.0;
     float md2 = 8.0;
     float id = 0.0;
@@ -117,7 +135,7 @@ float3 gs_granular_wet_to_dry_sand_capillary_fringe_sandVoronoi(float3 p)
             for (int i = -1; i <= 1; i++)
             {
                 float3 g = float3(float(i), float(j), float(k));
-                float3 o = gs_granular_wet_to_dry_sand_capillary_fringe_hash33(n + g) * 0.78 + 0.11;
+                precise float3 o = gs_granular_wet_to_dry_sand_capillary_fringe_hash33(n + g) * 0.78 + 0.11;
                 float3 r = g + o - f;
                 float d = dot(r, r);
                 if (d < md1)
@@ -136,7 +154,10 @@ float3 gs_granular_wet_to_dry_sand_capillary_fringe_sandVoronoi(float3 p)
             }
         }
     }
-    return float3(sqrt(md1), sqrt(md2) - sqrt(md1), id);
+    {
+        precise float3 precise_ret_ = float3(sqrt(md1), sqrt(md2) - sqrt(md1), id);
+        return precise_ret_;
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -152,8 +173,11 @@ float gs_granular_wet_to_dry_sand_capillary_fringe_getWaterTableY()
 float gs_granular_wet_to_dry_sand_capillary_fringe_capillaryOffset(float2 xz)
 {
     float n1 = gs_granular_wet_to_dry_sand_capillary_fringe_fbm2(xz * 2.2 + float2(3.4, -1.7)) - 0.5;
-    float n2 = gs_granular_wet_to_dry_sand_capillary_fringe_vnoise2(xz * 6.5 + float2(-2.1, 4.3)) - 0.5;
-    return n1 * 0.055 + n2 * 0.018;
+    precise float n2 = gs_granular_wet_to_dry_sand_capillary_fringe_vnoise2(xz * 6.5 + float2(-2.1, 4.3)) - 0.5;
+    {
+        precise float precise_ret_ = n1 * 0.055 + n2 * 0.018;
+        return precise_ret_;
+    }
 }
 
 // Macroscopic sculpted beach slope heightfield
@@ -183,8 +207,11 @@ float gs_granular_wet_to_dry_sand_capillary_fringe_sandSurfaceHeight(float2 xz)
 {
     float macroY = gs_granular_wet_to_dry_sand_capillary_fringe_sandSlopeMacro(xz);
     float ripples = gs_granular_wet_to_dry_sand_capillary_fringe_sandRipples(xz, macroY);
-    float micro = (gs_granular_wet_to_dry_sand_capillary_fringe_vnoise2(xz * 18.0) - 0.5) * 0.0045;
-    return macroY + ripples + micro;
+    precise float micro = (gs_granular_wet_to_dry_sand_capillary_fringe_vnoise2(xz * 18.0) - 0.5) * 0.0045;
+    {
+        precise float precise_ret_ = macroY + ripples + micro;
+        return precise_ret_;
+    }
 }
 
 float gs_granular_wet_to_dry_sand_capillary_fringe_sdRoundBox2D(float2 p, float2 b, float r)
@@ -499,11 +526,11 @@ void gs_granular_wet_to_dry_sand_capillary_fringe_evalSandMaterial(float3 p, flo
     float filmWeight = 1.0 - smoothstep(-0.008, 0.052, hAboveWT);
     filmWeight *= lerp(0.28, 1.0, topMask);
     float moisture = 1.0 - smoothstep(0.075, 0.215, hAboveWT);
-    float microWick = (gs_granular_wet_to_dry_sand_capillary_fringe_vnoise3(p * 34.0) - 0.5) * 0.032;
+    precise float microWick = (gs_granular_wet_to_dry_sand_capillary_fringe_vnoise3(p * 34.0) - 0.5) * 0.032;
     moisture = clamp(1.0 - smoothstep(0.065, 0.210, hAboveWT + microWick), 0.0, 1.0);
     float grainScale = 64.0;
-    float3 vor1 = gs_granular_wet_to_dry_sand_capillary_fringe_sandVoronoi(p * grainScale);
-    float3 vor2 = gs_granular_wet_to_dry_sand_capillary_fringe_sandVoronoi(p * (grainScale * 1.85) + float3(11.3, 4.7, -8.2));
+    precise float3 vor1 = gs_granular_wet_to_dry_sand_capillary_fringe_sandVoronoi(p * grainScale);
+    precise float3 vor2 = gs_granular_wet_to_dry_sand_capillary_fringe_sandVoronoi(p * (grainScale * 1.85) + float3(11.3, 4.7, -8.2));
     float grainId = vor1.z;
     float grainEdge = smoothstep(0.0, 0.26, vor1.y);
     float grainDome = clamp(1.0 - vor1.x * 1.18, 0.0, 1.0);
@@ -534,8 +561,8 @@ void gs_granular_wet_to_dry_sand_capillary_fringe_evalSandMaterial(float3 p, flo
     float3 upRef = abs(N_geom.y) < 0.95 ? float3(0.0, 1.0, 0.0) : float3(1.0, 0.0, 0.0);
     float3 T = normalize(cross(upRef, N_geom));
     float3 B = cross(N_geom, T);
-    float3 gRand = gs_granular_wet_to_dry_sand_capillary_fringe_hash33(floor(p * grainScale) + ((float3)(grainId * 13.7))) * 2.0 - 1.0;
-    float3 gRand2 = gs_granular_wet_to_dry_sand_capillary_fringe_hash33(floor(p * (grainScale * 1.85)) + ((float3)(vor2.z * 7.1))) * 2.0 - 1.0;
+    precise float3 gRand = gs_granular_wet_to_dry_sand_capillary_fringe_hash33(floor(p * grainScale) + ((float3)(grainId * 13.7))) * 2.0 - 1.0;
+    precise float3 gRand2 = gs_granular_wet_to_dry_sand_capillary_fringe_hash33(floor(p * (grainScale * 1.85)) + ((float3)(vor2.z * 7.1))) * 2.0 - 1.0;
     float bumpAmp = lerp(0.26, 0.34, moisture * (1.0 - filmWeight));
     bumpAmp *= lerp(1.0, 0.32, filmWeight);
     bumpAmp *= lerp(0.75, 1.0, topMask);
@@ -551,7 +578,7 @@ void gs_granular_wet_to_dry_sand_capillary_fringe_evalSandMaterial(float3 p, flo
     float filmRough = lerp(0.16, 0.032, smoothstep(0.15, 0.92, filmWeight));
     filmRough = lerp(filmRough, 0.022, pooledMask * topMask);
     float dryMask = (1.0 - moisture) * topMask;
-    float facetSel = smoothstep(0.68, 0.92, gs_granular_wet_to_dry_sand_capillary_fringe_hash13(floor(p * grainScale) + float3(4.1, 9.2, 2.7)));
+    precise float facetSel = smoothstep(0.68, 0.92, gs_granular_wet_to_dry_sand_capillary_fringe_hash13(floor(p * grainScale) + float3(4.1, 9.2, 2.7)));
     float3 N_sparkle = normalize(N_geom + (T * gRand.x + B * gRand.y) * 0.65);
     outAlbedo = albedo;
     outNBase = N_base;
@@ -570,7 +597,7 @@ float3 gs_granular_wet_to_dry_sand_capillary_fringe_shadeBench(float3 p, float3 
 {
     float3 N = float3(0.0, 1.0, 0.0);
     float neutral = gs_granular_wet_to_dry_sand_capillary_fringe_uLightMode == 1 ? 1.0 : 0.0;
-    float grain = (gs_granular_wet_to_dry_sand_capillary_fringe_fbm2(p.xz * 4.5) - 0.5) * 0.035 + (gs_granular_wet_to_dry_sand_capillary_fringe_vnoise2(p.xz * 38.0) - 0.5) * 0.015;
+    precise float grain = (gs_granular_wet_to_dry_sand_capillary_fringe_fbm2(p.xz * 4.5) - 0.5) * 0.035 + (gs_granular_wet_to_dry_sand_capillary_fringe_vnoise2(p.xz * 38.0) - 0.5) * 0.015;
     float3 benchCol = lerp(float3(0.46, 0.45, 0.43), ((float3)0.45), neutral) + grain;
     float dPlan = gs_granular_wet_to_dry_sand_capillary_fringe_sdRoundBox2D(p.xz, gs_granular_wet_to_dry_sand_capillary_fringe_BLOCK_HALF.xz, 0.022);
     float wetSide = smoothstep(0.35, -0.85, p.x);
@@ -594,7 +621,10 @@ float3 gs_granular_wet_to_dry_sand_capillary_fringe_shadeBench(float3 p, float3 
     col += envSpec * F * (1.0 - rough * 0.75) * ao * 0.35;
     float3 bgCol = gs_granular_wet_to_dry_sand_capillary_fringe_sampleStudioSky(normalize(float3(p.x, 0.08, p.z)), rig);
     col = lerp(col, bgCol, distFade * 0.85);
-    return col;
+    {
+        precise float3 precise_ret_ = col;
+        return precise_ret_;
+    }
 }
 
 // -----------------------------------------------------------------------------

@@ -34,28 +34,37 @@ static const float gs_deformation_crumpled_foil_developable_ridges_FOIL_HALF_THI
 // -----------------------------------------------------------------------------
 float gs_deformation_crumpled_foil_developable_ridges_hash12(float2 p)
 {
-    float3 p3 = frac(p.xyx * 0.1031);
+    precise float3 p3 = frac(p.xyx * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
-    return frac((p3.x + p3.y) * p3.z);
+    {
+        precise float precise_ret_ = frac((p3.x + p3.y) * p3.z);
+        return precise_ret_;
+    }
 }
 
 float2 gs_deformation_crumpled_foil_developable_ridges_hash22(float2 p)
 {
-    float3 p3 = frac(p.xyx * float3(0.1031, 0.1030, 0.0973));
+    precise float3 p3 = frac(p.xyx * float3(0.1031, 0.1030, 0.0973));
     p3 += dot(p3, p3.yzx + 33.33);
-    return frac((p3.xx + p3.yz) * p3.zy);
+    {
+        precise float2 precise_ret_ = frac((p3.xx + p3.yz) * p3.zy);
+        return precise_ret_;
+    }
 }
 
 float gs_deformation_crumpled_foil_developable_ridges_vnoise(float2 p)
 {
     float2 i = floor(p);
-    float2 f = frac(p);
+    precise float2 f = frac(p);
     float2 u = f * f * (3.0 - 2.0 * f);
-    float a = gs_deformation_crumpled_foil_developable_ridges_hash12(i);
-    float b = gs_deformation_crumpled_foil_developable_ridges_hash12(i + float2(1.0, 0.0));
-    float c = gs_deformation_crumpled_foil_developable_ridges_hash12(i + float2(0.0, 1.0));
-    float d = gs_deformation_crumpled_foil_developable_ridges_hash12(i + float2(1.0, 1.0));
-    return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+    precise float a = gs_deformation_crumpled_foil_developable_ridges_hash12(i);
+    precise float b = gs_deformation_crumpled_foil_developable_ridges_hash12(i + float2(1.0, 0.0));
+    precise float c = gs_deformation_crumpled_foil_developable_ridges_hash12(i + float2(0.0, 1.0));
+    precise float d = gs_deformation_crumpled_foil_developable_ridges_hash12(i + float2(1.0, 1.0));
+    {
+        precise float precise_ret_ = lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+        return precise_ret_;
+    }
 }
 
 float2x2 gs_deformation_crumpled_foil_developable_ridges_rot2(float a)
@@ -70,13 +79,16 @@ float2x2 gs_deformation_crumpled_foil_developable_ridges_rot2(float a)
 // -----------------------------------------------------------------------------
 float3 gs_deformation_crumpled_foil_developable_ridges_sheetVertex(float2 id, float seed, float sharpness)
 {
-    float2 rnd = gs_deformation_crumpled_foil_developable_ridges_hash22(id + seed);
+    precise float2 rnd = gs_deformation_crumpled_foil_developable_ridges_hash22(id + seed);
     float2 jitter = (rnd - 0.5) * 0.54;
-    float h = gs_deformation_crumpled_foil_developable_ridges_hash12(id * 1.37 + seed * 7.13);
+    precise float h = gs_deformation_crumpled_foil_developable_ridges_hash12(id * 1.37 + seed * 7.13);
     float hContrast = lerp(h, smoothstep(0.12, 0.88, h), 0.35 + 0.45 * sharpness);
     float alt = glsl_mod(id.x + id.y, 2.0);
     hContrast = lerp(hContrast, lerp(0.12, 0.94, alt), 0.22);
-    return float3(id + jitter, hContrast);
+    {
+        precise float3 precise_ret_ = float3(id + jitter, hContrast);
+        return precise_ret_;
+    }
 }
 
 struct gs_deformation_crumpled_foil_developable_ridges_TriSample
@@ -265,7 +277,7 @@ gs_deformation_crumpled_foil_developable_ridges_FoilEval gs_deformation_crumpled
     float2 crinkleWarp = float2(0.028 * sin(q.y * 5.2 + 0.7) + 0.014 * (t1.h / max(amp1, 0.01) - 0.5), 0.026 * cos(q.x * 4.7 - 0.4) + 0.012 * (t2.h / max(amp2, 0.01) - 0.5));
     float2 bq = abs(q + crinkleWarp) - halfSize;
     float dBox = length(max(bq, 0.0)) + min(max(bq.x, bq.y), 0.0) - 0.012;
-    float tear = (gs_deformation_crumpled_foil_developable_ridges_vnoise(q * 34.0) - 0.5) * 0.0045;
+    precise float tear = (gs_deformation_crumpled_foil_developable_ridges_vnoise(q * 34.0) - 0.5) * 0.0045;
     float dEdge = dBox + tear;
     gs_deformation_crumpled_foil_developable_ridges_FoilEval fe = (gs_deformation_crumpled_foil_developable_ridges_FoilEval)0;
     fe.height = hTotal;
@@ -606,7 +618,7 @@ void gs_deformation_crumpled_foil_developable_ridges_main()
         if (isBench)
         {
             float3 N = float3(0.0, 1.0, 0.0);
-            float grain = gs_deformation_crumpled_foil_developable_ridges_vnoise(p.xz * 42.0) * 0.5 + gs_deformation_crumpled_foil_developable_ridges_vnoise(p.xz * 125.0) * 0.5;
+            precise float grain = gs_deformation_crumpled_foil_developable_ridges_vnoise(p.xz * 42.0) * 0.5 + gs_deformation_crumpled_foil_developable_ridges_vnoise(p.xz * 125.0) * 0.5;
             float3 benchAlbedo = float3(0.052, 0.055, 0.062) * (0.90 + 0.20 * grain);
             if (gs_deformation_crumpled_foil_developable_ridges_uLightMode == 1)
             {
@@ -638,8 +650,8 @@ void gs_deformation_crumpled_foil_developable_ridges_main()
             float isUnderside = smoothstep(0.0005, -0.0018, signedY);
             float isRim = smoothstep(-0.0085, -0.0010, fe.dEdge) * (1.0 - abs(N.y) * 0.65);
             float2 brushUV = fe.sheetUV * float2(22.0, 210.0);
-            float brush = gs_deformation_crumpled_foil_developable_ridges_vnoise(brushUV) - 0.5;
-            float microGrain = gs_deformation_crumpled_foil_developable_ridges_vnoise(fe.sheetUV * 95.0) - 0.5;
+            precise float brush = gs_deformation_crumpled_foil_developable_ridges_vnoise(brushUV) - 0.5;
+            precise float microGrain = gs_deformation_crumpled_foil_developable_ridges_vnoise(fe.sheetUV * 95.0) - 0.5;
             float3 tangent = normalize(cross(N, float3(0.0, 0.0, 1.0) + float3(0.001, 0.0, 0.0)));
             float3 bitangent = normalize(cross(N, tangent));
             float ridgeLine = 1.0 - smoothstep(0.0, 0.09, fe.ridgeProx);

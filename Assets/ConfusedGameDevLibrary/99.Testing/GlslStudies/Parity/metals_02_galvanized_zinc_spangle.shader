@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/metals_02_galvanized_zinc_spangle"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/metals/02_galvanized_zinc_spangle.hlsl"
 
             float4 _Resolution;

@@ -16,7 +16,7 @@ Shader "Hidden/GlslStudies/Parity/food_10_deep_fried_blistered_batter"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 4.5
-            #pragma use_dxc d3d12
+            #pragma use_dxc d3d11
             #include "../../../02.Graphics/GlslStudies/Shaders/Generated/food/10_deep_fried_blistered_batter.hlsl"
 
             float4 _Resolution;
