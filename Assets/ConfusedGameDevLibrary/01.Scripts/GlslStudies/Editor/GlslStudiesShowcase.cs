@@ -11,10 +11,13 @@ using UnityEngine.Rendering;
 namespace ConfusedGameDev.GlslStudies.Editor
 {
     /// <summary>
-    /// Generates the showcase galleries (PRD FR-26): one scene per collection under 99.Testing/GlslStudies/Showcase,
+    /// Generates the showcase galleries (PRD FR-26): one scene per collection under Assets/GlslStudiesShowcase,
     /// every study on its preview mesh (the "display" field of its sample spec; Tier C scenes on a cube), with a
     /// label. Heavy and Tier C studies are gated by <see cref="GlslStudiesShowcaseFocus"/>. Re-running replaces
     /// the scenes; the materials it creates (Tier C, shared) are updated in place so their GUIDs survive.
+    /// The galleries live outside the package folder on purpose: the package ships everything under its root, and
+    /// <see cref="MirrorToSamples"/> copies them (with their .meta files) into Samples~, so an imported sample must not
+    /// share GUIDs with assets the package already ships.
     /// </summary>
     public static class GlslStudiesShowcase
     {
@@ -24,7 +27,20 @@ namespace ConfusedGameDev.GlslStudies.Editor
         /// <summary>Tier C studies that are live only on request: the barnacle study reset the GPU in the M3 depth check.</summary>
         static readonly HashSet<string> s_Manual = new HashSet<string> { "fungi_marine/05_acorn_barnacle_cluster" };
 
-        public static string Folder => GlslStudiesPaths.ToAssetPath(Path.Combine(GlslStudiesPaths.packageRoot, "99.Testing", "GlslStudies", "Showcase"));
+        public const string Folder = "Assets/GlslStudiesShowcase";
+        public const string SampleName = "GLSL Studies Showcase";
+
+        /// <summary>Samples~/GLSL Studies Showcase in the package, or null when the package is not editable (installed, not embedded under Assets).</summary>
+        public static string SampleFolder
+        {
+            get
+            {
+                string assetPath = GlslStudiesPaths.ToAssetPath(GlslStudiesPaths.packageRoot);
+                if (assetPath == null || !assetPath.StartsWith("Assets/"))
+                    return null;
+                return Path.Combine(GlslStudiesPaths.packageRoot, "Samples~", SampleName);
+            }
+        }
 
         class Entry
         {
@@ -47,6 +63,45 @@ namespace ConfusedGameDev.GlslStudies.Editor
             if (!string.IsNullOrEmpty(current))
                 EditorSceneManager.OpenScene(current);
             Debug.Log($"[GLSL Studies] {written.Count} showcase scenes written to {Folder}");
+            LogMirror(MirrorToSamples());
+        }
+
+        [MenuItem("Tools/ConfusedGameDev/GLSL Studies/Copy Showcase To Package Sample", priority = 62)]
+        public static void MirrorMenu() => LogMirror(MirrorToSamples());
+
+        static void LogMirror(int files)
+        {
+            if (files >= 0)
+                Debug.Log($"[GLSL Studies] showcase sample: {files} files copied to {SampleFolder}");
+            else
+                Debug.Log("[GLSL Studies] showcase sample not updated: the package is not embedded under Assets");
+        }
+
+        /// <summary>
+        /// Replaces Samples~/GLSL Studies Showcase with a copy of <see cref="Folder"/>, .meta files included, so the
+        /// scenes keep their references to the Tier C materials beside them. Returns the number of files copied, or -1
+        /// when the package cannot be written (installed rather than embedded).
+        /// </summary>
+        public static int MirrorToSamples()
+        {
+            string dest = SampleFolder;
+            if (dest == null)
+                return -1;
+            AssetDatabase.SaveAssets();
+            string src = Path.GetFullPath(Folder);
+            if (!Directory.Exists(src))
+                throw new DirectoryNotFoundException($"no showcase at {Folder}: generate it first");
+            if (Directory.Exists(dest))
+                Directory.Delete(dest, true);
+            int count = 0;
+            foreach (string file in Directory.GetFiles(src, "*", SearchOption.AllDirectories))
+            {
+                string target = Path.Combine(dest, file.Substring(src.Length + 1));
+                Directory.CreateDirectory(Path.GetDirectoryName(target));
+                File.Copy(file, target);
+                count++;
+            }
+            return count;
         }
 
         /// <summary>Batch entry: -executeMethod ConfusedGameDev.GlslStudies.Editor.GlslStudiesShowcase.GenerateBatch</summary>
@@ -57,6 +112,7 @@ namespace ConfusedGameDev.GlslStudies.Editor
             {
                 var written = Generate();
                 Debug.Log($"[GLSL Studies] {written.Count} showcase scenes written to {Folder}");
+                LogMirror(MirrorToSamples());
             }
             catch (System.Exception e)
             {
