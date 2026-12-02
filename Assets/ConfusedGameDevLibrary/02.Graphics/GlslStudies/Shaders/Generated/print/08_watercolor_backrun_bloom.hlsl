@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   print/lib/08_watercolor_backrun_bloom.glsl
-// Source SHA-1: eb825d85931d4e13c8119b124257231b301030df
+// Source SHA-1: 962ef84e5d2ff744e9076c7c0d3e78a24cc59d2f
 // </auto-generated>
 //
 // Watercolor backrun bloom
@@ -18,6 +18,21 @@ static float4 gs_print_watercolor_backrun_bloom_gl_FragCoord;
 static float2 gs_print_watercolor_backrun_bloom_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_print_watercolor_backrun_bloom_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_print_watercolor_backrun_bloom_gsp_paperColor = float3(0.96, 0.905, 0.82);
+
+static float gs_print_watercolor_backrun_bloom_gsp_paperRoughness = 1.0;
+
+static float gs_print_watercolor_backrun_bloom_gsp_washDensity = 0.68;
+
+static float gs_print_watercolor_backrun_bloom_gsp_bloomClearing = 0.87;
+
+static float gs_print_watercolor_backrun_bloom_gsp_edgeDarkness = 0.58;
+
+static float gs_print_watercolor_backrun_bloom_gsp_tideLineStrength = 0.28;
+
+static float gs_print_watercolor_backrun_bloom_gsp_bloomWarp = 0.13;
 
 float gs_print_watercolor_backrun_bloom_hashCell(int2 p)
 {
@@ -138,7 +153,7 @@ void gs_print_watercolor_backrun_bloom_main()
     float2 q = mul(p - float2(-0.025, 0.012), gs_print_watercolor_backrun_bloom_rotate(-0.33));
     float tooth = gs_print_watercolor_backrun_bloom_pulpHeight(p);
     float m = gs_print_watercolor_backrun_bloom_cloud(q * 6.0);
-    float2 warped = q + 0.13 * float2(gs_print_watercolor_backrun_bloom_cloud(q * 9.0 + 4.0) - 0.5, gs_print_watercolor_backrun_bloom_cloud(q * 11.0 + 8.0) - 0.5);
+    float2 warped = q + gs_print_watercolor_backrun_bloom_gsp_bloomWarp * float2(gs_print_watercolor_backrun_bloom_cloud(q * 9.0 + 4.0) - 0.5, gs_print_watercolor_backrun_bloom_cloud(q * 11.0 + 8.0) - 0.5);
     float d = gs_print_watercolor_backrun_bloom_boundary(warped) + 0.012 * (gs_print_watercolor_backrun_bloom_cloud(p * 89.0) - 0.5) + 0.004 * (tooth - 0.50);
     float flood = 1.0 - smoothstep(-0.038, 0.004, d);
     float bank = exp(-abs(d + 0.001) / (0.003 + 0.007 * m));
@@ -146,8 +161,8 @@ void gs_print_watercolor_backrun_bloom_main()
     float capillary = exp(-abs(d + 0.010) / 0.019) * gs_print_watercolor_backrun_bloom_strands(p);
     float soft = gs_print_watercolor_backrun_bloom_cloud(q * 11.0 + 11.0);
     float3 dark = lerp(float3(0.88, 1.71, 1.12), float3(0.49, 1.37, 1.55), smoothstep(0.25, 0.69, m));
-    float density = (0.68 + 0.88 * m + 0.21 * (1.0 - tooth)) * (1.0 - 0.87 * flood) + (0.58 + 0.83 * m) * bank + 0.28 * stopping + 0.24 * capillary + 0.38 * flood * soft;
-    float3 c = gs_print_watercolor_backrun_bloom_stock(p, float3(0.96, 0.905, 0.82), 1.0) * exp(-dark * density);
+    float density = (gs_print_watercolor_backrun_bloom_gsp_washDensity + 0.88 * m + 0.21 * (1.0 - tooth)) * (1.0 - gs_print_watercolor_backrun_bloom_gsp_bloomClearing * flood) + (gs_print_watercolor_backrun_bloom_gsp_edgeDarkness + 0.83 * m) * bank + gs_print_watercolor_backrun_bloom_gsp_tideLineStrength * stopping + 0.24 * capillary + 0.38 * flood * soft;
+    float3 c = gs_print_watercolor_backrun_bloom_stock(p, gs_print_watercolor_backrun_bloom_gsp_paperColor, gs_print_watercolor_backrun_bloom_gsp_paperRoughness) * exp(-dark * density);
     c *= exp(-float3(0.47, 0.32, 0.10) * smoothstep(0.46, 0.68, soft) * (0.24 + 0.65 * (1.0 - flood)));
     gs_print_watercolor_backrun_bloom_fragColor = float4(c, 1.0);
 }

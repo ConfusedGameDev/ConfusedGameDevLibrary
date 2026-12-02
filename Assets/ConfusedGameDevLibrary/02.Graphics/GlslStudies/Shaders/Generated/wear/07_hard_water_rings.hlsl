@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/07_hard_water_rings.glsl
-// Source SHA-1: 887739541135b03f2a51310d1152e10216b6d737
+// Source SHA-1: 1d95a96dc041bfe97926fde69b761528a3a195a1
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-wear-lib-07-hard-water-rings
@@ -19,6 +19,21 @@ static float4 gs_wear_hard_water_rings_gl_FragCoord;
 static float2 gs_wear_hard_water_rings_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_wear_hard_water_rings_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_hard_water_rings_gsp_surfaceColor = float3(0.043, 0.115, 0.165);
+
+static float3 gs_wear_hard_water_rings_gsp_depositColor = float3(0.95, 0.92, 0.79);
+
+static float3 gs_wear_hard_water_rings_gsp_depositShadeColor = float3(0.7, 0.71, 0.668);
+
+static float gs_wear_hard_water_rings_gsp_ringWidth = 0.058;
+
+static float gs_wear_hard_water_rings_gsp_terraceStrength = 0.35;
+
+static float gs_wear_hard_water_rings_gsp_centreVeil = 0.056;
+
+static float gs_wear_hard_water_rings_gsp_satelliteSize = 0.139;
 
 float gs_wear_hard_water_rings_hash(float2 p)
 {
@@ -92,7 +107,7 @@ float gs_wear_hard_water_rings_stain(float2 q, float key)
     float fine = gs_wear_hard_water_rings_noise(q * 143.0 + key);
     float d = r - 1.0 + 0.12 * (coarse - 0.5) + 0.019 * cos(3.0 * a + key);
     float settled = 0.5 + 0.5 * cos(a - 2.17 + key);
-    float width = 0.019 + 0.058 * settled;
+    float width = 0.019 + gs_wear_hard_water_rings_gsp_ringWidth * settled;
     float border = gs_wear_hard_water_rings_gauss(d / (width + aa * 0.4)) * (0.40 + 0.53 * settled);
     float terrace = 0.0;
     for (int i = 1; i <= 4; i++)
@@ -100,13 +115,13 @@ float gs_wear_hard_water_rings_stain(float2 q, float key)
         float k = float(i);
         float distance_g = d + k * (0.046 + 0.012 * sin(a * 2.0 + key)) + 0.019 * (coarse - 0.5) * k;
         float patchiness = smoothstep(0.34 + 0.033 * k, 0.64, coarse + 0.12 * sin(a + 2.0 * k));
-        terrace += gs_wear_hard_water_rings_gauss(distance_g / (0.006 + 0.39 * aa)) * patchiness * 0.35;
+        terrace += gs_wear_hard_water_rings_gauss(distance_g / (0.006 + 0.39 * aa)) * patchiness * gs_wear_hard_water_rings_gsp_terraceStrength;
     }
     float inner = 1.0 - smoothstep(-0.04, 0.0, d);
     float crystals = smoothstep(0.56, 0.85, gs_wear_hard_water_rings_noise(mul(q, gs_wear_hard_water_rings_rotate(0.58)) * 87.0 + key) + 0.18 * (coarse - 0.5));
     crystals *= smoothstep(0.21, 0.71, fine) * (0.34 + 0.66 * coarse);
     float rafts = crystals * inner * (0.14 + 0.41 * gs_wear_hard_water_rings_gauss((r - 0.83) / 0.22)) * (0.5 + 0.5 * fine);
-    return clamp((border + terrace) * (0.65 + 0.36 * fine) + rafts + 0.056 * inner, 0.0, 1.0);
+    return clamp((border + terrace) * (0.65 + 0.36 * fine) + rafts + gs_wear_hard_water_rings_gsp_centreVeil * inner, 0.0, 1.0);
 }
 
 float3 gs_wear_hard_water_rings_study(float2 p)
@@ -116,7 +131,7 @@ float3 gs_wear_hard_water_rings_study(float2 p)
     float glaze = 0.079 * gs_wear_hard_water_rings_gauss((curve - 2.29) / 0.12);
     float3 n = gs_wear_hard_water_rings_heightNormal(glaze + 0.0015 * gs_wear_hard_water_rings_fbm(q * 26.0));
     float reflection = gs_wear_hard_water_rings_gauss((q.x + 0.36 * q.y + 0.57) / 0.42);
-    float3 col = float3(0.043, 0.115, 0.165) + float3(0.069, 0.104, 0.127) * reflection + 0.055 * gs_wear_hard_water_rings_studio(n, 0.28);
+    float3 col = gs_wear_hard_water_rings_gsp_surfaceColor + float3(0.069, 0.104, 0.127) * reflection + 0.055 * gs_wear_hard_water_rings_studio(n, 0.28);
     col += 0.014 * (gs_wear_hard_water_rings_noise(q * 280.0) - 0.5);
     float film = 0.0;
     film = max(film, gs_wear_hard_water_rings_stain(mul(q - float2(-0.33, 0.07), gs_wear_hard_water_rings_rotate(-0.13)) / float2(0.58, 0.53), 2.0));
@@ -126,11 +141,11 @@ float3 gs_wear_hard_water_rings_study(float2 p)
     {
         float2 id = float2(float(i), 6.0);
         float lane = gs_wear_hard_water_rings_hash(id);
-        float size = 0.028 + 0.139 * gs_wear_hard_water_rings_sq(gs_wear_hard_water_rings_hash(id + 8.0));
+        float size = 0.028 + gs_wear_hard_water_rings_gsp_satelliteSize * gs_wear_hard_water_rings_sq(gs_wear_hard_water_rings_hash(id + 8.0));
         float2 center = float2(-1.43 + lane * 2.95, 0.64 - 0.59 * lane + 0.46 * (gs_wear_hard_water_rings_hash(id + 4.0) - 0.5));
         film = max(film, gs_wear_hard_water_rings_stain((q - center) / float2(size, size * 0.89), float(i) + 11.0) * 0.80);
     }
-    float3 deposit = lerp(float3(0.70, 0.71, 0.668), float3(0.95, 0.92, 0.79), gs_wear_hard_water_rings_fbm(q * 82.0));
+    float3 deposit = lerp(gs_wear_hard_water_rings_gsp_depositShadeColor, gs_wear_hard_water_rings_gsp_depositColor, gs_wear_hard_water_rings_fbm(q * 82.0));
     return lerp(col, deposit, film);
 }
 

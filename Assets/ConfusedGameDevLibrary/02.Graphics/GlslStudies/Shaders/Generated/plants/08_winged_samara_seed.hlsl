@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/08_winged_samara_seed.glsl
-// Source SHA-1: 80da3d1973c38f6cefd3f81556a73e7f760c8224
+// Source SHA-1: 36e7f8643a281aead3faf3af2823973a76f22704
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -19,6 +19,23 @@ static float4 gs_plants_winged_samara_seed_gl_FragCoord;
 static float2 gs_plants_winged_samara_seed_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_winged_samara_seed_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_winged_samara_seed_gsp_wingColor = float3(0.94, 0.73, 0.34);
+
+static float3 gs_plants_winged_samara_seed_gsp_wingPigmentColor = float3(0.71, 0.255, 0.115);
+
+static float gs_plants_winged_samara_seed_gsp_pigmentSpread = 0.5;
+
+static float gs_plants_winged_samara_seed_gsp_veinCount = 13.0;
+
+static float gs_plants_winged_samara_seed_gsp_strandStrength = 0.21;
+
+static float3 gs_plants_winged_samara_seed_gsp_sparColor = float3(0.49, 0.29, 0.105);
+
+static float3 gs_plants_winged_samara_seed_gsp_seedColor = float3(0.68, 0.59, 0.27);
+
+static float3 gs_plants_winged_samara_seed_gsp_backgroundColor = float3(0.94, 0.91, 0.8);
 
 float gs_plants_winged_samara_seed_pixel()
 {
@@ -87,28 +104,28 @@ float3 gs_plants_winged_samara_seed_mericarp(float3 back, float2 p, float length
     float crossWing = clamp((0.32 * chord - y) / max(0.0005, 2.0 * chord), 0.0, 1.0);
     float v = t - 0.56 * crossWing * (0.25 + 0.75 * t) + 0.072 * crossWing * crossWing;
     float capillary = gs_plants_winged_samara_seed_fbm(float2(v * 103.0, crossWing * 8.7) + seed);
-    float mainVein = abs(frac(v * 13.0 + 0.16 * sin(21.0 * v) + 0.5) - 0.5);
+    float mainVein = abs(frac(v * gs_plants_winged_samara_seed_gsp_veinCount + 0.16 * sin(21.0 * v) + 0.5) - 0.5);
     float vein = exp(-10.0 * mainVein);
-    float fork = exp(-17.0 * abs(frac(v * 13.0 + 0.47 * smoothstep(0.22, 0.85, crossWing) + 0.5) - 0.5));
+    float fork = exp(-17.0 * abs(frac(v * gs_plants_winged_samara_seed_gsp_veinCount + 0.47 * smoothstep(0.22, 0.85, crossWing) + 0.5) - 0.5));
     float mesh = gs_plants_winged_samara_seed_fbm(float2(v * 180.0, crossWing * 30.0) + seed);
-    float pigment = gs_plants_winged_samara_seed_sat(0.19 + 0.50 * (1.0 - crossWing) - 0.18 * sin(t * 4.0) + 0.22 * mesh + 0.13 * capillary);
-    float3 membrane = lerp(float3(0.94, 0.73, 0.34), float3(0.71, 0.255, 0.115), pigment);
+    float pigment = gs_plants_winged_samara_seed_sat(0.19 + gs_plants_winged_samara_seed_gsp_pigmentSpread * (1.0 - crossWing) - 0.18 * sin(t * 4.0) + 0.22 * mesh + 0.13 * capillary);
+    float3 membrane = lerp(gs_plants_winged_samara_seed_gsp_wingColor, gs_plants_winged_samara_seed_gsp_wingPigmentColor, pigment);
     membrane = lerp(membrane, float3(0.93, 0.79, 0.43), 0.5 * smoothstep(0.65, 0.99, t));
     float secondary = exp(-12.0 * abs(frac(v * 26.0 + 0.37 * sin(crossWing * 3.0 + 14.0 * t) + 0.5) - 0.5));
     float camber = sin(3.14159 * crossWing + 0.75 * t);
     membrane *= 0.77 + 0.26 * mesh + 0.12 * capillary + 0.085 * camber - 0.09 * vein - 0.050 * secondary - 0.055 * fork * smoothstep(0.2, 0.65, crossWing);
     float radial = 8.7 * crossWing * (0.7 + 0.25 * t) + 1.30 * t + 1.6 * t * t + 0.14 * sin(4.0 * crossWing + 8.0 * t);
     float strand = exp(-16.0 * abs(frac(radial + 0.5) - 0.5));
-    membrane *= 1.0 - 0.21 * strand * (0.35 + 0.65 * capillary);
+    membrane *= 1.0 - gs_plants_winged_samara_seed_gsp_strandStrength * strand * (0.35 + 0.65 * capillary);
     float spar = exp(-abs(y - 0.30 * chord) / (0.004 + 0.008 * (1.0 - t)));
-    membrane = lerp(membrane, float3(0.49, 0.29, 0.105), spar * 0.78);
+    membrane = lerp(membrane, gs_plants_winged_samara_seed_gsp_sparColor, spar * 0.78);
     float3 col = lerp(back, membrane, gs_plants_winged_samara_seed_cover(d) * (0.83 + 0.15 * vein));
     float2 e = mul(q - float2(0.055, -0.027), gs_plants_winged_samara_seed_turn(0.28)) / float2(0.163, 0.098);
     float r = dot(e, e);
     float z = sqrt(max(0.0001, 1.0 - r));
     float grooves = gs_plants_winged_samara_seed_fbm(float2(e.x * 4.0, e.y * 14.0 + 1.1 * sin(3.0 * e.x)) + seed);
     float3 n = normalize(float3(mul(e, gs_plants_winged_samara_seed_turn(tilt)), z));
-    float3 nut = lerp(float3(0.31, 0.28, 0.11), float3(0.68, 0.59, 0.27), grooves);
+    float3 nut = lerp(float3(0.31, 0.28, 0.11), gs_plants_winged_samara_seed_gsp_seedColor, grooves);
     nut *= 0.50 + 0.58 * max(0.0, dot(n, normalize(float3(-0.48, 0.66, 0.63))));
     float dimple = length((e - float2(-0.18, 0.21)) * float2(1.4, 2.2));
     nut *= 1.0 - 0.25 * exp(-4.0 * dimple * dimple);
@@ -121,7 +138,7 @@ void gs_plants_winged_samara_seed_main()
     float2 p = gs_plants_winged_samara_seed_screen();
     float2 joint = float2(-0.08, -0.21);
     float grain = gs_plants_winged_samara_seed_fbm(p * 8.0);
-    float3 paper = lerp(float3(0.78, 0.735, 0.615), float3(0.94, 0.91, 0.80), 0.51 + 0.28 * grain - 0.10 * dot(p, p));
+    float3 paper = lerp(float3(0.78, 0.735, 0.615), gs_plants_winged_samara_seed_gsp_backgroundColor, 0.51 + 0.28 * grain - 0.10 * dot(p, p));
     float2 q = p - joint;
     paper *= 1.0 - 0.20 * exp(-dot((q - float2(0.07, -0.135)) * float2(2.6, 6.0), (q - float2(0.07, -0.135)) * float2(2.6, 6.0)));
     float stalk = gs_plants_winged_samara_seed_segment(q, float2(-0.024, -0.014), float2(-0.108, 0.28));

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/04_tendril_coiling_around_a_support.glsl
-// Source SHA-1: ebe18260fceae737683bd16c8ad0beb241b5a016
+// Source SHA-1: 330284011521c55111b03e21ce8fa63f49bda745
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_plants_tendril_coiling_around_a_support_gl_FragCoord;
 static float2 gs_plants_tendril_coiling_around_a_support_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_tendril_coiling_around_a_support_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_tendril_coiling_around_a_support_gsp_tendrilColor = float3(0.66, 0.73, 0.3);
+
+static float3 gs_plants_tendril_coiling_around_a_support_gsp_vineColor = float3(0.4, 0.51, 0.195);
+
+static float3 gs_plants_tendril_coiling_around_a_support_gsp_supportColor = float3(0.67, 0.49, 0.285);
+
+static float3 gs_plants_tendril_coiling_around_a_support_gsp_leafColor = float3(0.37, 0.51, 0.186);
+
+static float gs_plants_tendril_coiling_around_a_support_gsp_coilTurns = 2.75;
+
+static float gs_plants_tendril_coiling_around_a_support_gsp_springLoops = 3.2;
+
+static float3 gs_plants_tendril_coiling_around_a_support_gsp_backgroundColor = float3(0.6, 0.67, 0.371);
 
 static const float gs_plants_tendril_coiling_around_a_support_PI = 3.14159265;
 
@@ -203,7 +218,7 @@ float3 gs_plants_tendril_coiling_around_a_support_vine(float y)
 float3 gs_plants_tendril_coiling_around_a_support_grip(float t)
 {
     float y = -0.28 + 0.97 * t;
-    float a = -1.68 + gs_plants_tendril_coiling_around_a_support_TAU * (2.75 * t + 0.45 * t * t);
+    float a = -1.68 + gs_plants_tendril_coiling_around_a_support_TAU * (gs_plants_tendril_coiling_around_a_support_gsp_coilTurns * t + 0.45 * t * t);
     float r = 0.106 - 0.019 * y + 0.016 - 0.007 * t;
     float3 p = gs_plants_tendril_coiling_around_a_support_reed(y) + float3(r * sin(a), -0.019 * cos(a), r * cos(a));
     p.x -= 0.098 * smoothstep(0.91, 1.0, t);
@@ -216,7 +231,7 @@ float3 gs_plants_tendril_coiling_around_a_support_bridge(float t)
     float3 a = gs_plants_tendril_coiling_around_a_support_vine(-0.38) + float3(0.032, 0.0, 0.035);
     float3 b = gs_plants_tendril_coiling_around_a_support_grip(0.0);
     float3 p = lerp(a, b, t);
-    float loop = gs_plants_tendril_coiling_around_a_support_TAU * (3.2 * t + 0.16);
+    float loop = gs_plants_tendril_coiling_around_a_support_TAU * (gs_plants_tendril_coiling_around_a_support_gsp_springLoops * t + 0.16);
     float radius = 0.078 * pow(max(0.0, sin(gs_plants_tendril_coiling_around_a_support_PI * t)), 1.2);
     p.y += 0.11 * sin(gs_plants_tendril_coiling_around_a_support_PI * t) + radius * sin(loop);
     p.x += radius * 0.89 * cos(loop);
@@ -242,7 +257,7 @@ float3 gs_plants_tendril_coiling_around_a_support_leaf(float3 bg, float2 p, floa
         veins += 0.65 * gs_plants_tendril_coiling_around_a_support_gauss((t - rib) / 0.009) * smoothstep(0.05, 0.13, v);
     }
     float cells = gs_plants_tendril_coiling_around_a_support_fbm(q * 48.0);
-    float3 green = lerp(float3(0.128, 0.245, 0.105), float3(0.37, 0.51, 0.186), cells * 0.52 + 0.38 * (q.x + 0.5));
+    float3 green = lerp(float3(0.128, 0.245, 0.105), gs_plants_tendril_coiling_around_a_support_gsp_leafColor, cells * 0.52 + 0.38 * (q.x + 0.5));
     green += float3(0.13, 0.13, 0.064) * min(1.0, veins);
     return lerp(bg, green, gs_plants_tendril_coiling_around_a_support_cover(d * size));
 }
@@ -275,7 +290,7 @@ gs_plants_tendril_coiling_around_a_support_Hit gs_plants_tendril_coiling_around_
 
 float3 gs_plants_tendril_coiling_around_a_support_scene(float2 p)
 {
-    float3 bg = gs_plants_tendril_coiling_around_a_support_backdrop(p, float3(0.086, 0.155, 0.114), float3(0.60, 0.67, 0.371), 12.0);
+    float3 bg = gs_plants_tendril_coiling_around_a_support_backdrop(p, float3(0.086, 0.155, 0.114), gs_plants_tendril_coiling_around_a_support_gsp_backgroundColor, 12.0);
     bg = gs_plants_tendril_coiling_around_a_support_leaf(bg, p, gs_plants_tendril_coiling_around_a_support_vine(-0.38).xy + float2(-0.33, 0.38), 0.63, 0.71);
     bg = gs_plants_tendril_coiling_around_a_support_leaf(bg, p, gs_plants_tendril_coiling_around_a_support_vine(0.40).xy + float2(0.20, 0.23), -0.77, 0.52);
     gs_plants_tendril_coiling_around_a_support_Hit h = gs_plants_tendril_coiling_around_a_support_plant(p);
@@ -287,7 +302,7 @@ float3 gs_plants_tendril_coiling_around_a_support_scene(float2 p)
     if (h.id == 1.0)
     {
         float fiber = gs_plants_tendril_coiling_around_a_support_fbm(float2(15.0 * arc + 1.3 * sin(p.y * 3.0) + 0.29 * gs_plants_tendril_coiling_around_a_support_noise2(p * 21.0), p.y * 6.3));
-        float3 wood = lerp(float3(0.30, 0.205, 0.126), float3(0.67, 0.49, 0.285), fiber);
+        float3 wood = lerp(float3(0.30, 0.205, 0.126), gs_plants_tendril_coiling_around_a_support_gsp_supportColor, fiber);
         float shadow = 0.0;
         for (int i = 0; i < 40; i++)
         {
@@ -297,7 +312,7 @@ float3 gs_plants_tendril_coiling_around_a_support_scene(float2 p)
         return gs_plants_tendril_coiling_around_a_support_lit(wood, h.normal, 0.045, 21.0) * (1.0 - 0.38 * shadow);
     }
     float groove = gs_plants_tendril_coiling_around_a_support_fbm(float2(arc * 16.0, p.y * 8.0));
-    float3 green = h.id == 2.0 ? lerp(float3(0.195, 0.34, 0.115), float3(0.40, 0.51, 0.195), groove) : lerp(float3(0.43, 0.55, 0.152), float3(0.66, 0.73, 0.30), groove);
+    float3 green = h.id == 2.0 ? lerp(float3(0.195, 0.34, 0.115), gs_plants_tendril_coiling_around_a_support_gsp_vineColor, groove) : lerp(float3(0.43, 0.55, 0.152), gs_plants_tendril_coiling_around_a_support_gsp_tendrilColor, groove);
     return gs_plants_tendril_coiling_around_a_support_lit(green, h.normal, 0.13, 29.0) + 0.048 * pow(1.0 - abs(h.normal.z), 2.0);
 }
 

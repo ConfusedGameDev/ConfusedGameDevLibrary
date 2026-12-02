@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/04_ridged_butterfly_wing_scales.glsl
-// Source SHA-1: 1b0b43bf69b22728aa9f92155b03f269a6a90b30
+// Source SHA-1: ae51d8159a748c9d0d4197d9203462d0b4954760
 // </auto-generated>
 //
 // Ridged butterfly wing scales
@@ -20,6 +20,23 @@ static float2 gs_animal_ridged_butterfly_wing_scales_uResolution;   // upstream 
 static float gs_animal_ridged_butterfly_wing_scales_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_animal_ridged_butterfly_wing_scales_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_ridged_butterfly_wing_scales_gsp_iridescentColor = float3(0.09, 0.57, 0.78);
+
+static float3 gs_animal_ridged_butterfly_wing_scales_gsp_iridescentShadeColor = float3(0.16, 0.105, 0.46);
+
+static float3 gs_animal_ridged_butterfly_wing_scales_gsp_scaleTipColor = float3(0.33, 0.29, 0.26);
+
+static float gs_animal_ridged_butterfly_wing_scales_gsp_scaleTipAmount = 0.34;
+
+static float3 gs_animal_ridged_butterfly_wing_scales_gsp_brownScaleColor = float3(0.225, 0.171, 0.131);
+
+static float gs_animal_ridged_butterfly_wing_scales_gsp_brownScaleAmount = 0.7;
+
+static float gs_animal_ridged_butterfly_wing_scales_gsp_ridgeCount = 9.0;
+
+static float3 gs_animal_ridged_butterfly_wing_scales_gsp_membraneColor = float3(0.17, 0.119, 0.08);
 
 static const float gs_animal_ridged_butterfly_wing_scales_PI = 3.14159265359;
 static const float gs_animal_ridged_butterfly_wing_scales_TAU = 6.28318530718;
@@ -109,7 +126,7 @@ float3 gs_animal_ridged_butterfly_wing_scales_scaleShape(float3 q)
     float end = -0.155 + 0.16 * x * x + scallop - 0.035 * k;
     float edge = max((abs(x) - w) * 0.18, max((end - t) * 0.58, (t - 1.03) * 0.58));
     float h = 0.031 + 0.148 * (1.0 - t) * (0.68 + 0.67 * k) + 0.031 * (1.0 - x * x) + 0.023 * x * (k - 0.5);
-    float ridgePhase = x * (9.0 + 1.18 * k) + 0.26 * sin(2.6 * t + k * 3.0) + 0.19 * x * t;
+    float ridgePhase = x * (gs_animal_ridged_butterfly_wing_scales_gsp_ridgeCount + 1.18 * k) + 0.26 * sin(2.6 * t + k * 3.0) + 0.19 * x * t;
     h += 0.00132 * cos(gs_animal_ridged_butterfly_wing_scales_TAU * ridgePhase);
     return float3(edge, h, ridgePhase);
 }
@@ -148,7 +165,7 @@ float3 gs_animal_ridged_butterfly_wing_scales_colorHit(float3 p, float3 n, float
     if (id < 0.5)
     {
         float filament = 0.5 + 0.5 * cos(484.0 * p.x + 1.4 * sin(18.0 * p.y));
-        return gs_animal_ridged_butterfly_wing_scales_softLight(lerp(float3(0.057, 0.039, 0.030), float3(0.17, 0.119, 0.080), filament * 0.45 + 0.36 * gs_animal_ridged_butterfly_wing_scales_grain(p.xy * 30.0)), n, v, l, 0.10, 35.0, sh);
+        return gs_animal_ridged_butterfly_wing_scales_softLight(lerp(float3(0.057, 0.039, 0.030), gs_animal_ridged_butterfly_wing_scales_gsp_membraneColor, filament * 0.45 + 0.36 * gs_animal_ridged_butterfly_wing_scales_grain(p.xy * 30.0)), n, v, l, 0.10, 35.0, sh);
     }
     float index = id - 1.0;
     float row = floor(p.y / 0.325 + 0.5) + floor(index / 3.0) - 1.0;
@@ -158,13 +175,13 @@ float3 gs_animal_ridged_butterfly_wing_scales_colorHit(float3 p, float3 n, float
     float t = q.y + 0.44;
     float ridge = 0.5 + 0.5 * cos(gs_animal_ridged_butterfly_wing_scales_TAU * s.z);
     float optical = 0.5 + 0.5 * cos(1.3 * n.x + 1.85 * q.z + 0.77 * p.x + 1.25 * sin(gs_animal_ridged_butterfly_wing_scales_uTime * 0.85) - 0.78);
-    float3 blue = lerp(float3(0.16, 0.105, 0.46), float3(0.09, 0.57, 0.78), pow(optical, 2.6));
+    float3 blue = lerp(gs_animal_ridged_butterfly_wing_scales_gsp_iridescentShadeColor, gs_animal_ridged_butterfly_wing_scales_gsp_iridescentColor, pow(optical, 2.6));
     float flash = 0.16 + 0.84 * gs_animal_ridged_butterfly_wing_scales_gauss((0.90 * p.x - 0.44 * p.y + 0.64 * (q.z - 0.5) + 0.40 * sin(gs_animal_ridged_butterfly_wing_scales_uTime)) / 1.02);
     float3 pigment = blue * (0.31 + 0.84 * flash) * (0.58 + 0.54 * ridge);
     float links = 0.5 + 0.5 * cos(t * 186.0 + 3.0 * q.x + 0.8 * sin(gs_animal_ridged_butterfly_wing_scales_TAU * s.z));
     pigment += float3(0.025, 0.030, 0.036) * links * (1.0 - ridge);
-    pigment = lerp(pigment, float3(0.33, 0.29, 0.26), 0.34 * smoothstep(0.72, 0.98, t));
-    pigment = lerp(pigment, float3(0.225, 0.171, 0.131) * (0.61 + 0.42 * ridge), 0.70 * smoothstep(0.85, 0.97, q.z));
+    pigment = lerp(pigment, gs_animal_ridged_butterfly_wing_scales_gsp_scaleTipColor, gs_animal_ridged_butterfly_wing_scales_gsp_scaleTipAmount * smoothstep(0.72, 0.98, t));
+    pigment = lerp(pigment, gs_animal_ridged_butterfly_wing_scales_gsp_brownScaleColor * (0.61 + 0.42 * ridge), gs_animal_ridged_butterfly_wing_scales_gsp_brownScaleAmount * smoothstep(0.85, 0.97, q.z));
     pigment += float3(0.055, 0.071, 0.082) * gs_animal_ridged_butterfly_wing_scales_gauss((s.x + 0.003) / 0.004);
     return gs_animal_ridged_butterfly_wing_scales_softLight(pigment, n, v, l, 0.105, 44.0, sh);
 }

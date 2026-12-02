@@ -24,17 +24,34 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_skinColor"><sg:DisplayName>Skin Colour</sg:DisplayName><sg:Default>0.848088, 0.0153252, 0.00645074</sg:Default></paramhints>
+/// <paramhints name = "c_skinShadeColor"><sg:DisplayName>Skin Shade Colour</sg:DisplayName><sg:Default>0.318547, 0.00147059, 0.00216718</sg:Default></paramhints>
+/// <paramhints name = "c_seedColor"><sg:DisplayName>Seed Colour</sg:DisplayName><sg:Default>0.933107, 0.507079, 0.100482</sg:Default></paramhints>
+/// <paramhints name = "p_seedRows"><sg:DisplayName>Seed Rows</sg:DisplayName><sg:Range>2, 10</sg:Range><sg:Default>5.25</sg:Default></paramhints>
+/// <paramhints name = "p_seedsPerRow"><sg:DisplayName>Seeds Per Row</sg:DisplayName><sg:Range>8, 50</sg:Range><sg:Default>26</sg:Default></paramhints>
+/// <paramhints name = "p_pitDepth"><sg:DisplayName>Pit Depth</sg:DisplayName><sg:Range>0, 0.04</sg:Range><sg:Default>0.012</sg:Default></paramhints>
+/// <paramhints name = "c_leafColor"><sg:DisplayName>Leaf Colour</sg:DisplayName><sg:Default>0.112805, 0.174728, 0.0134117</sg:Default></paramhints>
+/// <paramhints name = "c_backgroundColor"><sg:DisplayName>Background Colour</sg:DisplayName><sg:Default>0.125967, 0.0757391, 0.0508761</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Plants_Strawberry(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_skinColor, float3 c_skinShadeColor, float3 c_seedColor, float p_seedRows, float p_seedsPerRow, float p_pitDepth, float3 c_leafColor, float3 c_backgroundColor, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_plants_strawberry_gsp_skinColor = GlslStudies_LinearToSRGB(c_skinColor);
+    gs_plants_strawberry_gsp_skinShadeColor = GlslStudies_LinearToSRGB(c_skinShadeColor);
+    gs_plants_strawberry_gsp_seedColor = GlslStudies_LinearToSRGB(c_seedColor);
+    gs_plants_strawberry_gsp_seedRows = p_seedRows;
+    gs_plants_strawberry_gsp_seedsPerRow = p_seedsPerRow;
+    gs_plants_strawberry_gsp_pitDepth = p_pitDepth;
+    gs_plants_strawberry_gsp_leafColor = GlslStudies_LinearToSRGB(c_leafColor);
+    gs_plants_strawberry_gsp_backgroundColor = GlslStudies_LinearToSRGB(c_backgroundColor);
     float4 c;
     gs_plants_strawberry_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/14_melting.glsl
-// Source SHA-1: 5c1f1f60e0c8cdd7a821ea02e6ef9acc70abb65f
+// Source SHA-1: f94ac114a31af0035b9af0aadc1369ff7bc0682a
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -22,6 +22,23 @@ static float2 gs_wear_melting_uResolution;   // upstream uniform 'uResolution'
 static float gs_wear_melting_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_wear_melting_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float gs_wear_melting_gsp_meltAmount = 0.3;
+
+static float gs_wear_melting_gsp_puddleSize = 0.77;
+
+static float3 gs_wear_melting_gsp_slateColor = float3(0.39, 0.404, 0.393);
+
+static float3 gs_wear_melting_gsp_slateShadeColor = float3(0.185, 0.215, 0.223);
+
+static float3 gs_wear_melting_gsp_waterTint = float3(0.82, 0.91, 0.94);
+
+static float3 gs_wear_melting_gsp_frostCoreColor = float3(0.69, 0.798, 0.804);
+
+static float gs_wear_melting_gsp_coreCloudiness = 0.21;
+
+static float3 gs_wear_melting_gsp_bubbleColor = float3(0.48, 0.57, 0.57);
 
 float gs_wear_melting_hash(float2 v)
 {
@@ -83,7 +100,7 @@ float3 gs_wear_melting_stone(float2 p)
     float fleck = gs_wear_melting_fbm(p * 42.0);
     float strata = gs_wear_melting_fbm(p * float2(3.3, 15.0));
     float vein = abs(sin(3.2 * p.y + 1.8 * p.x + 3.8 * gs_wear_melting_fbm(p * 2.1) + 0.8 * strata));
-    float3 c = lerp(float3(0.185, 0.215, 0.223), float3(0.39, 0.404, 0.393), strata);
+    float3 c = lerp(gs_wear_melting_gsp_slateShadeColor, gs_wear_melting_gsp_slateColor, strata);
     c *= 0.73 + 0.45 * fleck;
     c += float3(0.18, 0.157, 0.128) * exp(-vein * 40.0);
     return c;
@@ -132,7 +149,7 @@ float gs_wear_melting_puddle(float2 p, float melt)
 {
     p -= float2(0.15, -0.09);
     float a = atan2(p.y, p.x);
-    float bound = 0.77 + 0.16 * melt + 0.078 * sin(3.0 * a + 0.7) + 0.061 * cos(5.0 * a - 1.4) + 0.036 * sin(7.0 * a);
+    float bound = gs_wear_melting_gsp_puddleSize + 0.16 * melt + 0.078 * sin(3.0 * a + 0.7) + 0.061 * cos(5.0 * a - 1.4) + 0.036 * sin(7.0 * a);
     return length(p * float2(0.87, 1.09)) - bound;
 }
 
@@ -146,7 +163,7 @@ float3 gs_wear_melting_ground(float2 p, float3 ray, float melt)
     float3 n = normalize(float3(0.36 * grad.x * gs_wear_melting_gauss(d / 0.020), 1.0, 0.36 * grad.y * gs_wear_melting_gauss(d / 0.020)));
     float3 transmit = gs_wear_melting_stone(p + refract(ray, n, 0.75).xz * 0.017);
     float3 liquid = lerp(0.7 * dry + 0.3 * transmit, gs_wear_melting_studio(reflect(ray, n)), 0.086 + 0.53 * pow(1.0 - abs(dot(ray, n)), 3.0));
-    liquid *= float3(0.82, 0.91, 0.94);
+    liquid *= gs_wear_melting_gsp_waterTint;
     liquid += float3(0.30, 0.34, 0.31) * gs_wear_melting_gauss(d / 0.008) * (0.19 + 0.81 * max(n.x - n.z, 0.0));
     float3 col = lerp(dry, liquid, gs_wear_melting_inside(d));
     float foot = gs_wear_melting_box(p, float2(0.46, 0.388), 0.13);
@@ -227,7 +244,7 @@ float3 gs_wear_melting_sampleScene(float2 uv, float melt)
     float3 mid = hit + insideRay * 0.54 * travel;
     float cloud = exp(-dot((mid - float3(0.01, 0.32, 0.02)) * float3(4.1, 3.7, 4.2), (mid - float3(0.01, 0.32, 0.02)) * float3(4.1, 3.7, 4.2)));
     float fog = gs_wear_melting_fbm(mid.xz * 17.0 + mid.y * float2(3.0, -5.0));
-    trans = lerp(trans, float3(0.69, 0.798, 0.804), cloud * (0.21 + 0.57 * fog) * min(1.0, travel * 2.1));
+    trans = lerp(trans, gs_wear_melting_gsp_frostCoreColor, cloud * (gs_wear_melting_gsp_coreCloudiness + 0.57 * fog) * min(1.0, travel * 2.1));
     float bubbles = 0.0;
     for (int i = 0; i < 49; i++)
     {
@@ -244,14 +261,14 @@ float3 gs_wear_melting_sampleScene(float2 uv, float melt)
     float3 col = lerp(trans, gs_wear_melting_studio(reflectDir), 0.072 + 0.83 * f);
     float ribbon = gs_wear_melting_gauss((reflectDir.x + 0.34 * reflectDir.z + 0.34) / 0.14) * smoothstep(0.18, 0.59, reflectDir.y);
     col += float3(0.21, 0.23, 0.23) * ribbon;
-    col += float3(0.48, 0.57, 0.57) * min(1.0, bubbles);
+    col += gs_wear_melting_gsp_bubbleColor * min(1.0, bubbles);
     col += float3(0.073, 0.10, 0.11) * min(travel, 1.0);
     return col;
 }
 
 void gs_wear_melting_main()
 {
-    float melt = 0.30 + 0.67 * (1.0 - exp(-0.18 * max(gs_wear_melting_uTime, 0.0)));
+    float melt = gs_wear_melting_gsp_meltAmount + 0.67 * (1.0 - exp(-0.18 * max(gs_wear_melting_uTime, 0.0)));
     float2 p = gs_wear_melting_screen();
     float3 col = (gs_wear_melting_sampleScene(p + gs_wear_melting_pixel() * float2(-0.26, 0.17), melt) + gs_wear_melting_sampleScene(p + gs_wear_melting_pixel() * float2(0.26, -0.17), melt)) * 0.50;
     gs_wear_melting_fragColor = gs_wear_melting_finish(col);

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/12_snake_scales.glsl
-// Source SHA-1: bbac520650cbf28ed8f912fbe03dd27bbdfa7883
+// Source SHA-1: 1f8a5705bb1e294f462c5aebcc4224a45261ac91
 // </auto-generated>
 //
 // Snake scales
@@ -18,6 +18,23 @@ static float4 gs_animal_snake_scales_gl_FragCoord;
 static float2 gs_animal_snake_scales_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_animal_snake_scales_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_snake_scales_gsp_bodyColor = float3(0.52, 0.46, 0.28);
+
+static float3 gs_animal_snake_scales_gsp_bodyShadeColor = float3(0.155, 0.172, 0.11);
+
+static float3 gs_animal_snake_scales_gsp_blotchColor = float3(0.163, 0.177, 0.143);
+
+static float gs_animal_snake_scales_gsp_blotchAmount = 0.89;
+
+static float3 gs_animal_snake_scales_gsp_sideStripeColor = float3(0.8, 0.69, 0.47);
+
+static float3 gs_animal_snake_scales_gsp_bellyColor = float3(0.79, 0.708, 0.535);
+
+static float gs_animal_snake_scales_gsp_scaleDensity = 5.1;
+
+static float gs_animal_snake_scales_gsp_keelHeight = 0.0055;
 
 static const float gs_animal_snake_scales_PI = 3.14159265359;
 static const float gs_animal_snake_scales_TAU = 6.28318530718;
@@ -104,7 +121,7 @@ float4 gs_animal_snake_scales_oneScale(float2 uv, float2 id)
     float edge = max(abs(mid) - halfWidth, max(-t, t - 1.0));
     float arch = sqrt(max(0.0, 1.0 - gs_animal_snake_scales_sq(mid / max(0.002, halfWidth))));
     float keel = gs_animal_snake_scales_gauss(mid / 0.067) * sin(gs_animal_snake_scales_PI * gs_animal_snake_scales_sat(t)) * (0.81 + 0.19 * seed);
-    float rise = (0.001 + 0.0055 * arch + 0.005 * t + 0.0055 * keel) * smoothstep(-0.012, 0.05, -edge);
+    float rise = (0.001 + 0.0055 * arch + 0.005 * t + gs_animal_snake_scales_gsp_keelHeight * keel) * smoothstep(-0.012, 0.05, -edge);
     return float4(rise, edge, keel, t);
 }
 
@@ -132,7 +149,7 @@ float4 gs_animal_snake_scales_scaleAtlas(float2 uv)
 
 float2 gs_animal_snake_scales_atlasPoint(float3 p, float3 f)
 {
-    return float2(p.x * 5.1, atan2(f.x, f.y) * 6.2);
+    return float2(p.x * gs_animal_snake_scales_gsp_scaleDensity, atan2(f.x, f.y) * 6.2);
 }
 
 float gs_animal_snake_scales_floorZ(float2 p)
@@ -175,14 +192,14 @@ float3 gs_animal_snake_scales_colorHit(float3 p, float3 n, float3 v, float3 l, f
     float lower = gs_animal_snake_scales_gauss((lateral - 1.65) / 0.095);
     float bars = 0.5 + 0.5 * cos(7.0 * p.x + 1.65 * sin(1.5 * p.x) + 2.9 * angle);
     float mott = gs_animal_snake_scales_grain(float2(uv.x * 0.58, uv.y * 0.55));
-    float3 olive = lerp(float3(0.155, 0.172, 0.11), float3(0.52, 0.46, 0.28), 0.31 + 0.32 * mott + 0.23 * bars);
+    float3 olive = lerp(gs_animal_snake_scales_gsp_bodyShadeColor, gs_animal_snake_scales_gsp_bodyColor, 0.31 + 0.32 * mott + 0.23 * bars);
     float2 row = sc.yw;
     float plateNoise = lerp(gs_animal_snake_scales_noise2(uv * float2(0.58, 0.55)), gs_animal_snake_scales_noise2(row * float2(0.58, 0.55)), smoothstep(0.0008, 0.0038, sc.x));
     float melanism = smoothstep(0.36, 0.65, 0.48 * plateNoise + 0.50 * gs_animal_snake_scales_noise2(uv * 1.54) + 0.14 * cos(uv.x * 1.12 - angle));
-    float3 dark = lerp(float3(0.064, 0.073, 0.085), float3(0.163, 0.177, 0.143), mott);
-    float3 tone = lerp(lerp(olive, dark, 0.89 * melanism), float3(0.80, 0.69, 0.47), 0.90 * buff + 0.33 * lower);
+    float3 dark = lerp(float3(0.064, 0.073, 0.085), gs_animal_snake_scales_gsp_blotchColor, mott);
+    float3 tone = lerp(lerp(olive, dark, gs_animal_snake_scales_gsp_blotchAmount * melanism), gs_animal_snake_scales_gsp_sideStripeColor, 0.90 * buff + 0.33 * lower);
     tone *= 1.0 - 0.39 * smoothstep(0.52, 0.89, bars) * smoothstep(1.0, 1.31, angle) * (1.0 - smoothstep(1.85, 2.1, angle));
-    tone = lerp(tone, float3(0.79, 0.708, 0.535), smoothstep(1.81, 2.60, angle));
+    tone = lerp(tone, gs_animal_snake_scales_gsp_bellyColor, smoothstep(1.81, 2.60, angle));
     tone *= 0.82 + 0.17 * gs_animal_snake_scales_grain(float2(uv.x * 18.0, uv.y * 36.0)) + 0.045 * sc.z;
     tone *= 0.87 + 0.13 * smoothstep(0.001, 0.006, sc.x);
     return gs_animal_snake_scales_softLight(tone, n, v, l, 0.22, 67.0, sh);

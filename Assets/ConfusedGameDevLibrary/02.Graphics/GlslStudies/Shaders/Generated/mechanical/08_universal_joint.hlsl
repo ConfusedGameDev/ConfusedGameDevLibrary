@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   mechanical/lib/08_universal_joint.glsl
-// Source SHA-1: d80a6df23ab4d39d52e150610dae691305429afb
+// Source SHA-1: 11d5bf2952d09022daf12fc11cd5d1f89e4dc3c4
 // </auto-generated>
 //
 // Filmic curve by Krzysztof Narkowicz. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_mechanical_universal_joint_gl_FragCoord;
 static float2 gs_mechanical_universal_joint_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_mechanical_universal_joint_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_mechanical_universal_joint_gsp_yokeColor = float3(0.09, 0.119, 0.139);
+
+static float gs_mechanical_universal_joint_gsp_yokeRoughness = 0.32;
+
+static float3 gs_mechanical_universal_joint_gsp_machinedColor = float3(0.72, 0.75, 0.76);
+
+static float3 gs_mechanical_universal_joint_gsp_shaftColor = float3(0.56, 0.61, 0.65);
+
+static float3 gs_mechanical_universal_joint_gsp_sealColor = float3(0.034, 0.038, 0.041);
+
+static float3 gs_mechanical_universal_joint_gsp_fittingColor = float3(0.76, 0.365, 0.116);
+
+static float gs_mechanical_universal_joint_gsp_jointAngle = 0.54;
 
 static const float gs_mechanical_universal_joint_PI = 3.14159265;
 static const float gs_mechanical_universal_joint_TAU = 6.28318531;
@@ -150,7 +165,7 @@ float2 gs_mechanical_universal_joint_scene(float3 p)
 {
     p.z -= 0.557;
     float2 left = gs_mechanical_universal_joint_yoke(float3(-p.x, p.y, p.z), false);
-    float2 axis = mul(p.xy, gs_mechanical_universal_joint_turn(-0.54));
+    float2 axis = mul(p.xy, gs_mechanical_universal_joint_turn(-gs_mechanical_universal_joint_gsp_jointAngle));
     float2 right = gs_mechanical_universal_joint_yoke(float3(axis.x, p.z, axis.y), true);
     float yPin = gs_mechanical_universal_joint_roundDisk(float3(p.xz, p.y), 0.139, 0.460, 0.025);
     float zPin = gs_mechanical_universal_joint_roundDisk(p, 0.139, 0.460, 0.025);
@@ -308,27 +323,27 @@ float3 gs_mechanical_universal_joint_render(float2 samplePos)
         float tooth = frac(52.9829189 * frac(dot(samplePos, float2(0.06711056, 0.00583715))));
         return gs_mechanical_universal_joint_exposure(gs_mechanical_universal_joint_FLOOR_TINT * (0.44 + 0.61 * falloff) * (0.29 + 0.71 * shadow) * ao * (0.985 + 0.030 * tooth));
     }
-    float3 tint = float3(0.56, 0.61, 0.65);
+    float3 tint = gs_mechanical_universal_joint_gsp_shaftColor;
     float rough = 0.20;
     float metal = 0.94;
     if (hit.y == gs_mechanical_universal_joint_BRASS)
     {
-        tint = float3(0.76, 0.365, 0.116);
+        tint = gs_mechanical_universal_joint_gsp_fittingColor;
         rough = 0.24;
     }
     if (hit.y == gs_mechanical_universal_joint_OXIDE)
     {
-        tint = float3(0.090, 0.119, 0.139);
-        rough = 0.32;
+        tint = gs_mechanical_universal_joint_gsp_yokeColor;
+        rough = gs_mechanical_universal_joint_gsp_yokeRoughness;
     }
     if (hit.y == gs_mechanical_universal_joint_ALLOY)
     {
-        tint = float3(0.72, 0.75, 0.76);
+        tint = gs_mechanical_universal_joint_gsp_machinedColor;
         rough = 0.29;
     }
     if (hit.y == gs_mechanical_universal_joint_RUBBER)
     {
-        tint = float3(0.034, 0.038, 0.041);
+        tint = gs_mechanical_universal_joint_gsp_sealColor;
         rough = 0.64;
         metal = 0.03;
     }

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   print/lib/03_translucent_watermark.glsl
-// Source SHA-1: 80fe389163d266365f297b9f0857adba28ce9f1e
+// Source SHA-1: f2b792e7cc377368b80847fd765afd2d58a28b02
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-print-lib-03-translucent-watermark
@@ -20,6 +20,21 @@ static float2 gs_print_translucent_watermark_uResolution;   // upstream uniform 
 static float gs_print_translucent_watermark_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_print_translucent_watermark_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_print_translucent_watermark_gsp_paperColor = float3(0.239, 0.196, 0.143);
+
+static float3 gs_print_translucent_watermark_gsp_backgroundColor = float3(0.065, 0.067, 0.068);
+
+static float3 gs_print_translucent_watermark_gsp_lightboxColor = float3(0.9, 0.827, 0.635);
+
+static float gs_print_translucent_watermark_gsp_paperDensity = 1.26;
+
+static float gs_print_translucent_watermark_gsp_laidLineStrength = 0.135;
+
+static float gs_print_translucent_watermark_gsp_chainLineStrength = 0.235;
+
+static float gs_print_translucent_watermark_gsp_watermarkStrength = 0.545;
 
 float gs_print_translucent_watermark_hash2(float2 cell)
 {
@@ -146,7 +161,7 @@ void gs_print_translucent_watermark_main()
     float edge = max(end, side) + 0.018 * (deckle - 0.72) + 0.019 * (gs_print_translucent_watermark_cloud(uv * 7.0) - 0.5);
     float window = 0.5 + 0.5 * tanh((1.0 - length((world.xz - float2(-0.24 + 1.42 * sin(0.83 * gs_print_translucent_watermark_uTime), 0.07)) * float2(0.87, 1.09))) * 4.1);
     float transmitted = 0.045 + 1.03 * window;
-    float3 table = lerp(float3(0.065, 0.067, 0.068), float3(0.90, 0.827, 0.635), window);
+    float3 table = lerp(gs_print_translucent_watermark_gsp_backgroundColor, gs_print_translucent_watermark_gsp_lightboxColor, window);
     float2 pulp = gs_print_translucent_watermark_pulpMat(uv);
     float distortion = 0.011 * (gs_print_translucent_watermark_cloud(uv * 13.0) - 0.5) + 0.002 * (gs_print_translucent_watermark_noise2(uv * 113.0) - 0.5);
     float2 registerPos = uv + float2(distortion, distortion * 0.7);
@@ -157,12 +172,12 @@ void gs_print_translucent_watermark_main()
     float chain = exp(-pow(abs((frac(chainCoord + 0.5) - 0.5) / 0.024), 2.0));
     float knot = chain * pow(0.5 + 0.5 * cos(laidCoord * 3.14159), 6.0);
     float drained = 1.0 - smoothstep(-0.005, 0.011, wire + 0.0022 * pulp.x);
-    float mass = 1.26 + 0.47 * (gs_print_translucent_watermark_cloud(uv * 9.0 + 0.4 * gs_print_translucent_watermark_cloud(uv * 16.0)) - 0.5) + 0.16 * (pulp.x - 0.20) - 0.135 * laid - 0.235 * chain + 0.089 * knot - 0.545 * drained;
+    float mass = gs_print_translucent_watermark_gsp_paperDensity + 0.47 * (gs_print_translucent_watermark_cloud(uv * 9.0 + 0.4 * gs_print_translucent_watermark_cloud(uv * 16.0)) - 0.5) + 0.16 * (pulp.x - 0.20) - gs_print_translucent_watermark_gsp_laidLineStrength * laid - gs_print_translucent_watermark_gsp_chainLineStrength * chain + 0.089 * knot - gs_print_translucent_watermark_gsp_watermarkStrength * drained;
     mass *= 0.90 + 0.10 * smoothstep(-0.009, 0.035, -edge);
     float2 slope = float2(gs_print_translucent_watermark_elevation(world.xz + float2(0.002, 0)) - world.y, gs_print_translucent_watermark_elevation(world.xz + float2(0, 0.002)) - world.y) / 0.002;
     float3 normal = normalize(float3(-slope.x, 1.0, -slope.y));
     float grazing = dot(normal, normalize(float3(-0.83, 0.53, -0.40)));
-    float3 reflected = float3(0.239, 0.196, 0.143) * (1.0 + 0.24 * grazing + 0.043 * pulp.x - 0.050 * pulp.y);
+    float3 reflected = gs_print_translucent_watermark_gsp_paperColor * (1.0 + 0.24 * grazing + 0.043 * pulp.x - 0.050 * pulp.y);
     float3 transfer = exp(-mass * float3(0.89, 1.20, 1.64) / max(0.45, dot(normal, -ray)));
     float3 col = reflected + transmitted * transfer;
     float2 foldN = normalize(float2(0.78, -0.62));

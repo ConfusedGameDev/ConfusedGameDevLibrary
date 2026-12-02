@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   mechanical/lib/05_toothed_timing_belt.glsl
-// Source SHA-1: 49c36663a582df173e480dc257ddd53ecf06c77f
+// Source SHA-1: 2da128796f6ca8aee689a278baf13c7caa28fffd
 // </auto-generated>
 //
 // Filmic curve by Krzysztof Narkowicz. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_mechanical_toothed_timing_belt_gl_FragCoord;
 static float2 gs_mechanical_toothed_timing_belt_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_mechanical_toothed_timing_belt_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_mechanical_toothed_timing_belt_gsp_beltColor = float3(0.034, 0.038, 0.041);
+
+static float gs_mechanical_toothed_timing_belt_gsp_beltRoughness = 0.64;
+
+static float3 gs_mechanical_toothed_timing_belt_gsp_cordColor = float3(0.82, 0.65, 0.4);
+
+static float3 gs_mechanical_toothed_timing_belt_gsp_drivePulleyColor = float3(0.72, 0.75, 0.76);
+
+static float3 gs_mechanical_toothed_timing_belt_gsp_idlerPulleyColor = float3(0.56, 0.61, 0.65);
+
+static float gs_mechanical_toothed_timing_belt_gsp_beltToothHeight = 0.045;
+
+static float gs_mechanical_toothed_timing_belt_gsp_beltThickness = 0.074;
 
 static const float gs_mechanical_toothed_timing_belt_PI = 3.14159265;
 static const float gs_mechanical_toothed_timing_belt_TAU = 6.28318531;
@@ -136,8 +151,8 @@ float2 gs_mechanical_toothed_timing_belt_scene(float3 p)
             path = p.y < 0.0 ? gs_mechanical_toothed_timing_belt_PI * gs_mechanical_toothed_timing_belt_radius + gs_mechanical_toothed_timing_belt_span - p.x : 2.0 * gs_mechanical_toothed_timing_belt_PI * gs_mechanical_toothed_timing_belt_radius + 3.0 * gs_mechanical_toothed_timing_belt_span + p.x;
         }
     }
-    float inner = gs_mechanical_toothed_timing_belt_radius - 0.052 + 0.045 * gs_mechanical_toothed_timing_belt_tooth(gs_mechanical_toothed_timing_belt_TAU * path / gs_mechanical_toothed_timing_belt_pitch);
-    float belt2 = max((inner - r) * 0.51, r - (gs_mechanical_toothed_timing_belt_radius + 0.074));
+    float inner = gs_mechanical_toothed_timing_belt_radius - 0.052 + gs_mechanical_toothed_timing_belt_gsp_beltToothHeight * gs_mechanical_toothed_timing_belt_tooth(gs_mechanical_toothed_timing_belt_TAU * path / gs_mechanical_toothed_timing_belt_pitch);
+    float belt2 = max((inner - r) * 0.51, r - (gs_mechanical_toothed_timing_belt_radius + gs_mechanical_toothed_timing_belt_gsp_beltThickness));
     float belt = gs_mechanical_toothed_timing_belt_extrude(belt2 + 0.006, abs(p.z - 0.421) - 0.199) - 0.006;
     bool cord = p.z > 0.623 && abs(r - gs_mechanical_toothed_timing_belt_radius) < 0.004;
     return gs_mechanical_toothed_timing_belt_unite(wheel, float2(belt, cord ? gs_mechanical_toothed_timing_belt_GROUND : gs_mechanical_toothed_timing_belt_RUBBER));
@@ -285,7 +300,7 @@ float3 gs_mechanical_toothed_timing_belt_render(float2 samplePos)
         float tooth = frac(52.9829189 * frac(dot(samplePos, float2(0.06711056, 0.00583715))));
         return gs_mechanical_toothed_timing_belt_exposure(gs_mechanical_toothed_timing_belt_FLOOR_TINT * (0.44 + 0.61 * falloff) * (0.29 + 0.71 * shadow) * ao * (0.985 + 0.030 * tooth));
     }
-    float3 tint = float3(0.56, 0.61, 0.65);
+    float3 tint = gs_mechanical_toothed_timing_belt_gsp_idlerPulleyColor;
     float rough = 0.20;
     float metal = 0.94;
     if (hit.y == gs_mechanical_toothed_timing_belt_BRASS)
@@ -300,13 +315,13 @@ float3 gs_mechanical_toothed_timing_belt_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_toothed_timing_belt_ALLOY)
     {
-        tint = float3(0.72, 0.75, 0.76);
+        tint = gs_mechanical_toothed_timing_belt_gsp_drivePulleyColor;
         rough = 0.29;
     }
     if (hit.y == gs_mechanical_toothed_timing_belt_RUBBER)
     {
-        tint = float3(0.034, 0.038, 0.041);
-        rough = 0.64;
+        tint = gs_mechanical_toothed_timing_belt_gsp_beltColor;
+        rough = gs_mechanical_toothed_timing_belt_gsp_beltRoughness;
         metal = 0.03;
     }
     if (hit.y == gs_mechanical_toothed_timing_belt_ENAMEL)
@@ -317,7 +332,7 @@ float3 gs_mechanical_toothed_timing_belt_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_toothed_timing_belt_GROUND)
     {
-        tint = float3(0.82, 0.65, 0.40);
+        tint = gs_mechanical_toothed_timing_belt_gsp_cordColor;
         rough = 0.40;
     }
     if (hit.y == gs_mechanical_toothed_timing_belt_POLISHED)

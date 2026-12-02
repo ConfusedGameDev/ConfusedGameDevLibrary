@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/13_lichen_growth.glsl
-// Source SHA-1: 67a834808091106577113ec7a4da60e73e729521
+// Source SHA-1: a71faeba03b65ded9e93205335c360d2a88bcfbf
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -22,6 +22,23 @@ static float2 gs_wear_lichen_growth_uResolution;   // upstream uniform 'uResolut
 static float gs_wear_lichen_growth_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_wear_lichen_growth_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_lichen_growth_gsp_rockColor = float3(0.45, 0.415, 0.36);
+
+static float3 gs_wear_lichen_growth_gsp_rockShadeColor = float3(0.223, 0.242, 0.231);
+
+static float3 gs_wear_lichen_growth_gsp_lichenColor = float3(0.54, 0.576, 0.299);
+
+static float3 gs_wear_lichen_growth_gsp_lichenLightColor = float3(0.8, 0.795, 0.414);
+
+static float3 gs_wear_lichen_growth_gsp_fruitColor = float3(0.113, 0.116, 0.092);
+
+static float gs_wear_lichen_growth_gsp_areoleDensity = 23.0;
+
+static float gs_wear_lichen_growth_gsp_crackWidth = 0.034;
+
+static float gs_wear_lichen_growth_gsp_colonySpread = 0.037;
 
 float gs_wear_lichen_growth_hash(float2 v)
 {
@@ -152,25 +169,25 @@ void gs_wear_lichen_growth_main()
     float quartz = gs_wear_lichen_growth_fbm(mul(p, gs_wear_lichen_growth_rot(0.61)) * float2(14, 49));
     float strat = gs_wear_lichen_growth_fbm(p * float2(7.0, 17.0));
     float seam = abs(0.60 * p.x - p.y - 0.44 + 0.18 * (gs_wear_lichen_growth_fbm(p * 4.0) - 0.5));
-    float3 granite = lerp(float3(0.223, 0.242, 0.231), float3(0.45, 0.415, 0.36), strat);
+    float3 granite = lerp(gs_wear_lichen_growth_gsp_rockShadeColor, gs_wear_lichen_growth_gsp_rockColor, strat);
     granite += float3(0.18, 0.17, 0.15) * smoothstep(0.55, 0.77, quartz);
     granite *= 0.57 + 0.49 * gs_wear_lichen_growth_bump(0.020 * strat + 0.009 * rough + 0.004 * quartz);
     granite *= 1.0 - 0.61 * exp(-seam * 111.0);
     granite += float3(0.085, 0.083, 0.070) * gs_wear_lichen_growth_gauss((seam - 0.019) / 0.012);
-    float d = gs_wear_lichen_growth_colonyEdge(p) - 0.037 * (1.0 - exp(-max(0.0, gs_wear_lichen_growth_uTime) * 0.15));
+    float d = gs_wear_lichen_growth_colonyEdge(p) - gs_wear_lichen_growth_gsp_colonySpread * (1.0 - exp(-max(0.0, gs_wear_lichen_growth_uTime) * 0.15));
     float2 substrate = p + 0.042 * float2(gs_wear_lichen_growth_fbm(p * 14.0), gs_wear_lichen_growth_fbm(p * 14.0 + 5.0));
-    float2 q = substrate * 23.0 + 1.34 * float2(gs_wear_lichen_growth_fbm(p * 4.0 + 2.0), gs_wear_lichen_growth_fbm(p * 3.7 - 4.0));
+    float2 q = substrate * gs_wear_lichen_growth_gsp_areoleDensity + 1.34 * float2(gs_wear_lichen_growth_fbm(p * 4.0 + 2.0), gs_wear_lichen_growth_fbm(p * 3.7 - 4.0));
     float3 cell = gs_wear_lichen_growth_mosaic(q);
     float taper = smoothstep(-0.12, 0.025, d);
-    float cut = 0.034 + 0.095 * taper + 0.072 * cell.z + 0.074 * (rough - 0.50);
+    float cut = gs_wear_lichen_growth_gsp_crackWidth + 0.095 * taper + 0.072 * cell.z + 0.074 * (rough - 0.50);
     float gap = cell.x - cut;
     float margin = d + 0.014 * cell.z + 0.012 * taper * (1.0 - cell.x);
     float thallus = gs_wear_lichen_growth_inside(margin) * smoothstep(-0.018, 0.038, gap);
     float fruit = smoothstep(0.71, 0.80, cell.z) * smoothstep(0.13, 0.30, cell.x) * smoothstep(0.032, 0.16, -d);
     float dome = (0.002 + 0.010 * smoothstep(-0.03, 0.38, gap)) * (1.0 - 0.55 * cell.y) + 0.0024 * rough;
-    float3 plate = lerp(float3(0.54, 0.576, 0.299), float3(0.80, 0.795, 0.414), 0.22 + 0.37 * gs_wear_lichen_growth_fbm(p * 4.8) + 0.26 * cell.z);
+    float3 plate = lerp(gs_wear_lichen_growth_gsp_lichenColor, gs_wear_lichen_growth_gsp_lichenLightColor, 0.22 + 0.37 * gs_wear_lichen_growth_fbm(p * 4.8) + 0.26 * cell.z);
     plate *= 0.73 + 0.36 * gs_wear_lichen_growth_bump(dome) + 0.08 * rough;
-    plate = lerp(plate, float3(0.113, 0.116, 0.092) * (0.65 + 0.42 * gs_wear_lichen_growth_bump(dome)), fruit);
+    plate = lerp(plate, gs_wear_lichen_growth_gsp_fruitColor * (0.65 + 0.42 * gs_wear_lichen_growth_bump(dome)), fruit);
     float3 basal = lerp(float3(0.093, 0.096, 0.081), float3(0.222, 0.233, 0.176), rough);
     float perimeter = gs_wear_lichen_growth_inside(d - 0.005 - 0.008 * quartz + 0.008 * (rough - 0.5));
     float3 col = lerp(granite, basal, perimeter * (0.76 + 0.24 * smoothstep(0.0, 0.026, -d)));

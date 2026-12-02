@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/05_terry_cloth_loop_pile.glsl
-// Source SHA-1: 5f414a8cf5052ae26fb3cea30c8fb0d6fd26d3bb
+// Source SHA-1: d3742ab88a520cffc9484116e97245ecbde6488c
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_textiles_terry_cloth_loop_pile_gl_FragCoord;
 static float2 gs_textiles_terry_cloth_loop_pile_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_terry_cloth_loop_pile_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_terry_cloth_loop_pile_gsp_loopColor = float3(0.82, 0.86, 0.72);
+
+static float3 gs_textiles_terry_cloth_loop_pile_gsp_loopShadeColor = float3(0.49, 0.67, 0.6);
+
+static float3 gs_textiles_terry_cloth_loop_pile_gsp_stripeColor = float3(0.27, 0.43, 0.42);
+
+static float3 gs_textiles_terry_cloth_loop_pile_gsp_groundColor = float3(0.44, 0.53, 0.48);
+
+static float gs_textiles_terry_cloth_loop_pile_gsp_loopThickness = 0.132;
+
+static float gs_textiles_terry_cloth_loop_pile_gsp_loopHeight = 0.55;
+
+static float gs_textiles_terry_cloth_loop_pile_gsp_loopDisorder = 0.51;
 
 static const float gs_textiles_terry_cloth_loop_pile_PI = 3.14159265359;
 
@@ -204,7 +219,7 @@ float3 gs_textiles_terry_cloth_loop_pile_loopPoint(float t, float2 root, float s
     float lift = sin(a);
     float sway = sin(gs_textiles_terry_cloth_loop_pile_TAU * t);
     float x = -0.37 * cos(a) - 0.070 * sway + 0.04 * sin(3.0 * a) + lean * lift;
-    float y = (0.55 + 0.37 * seed) * lift + 0.14 * sway + 0.08 * sin(3.0 * a) * seed;
+    float y = (gs_textiles_terry_cloth_loop_pile_gsp_loopHeight + 0.37 * seed) * lift + 0.14 * sway + 0.08 * sin(3.0 * a) * seed;
     return float3(root + float2(x, y), lift * (0.44 + 0.18 * seed) - 0.25 * root.y);
 }
 
@@ -214,7 +229,7 @@ void gs_textiles_terry_cloth_loop_pile_main()
     p.x += 0.10 * sin(1.9 * p.y);
     float2 g = p * 7.1;
     float fp = gs_textiles_terry_cloth_loop_pile_pixel() * 7.1;
-    float3 ground = float3(0.44, 0.53, 0.48) * gs_textiles_terry_cloth_loop_pile_weave(g * 3.5, fp * 3.5);
+    float3 ground = gs_textiles_terry_cloth_loop_pile_gsp_groundColor * gs_textiles_terry_cloth_loop_pile_weave(g * 3.5, fp * 3.5);
     gs_textiles_terry_cloth_loop_pile_Yarn hit = gs_textiles_terry_cloth_loop_pile_emptyYarn();
     float shade = 1.0;
     for (int j = -2; j <= 1; j++)
@@ -232,11 +247,11 @@ void gs_textiles_terry_cloth_loop_pile_main()
             float2 id = float2(col, row);
             float seed = gs_textiles_terry_cloth_loop_pile_hash(id);
             float2 foot = float2(col + offset + 0.25 * (gs_textiles_terry_cloth_loop_pile_hash(id + 6.0) - 0.5), y + 0.22 * (seed - 0.5));
-            float lean = 0.28 * sin(0.36 * col + 0.73 * row) + 0.51 * (gs_textiles_terry_cloth_loop_pile_hash(id + 19.0) - 0.5);
-            float3 dye = lerp(float3(0.49, 0.67, 0.60), float3(0.82, 0.86, 0.72), 0.29 + 0.42 * seed);
+            float lean = 0.28 * sin(0.36 * col + 0.73 * row) + gs_textiles_terry_cloth_loop_pile_gsp_loopDisorder * (gs_textiles_terry_cloth_loop_pile_hash(id + 19.0) - 0.5);
+            float3 dye = lerp(gs_textiles_terry_cloth_loop_pile_gsp_loopShadeColor, gs_textiles_terry_cloth_loop_pile_gsp_loopColor, 0.29 + 0.42 * seed);
             if (glsl_mod(row + 6.0, 27.0) < 2.0)
             {
-                dye = float3(0.27, 0.43, 0.42);
+                dye = gs_textiles_terry_cloth_loop_pile_gsp_stripeColor;
             }
             lean += 0.21 * sin(col * 0.81 + seed * 3.4) + 0.26 * sin(row * 0.32);
             float3 a = gs_textiles_terry_cloth_loop_pile_loopPoint(0.0, foot, seed, lean);
@@ -244,7 +259,7 @@ void gs_textiles_terry_cloth_loop_pile_main()
             for (int k = 1; k <= 14; k++)
             {
                 float3 b = gs_textiles_terry_cloth_loop_pile_loopPoint(float(k) / 14.0, foot, seed, lean);
-                float radius = 0.132 + 0.032 * seed;
+                float radius = gs_textiles_terry_cloth_loop_pile_gsp_loopThickness + 0.032 * seed;
                 float contact = gs_textiles_terry_cloth_loop_pile_segment(g + float2(0.10, 0.11), a.xy, b.xy);
                 shade = min(shade, 0.50 + 0.50 * smoothstep(radius, radius + 0.23, contact));
                 gs_textiles_terry_cloth_loop_pile_strand(hit, g, a, b, radius, u, 34.0, fp, dye);

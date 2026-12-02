@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/07_hinged_bivalve_shell_with_growth_lines.glsl
-// Source SHA-1: 955636503d6964bf19e295ab663325ac0b7f2621
+// Source SHA-1: 2ae3cecb8dd2c2bd45679608babb37f945167fbc
 // </auto-generated>
 //
 // Hinged bivalve shell with growth lines
@@ -22,6 +22,23 @@ static float gs_animal_hinged_bivalve_shell_with_growth_lines_uOpen;   // upstre
 static float gs_animal_hinged_bivalve_shell_with_growth_lines_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_animal_hinged_bivalve_shell_with_growth_lines_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_outerColor = float3(0.88, 0.687, 0.494);
+
+static float3 gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_outerShadeColor = float3(0.44, 0.216, 0.146);
+
+static float3 gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_blotchColor = float3(0.88, 0.83, 0.71);
+
+static float gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_blotchAmount = 0.55;
+
+static float3 gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_innerColor = float3(0.94, 0.89, 0.79);
+
+static float gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_ribCount = 20.0;
+
+static float gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_ribHeight = 0.046;
+
+static float3 gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_hingeColor = float3(0.29, 0.224, 0.143);
 
 static const float gs_animal_hinged_bivalve_shell_with_growth_lines_PI = 3.14159265359;
 static const float gs_animal_hinged_bivalve_shell_with_growth_lines_TAU = 6.28318530718;
@@ -109,7 +126,7 @@ float4 gs_animal_hinged_bivalve_shell_with_growth_lines_valve(float3 p, int id)
 {
     float3 q = gs_animal_hinged_bivalve_shell_with_growth_lines_valveFrame(p, id);
     float a = atan2(q.x, q.y + 0.075);
-    float ribs = pow(0.5 + 0.5 * cos(20.0 * a + 0.38 * sin(4.0 * a + 3.0 * q.y)), 1.35);
+    float ribs = pow(0.5 + 0.5 * cos(gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_ribCount * a + 0.38 * sin(4.0 * a + 3.0 * q.y)), 1.35);
     float2 outline = (q.xy - float2(0.034 * q.y, 0.515)) / float2(0.64 + 0.115 * clamp(q.y, 0.0, 1.0), 0.535);
     float radius = length(outline);
     float d = (radius - 1.0) * 0.52 - 0.025 * ribs * smoothstep(0.12, 0.50, q.y);
@@ -119,7 +136,7 @@ float4 gs_animal_hinged_bivalve_shell_with_growth_lines_valve(float3 p, int id)
     float bulge = 0.20 * max(0.0, 1.0 - dot(outline, outline));
     float phase = t * 104.0 + 0.95 * sin(t * 18.0) + 0.60 * sin(7.0 * a + 9.0 * t);
     float wear = smoothstep(0.09, 0.38, t);
-    float height = -bulge - (id == 1 ? 0.046 : 0.007) * t * ribs - (id == 1 ? 0.0024 : 0.00018) * sin(phase) * wear;
+    float height = -bulge - (id == 1 ? gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_ribHeight : 0.007) * t * ribs - (id == 1 ? 0.0024 : 0.00018) * sin(phase) * wear;
     float thick = 0.017 + 0.013 * (1.0 - min(t, 1.0));
     float vertical = abs(q.z - height) - thick;
     return float4(max(d, vertical) * 0.50, t, a, q.z - height);
@@ -152,7 +169,7 @@ float3 gs_animal_hinged_bivalve_shell_with_growth_lines_colorHit(float3 p, float
     }
     if (id > 2.5)
     {
-        return gs_animal_hinged_bivalve_shell_with_growth_lines_softLight(float3(0.29, 0.224, 0.143) * (0.62 + 0.36 * gs_animal_hinged_bivalve_shell_with_growth_lines_grain(float2(p.x * 110.0, p.y * 12.0))), n, v, l, 0.16, 30.0, sh);
+        return gs_animal_hinged_bivalve_shell_with_growth_lines_softLight(gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_hingeColor * (0.62 + 0.36 * gs_animal_hinged_bivalve_shell_with_growth_lines_grain(float2(p.x * 110.0, p.y * 12.0))), n, v, l, 0.16, 30.0, sh);
     }
     float4 s = gs_animal_hinged_bivalve_shell_with_growth_lines_valve(p, int(id));
     float3 q = gs_animal_hinged_bivalve_shell_with_growth_lines_valveFrame(p, int(id));
@@ -160,9 +177,9 @@ float3 gs_animal_hinged_bivalve_shell_with_growth_lines_colorHit(float3 p, float
     float a = s.z;
     float layers = 0.5 + 0.5 * sin(t * 47.0 + 0.5 * sin(6.0 * a) + 1.2 * sin(t * 12.0));
     float stripe = 0.5 + 0.5 * cos(a * 19.0 + 1.4 * sin(a * 3.0) + 0.48 * t);
-    float3 outer = lerp(float3(0.44, 0.216, 0.146), float3(0.88, 0.687, 0.494), 0.22 + 0.26 * stripe + 0.21 * layers + 0.22 * gs_animal_hinged_bivalve_shell_with_growth_lines_grain(q.xy * 23.0));
-    outer = lerp(outer, float3(0.88, 0.83, 0.71), 0.55 * smoothstep(0.65, 0.86, gs_animal_hinged_bivalve_shell_with_growth_lines_grain(q.xy * 7.0) + 0.16 * cos(a * 6.0)));
-    float3 inner = lerp(float3(0.77, 0.665, 0.59), float3(0.94, 0.89, 0.79), 0.30 + 0.42 * t);
+    float3 outer = lerp(gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_outerShadeColor, gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_outerColor, 0.22 + 0.26 * stripe + 0.21 * layers + 0.22 * gs_animal_hinged_bivalve_shell_with_growth_lines_grain(q.xy * 23.0));
+    outer = lerp(outer, gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_blotchColor, gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_blotchAmount * smoothstep(0.65, 0.86, gs_animal_hinged_bivalve_shell_with_growth_lines_grain(q.xy * 7.0) + 0.16 * cos(a * 6.0)));
+    float3 inner = lerp(float3(0.77, 0.665, 0.59), gs_animal_hinged_bivalve_shell_with_growth_lines_gsp_innerColor, 0.30 + 0.42 * t);
     inner += float3(-0.05, 0.016, 0.061) * sin(5.0 * a + 8.0 * t);
     float2 scar = (q.xy - float2(0.09, 0.55)) / float2(0.157, 0.095);
     inner *= 1.0 - 0.10 * exp(-abs(dot(scar, scar) - 1.0) * 4.0);

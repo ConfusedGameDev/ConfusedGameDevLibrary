@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   mechanical/lib/06_closed_end_compression_spring.glsl
-// Source SHA-1: 86cf2b428e890cc74e5754fadd43f1686739fb8f
+// Source SHA-1: 262697a263e55a27f0ba174a7039ab2d8ca3c82a
 // </auto-generated>
 //
 // Filmic curve by Krzysztof Narkowicz. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,17 @@ static float4 gs_mechanical_closed_end_compression_spring_gl_FragCoord;
 static float2 gs_mechanical_closed_end_compression_spring_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_mechanical_closed_end_compression_spring_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_mechanical_closed_end_compression_spring_gsp_coilColor = float3(0.09, 0.119, 0.139);
+
+static float gs_mechanical_closed_end_compression_spring_gsp_coilRoughness = 0.32;
+
+static float3 gs_mechanical_closed_end_compression_spring_gsp_groundEndColor = float3(0.56, 0.61, 0.65);
+
+static float gs_mechanical_closed_end_compression_spring_gsp_groundEndRoughness = 0.2;
+
+static float gs_mechanical_closed_end_compression_spring_gsp_metalness = 0.94;
 
 static const float gs_mechanical_closed_end_compression_spring_PI = 3.14159265;
 static const float gs_mechanical_closed_end_compression_spring_TAU = 6.28318531;
@@ -254,9 +265,9 @@ float3 gs_mechanical_closed_end_compression_spring_render(float2 samplePos)
         float tooth = frac(52.9829189 * frac(dot(samplePos, float2(0.06711056, 0.00583715))));
         return gs_mechanical_closed_end_compression_spring_exposure(gs_mechanical_closed_end_compression_spring_FLOOR_TINT * (0.44 + 0.61 * falloff) * (0.29 + 0.71 * shadow) * ao * (0.985 + 0.030 * tooth));
     }
-    float3 tint = float3(0.56, 0.61, 0.65);
-    float rough = 0.20;
-    float metal = 0.94;
+    float3 tint = gs_mechanical_closed_end_compression_spring_gsp_groundEndColor;
+    float rough = gs_mechanical_closed_end_compression_spring_gsp_groundEndRoughness;
+    float metal = gs_mechanical_closed_end_compression_spring_gsp_metalness;
     if (hit.y == gs_mechanical_closed_end_compression_spring_BRASS)
     {
         tint = float3(0.76, 0.365, 0.116);
@@ -264,8 +275,8 @@ float3 gs_mechanical_closed_end_compression_spring_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_closed_end_compression_spring_OXIDE)
     {
-        tint = float3(0.090, 0.119, 0.139);
-        rough = 0.32;
+        tint = gs_mechanical_closed_end_compression_spring_gsp_coilColor;
+        rough = gs_mechanical_closed_end_compression_spring_gsp_coilRoughness;
     }
     if (hit.y == gs_mechanical_closed_end_compression_spring_ALLOY)
     {

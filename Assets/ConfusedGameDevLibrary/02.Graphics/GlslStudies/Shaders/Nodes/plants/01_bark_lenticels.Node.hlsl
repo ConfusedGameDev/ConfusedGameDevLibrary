@@ -24,17 +24,32 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_barkColor"><sg:DisplayName>Bark Colour</sg:DisplayName><sg:Default>0.273838, 0.0929139, 0.0488973</sg:Default></paramhints>
+/// <paramhints name = "c_barkShadeColor"><sg:DisplayName>Bark Shade Colour</sg:DisplayName><sg:Default>0.0592535, 0.0163381, 0.0100228</sg:Default></paramhints>
+/// <paramhints name = "c_corkColor"><sg:DisplayName>Cork Colour</sg:DisplayName><sg:Default>0.538236, 0.284647, 0.132868</sg:Default></paramhints>
+/// <paramhints name = "p_lenticelRows"><sg:DisplayName>Lenticel Rows</sg:DisplayName><sg:Range>1.5, 15</sg:Range><sg:Default>5.7</sg:Default></paramhints>
+/// <paramhints name = "p_lenticelLength"><sg:DisplayName>Lenticel Length</sg:DisplayName><sg:Range>0, 0.9</sg:Range><sg:Default>0.62</sg:Default></paramhints>
+/// <paramhints name = "p_lenticelOpening"><sg:DisplayName>Lenticel Opening</sg:DisplayName><sg:Range>0, 0.25</sg:Range><sg:Default>0.086</sg:Default></paramhints>
+/// <paramhints name = "c_backgroundColor"><sg:DisplayName>Background Colour</sg:DisplayName><sg:Default>0.354692, 0.420033, 0.306999</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Plants_BarkLenticels(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_barkColor, float3 c_barkShadeColor, float3 c_corkColor, float p_lenticelRows, float p_lenticelLength, float p_lenticelOpening, float3 c_backgroundColor, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_plants_bark_lenticels_gsp_barkColor = GlslStudies_LinearToSRGB(c_barkColor);
+    gs_plants_bark_lenticels_gsp_barkShadeColor = GlslStudies_LinearToSRGB(c_barkShadeColor);
+    gs_plants_bark_lenticels_gsp_corkColor = GlslStudies_LinearToSRGB(c_corkColor);
+    gs_plants_bark_lenticels_gsp_lenticelRows = p_lenticelRows;
+    gs_plants_bark_lenticels_gsp_lenticelLength = p_lenticelLength;
+    gs_plants_bark_lenticels_gsp_lenticelOpening = p_lenticelOpening;
+    gs_plants_bark_lenticels_gsp_backgroundColor = GlslStudies_LinearToSRGB(c_backgroundColor);
     float4 c;
     gs_plants_bark_lenticels_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

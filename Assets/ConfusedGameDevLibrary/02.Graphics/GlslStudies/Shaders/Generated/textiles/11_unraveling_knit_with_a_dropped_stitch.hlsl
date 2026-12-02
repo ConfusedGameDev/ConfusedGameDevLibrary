@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/11_unraveling_knit_with_a_dropped_stitch.glsl
-// Source SHA-1: fac1fffcd409b15953c25846f6886103fe3484e8
+// Source SHA-1: 8a6c8f407cc524300b83c3deb28ef75bdfb5b2bd
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_textiles_unraveling_knit_with_a_dropped_stitch_gl_FragCoord;
 static float2 gs_textiles_unraveling_knit_with_a_dropped_stitch_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_unraveling_knit_with_a_dropped_stitch_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_woolColor = float3(0.87, 0.65, 0.44);
+
+static float3 gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_woolShadeColor = float3(0.65, 0.38, 0.245);
+
+static float3 gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_backgroundColor = float3(0.165, 0.145, 0.145);
+
+static float gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_yarnThickness = 0.174;
+
+static float gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_ladderThickness = 0.109;
+
+static float gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_ladderSpread = 0.205;
+
+static float gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_heatherStrength = 0.2;
 
 static const float gs_textiles_unraveling_knit_with_a_dropped_stitch_PI = 3.14159265359;
 
@@ -212,7 +227,7 @@ float3 gs_textiles_unraveling_knit_with_a_dropped_stitch_knot(int k, float2 id)
     }
     q.x += 0.051 * sin(gs_textiles_unraveling_knit_with_a_dropped_stitch_PI * u) * sin(id.x + id.y * 2.0);
     float2 world = id + q.xy;
-    world.x += 0.205 * tanh(world.x * 1.53) * smoothstep(-1.0, 1.0, world.y);
+    world.x += gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_ladderSpread * tanh(world.x * 1.53) * smoothstep(-1.0, 1.0, world.y);
     return float3(world, q.z);
 }
 
@@ -223,7 +238,7 @@ void gs_textiles_unraveling_knit_with_a_dropped_stitch_main()
     g.x += 0.21 * sin(0.58 * g.y);
     float fp = gs_textiles_unraveling_knit_with_a_dropped_stitch_pixel() * 4.3;
     gs_textiles_unraveling_knit_with_a_dropped_stitch_Yarn hit = gs_textiles_unraveling_knit_with_a_dropped_stitch_emptyYarn();
-    float3 c = gs_textiles_unraveling_knit_with_a_dropped_stitch_backdrop(p, float3(0.165, 0.145, 0.145));
+    float3 c = gs_textiles_unraveling_knit_with_a_dropped_stitch_backdrop(p, gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_backgroundColor);
     float shade = 1.0;
     float2 cell = floor(g + float2(0.5, 0.0));
     for (int j = -2; j <= 1; j++)
@@ -235,7 +250,7 @@ void gs_textiles_unraveling_knit_with_a_dropped_stitch_main()
             {
                 continue;
             }
-            float3 dye = lerp(float3(0.65, 0.38, 0.245), float3(0.87, 0.65, 0.44), 0.20 + 0.47 * gs_textiles_unraveling_knit_with_a_dropped_stitch_hash(id));
+            float3 dye = lerp(gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_woolShadeColor, gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_woolColor, 0.20 + 0.47 * gs_textiles_unraveling_knit_with_a_dropped_stitch_hash(id));
             float u = gs_textiles_unraveling_knit_with_a_dropped_stitch_hash(id);
             for (int k = 0; k < 10; k++)
             {
@@ -247,7 +262,7 @@ void gs_textiles_unraveling_knit_with_a_dropped_stitch_main()
                 for (int t = 1; t <= 3; t++)
                 {
                     float3 next = gs_textiles_unraveling_knit_with_a_dropped_stitch_spline(a, b, cc, d, float(t) / 3.0);
-                    float r = id.x == 0.0 && id.y >= 0.0 ? 0.109 : 0.174;
+                    float r = id.x == 0.0 && id.y >= 0.0 ? gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_ladderThickness : gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_yarnThickness;
                     float ds = gs_textiles_unraveling_knit_with_a_dropped_stitch_segment(g + float2(0.087, 0.108), prev.xy, next.xy);
                     shade = min(shade, 0.42 + 0.58 * smoothstep(r, r + 0.19, ds));
                     gs_textiles_unraveling_knit_with_a_dropped_stitch_strand(hit, g, prev, next, r, u, 35.0, fp, dye);
@@ -262,7 +277,7 @@ void gs_textiles_unraveling_knit_with_a_dropped_stitch_main()
     {
         float3 wool = gs_textiles_unraveling_knit_with_a_dropped_stitch_yarnColor(hit, fp, 35.0, 0.85);
         float heather = gs_textiles_unraveling_knit_with_a_dropped_stitch_noise(g * 43.0 + 4.0 * gs_textiles_unraveling_knit_with_a_dropped_stitch_noise(g * 9.0));
-        wool *= 0.89 + 0.20 * heather;
+        wool *= 0.89 + gs_textiles_unraveling_knit_with_a_dropped_stitch_gsp_heatherStrength * heather;
         wool *= 0.80 + 0.20 * smoothstep(-0.15, 0.25, hit.z);
         c = lerp(c, wool, hit.coverage);
     }

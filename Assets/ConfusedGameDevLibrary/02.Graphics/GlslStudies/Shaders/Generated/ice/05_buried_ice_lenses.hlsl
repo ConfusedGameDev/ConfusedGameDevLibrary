@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   ice/lib/05_buried_ice_lenses.glsl
-// Source SHA-1: 8f7e73e1bce93642be56b46697f402cc6568c9be
+// Source SHA-1: ef2e695cf1acb83a6f03c3b9ee6f265b0b6fb8eb
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_ice_buried_ice_lenses_gl_FragCoord;
 static float2 gs_ice_buried_ice_lenses_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_ice_buried_ice_lenses_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_ice_buried_ice_lenses_gsp_lensColor = float3(0.7, 0.77, 0.74);
+
+static float3 gs_ice_buried_ice_lenses_gsp_lensShadeColor = float3(0.25, 0.35, 0.36);
+
+static float3 gs_ice_buried_ice_lenses_gsp_soilColor = float3(0.45, 0.311, 0.205);
+
+static float3 gs_ice_buried_ice_lenses_gsp_soilShadeColor = float3(0.102, 0.073, 0.052);
+
+static float gs_ice_buried_ice_lenses_gsp_lensThickness = 0.045;
+
+static float gs_ice_buried_ice_lenses_gsp_lensContinuity = 0.32;
+
+static float gs_ice_buried_ice_lenses_gsp_gritInclusion = 0.74;
+
+static float gs_ice_buried_ice_lenses_gsp_frostContrast = 0.18;
 
 float gs_ice_buried_ice_lenses_hash(float2 p)
 {
@@ -74,7 +91,7 @@ float gs_ice_buried_ice_lenses_edgeMask(float d, float pixel)
 float3 gs_ice_buried_ice_lenses_soil(float2 p)
 {
     float clay = gs_ice_buried_ice_lenses_fbm(p * 8.0);
-    float3 c = lerp(float3(0.102, 0.073, 0.052), float3(0.45, 0.311, 0.205), clay);
+    float3 c = lerp(gs_ice_buried_ice_lenses_gsp_soilShadeColor, gs_ice_buried_ice_lenses_gsp_soilColor, clay);
     for (int level = 0; level < 2; level++)
     {
         float scale = level == 0 ? 19.0 : 79.0;
@@ -120,8 +137,8 @@ float3 gs_ice_buried_ice_lenses_core(float2 p)
         float k = float(i);
         float s = gs_ice_buried_ice_lenses_hash(float2(k, 1.9));
         float center = -0.99 + k * 0.221 + 0.069 * sin(k * 5.19);
-        float width = 0.007 + 0.045 * s + 0.046 * exp(-gs_ice_buried_ice_lenses_sq((center - 0.28) / 0.28));
-        float reach = clamp(0.32 + 1.13 * cos(2.8 * uv.x + 4.9 * k) + 0.37 * gs_ice_buried_ice_lenses_noise2(uv * 5.0), 0.0, 1.0);
+        float width = 0.007 + gs_ice_buried_ice_lenses_gsp_lensThickness * s + 0.046 * exp(-gs_ice_buried_ice_lenses_sq((center - 0.28) / 0.28));
+        float reach = clamp(gs_ice_buried_ice_lenses_gsp_lensContinuity + 1.13 * cos(2.8 * uv.x + 4.9 * k) + 0.37 * gs_ice_buried_ice_lenses_noise2(uv * 5.0), 0.0, 1.0);
         if (i == 5 || i == 7)
         {
             reach = 0.78 + 0.28 * sin(3.8 * uv.x + k);
@@ -134,10 +151,10 @@ float3 gs_ice_buried_ice_lenses_core(float2 p)
         float cleavage = abs(frac(q.x + 0.68 * gs_ice_buried_ice_lenses_noise2(q * 0.51)) - 0.5);
         float frost = gs_ice_buried_ice_lenses_fbm(float2(q.x * 0.85, q.y * 1.8) + depth * 0.51);
         float inclusion = smoothstep(0.68, 0.86, gs_ice_buried_ice_lenses_fbm(uv * 55.0));
-        float3 ice = lerp(float3(0.25, 0.35, 0.36), float3(0.70, 0.77, 0.74), 0.48 + 0.25 * depth + 0.20 * gs_ice_buried_ice_lenses_noise2(float2(q.x, q.y * 0.22)));
+        float3 ice = lerp(gs_ice_buried_ice_lenses_gsp_lensShadeColor, gs_ice_buried_ice_lenses_gsp_lensColor, 0.48 + 0.25 * depth + 0.20 * gs_ice_buried_ice_lenses_noise2(float2(q.x, q.y * 0.22)));
         ice += 0.087 * exp(-gs_ice_buried_ice_lenses_sq(cleavage / 0.068)) * smoothstep(0.25, 0.72, frost) + 0.062 * exp(-gs_ice_buried_ice_lenses_sq((depth - 0.81) * 8.0));
-        ice += 0.18 * (frost - 0.51) + 0.055 * sin(12.0 * depth + 4.0 * frost);
-        ice = lerp(ice, gs_ice_buried_ice_lenses_soil(uv) * 0.65, inclusion * 0.74);
+        ice += gs_ice_buried_ice_lenses_gsp_frostContrast * (frost - 0.51) + 0.055 * sin(12.0 * depth + 4.0 * frost);
+        ice = lerp(ice, gs_ice_buried_ice_lenses_soil(uv) * 0.65, inclusion * gs_ice_buried_ice_lenses_gsp_gritInclusion);
         c *= 1.0 - 0.40 * exp(-gs_ice_buried_ice_lenses_sq((d - 0.004) / 0.009)) * reach;
         c = lerp(c, ice, gs_ice_buried_ice_lenses_edgeMask(d, aa) * smoothstep(0.0, 0.007, width));
     }

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   mechanical/lib/02_involute_gear_pair.glsl
-// Source SHA-1: 11c110223d87b11a6d5abad46f3917a67f6f817a
+// Source SHA-1: e58d6f8f95c4365f1e2b560dd5c3ce3016600dd9
 // </auto-generated>
 //
 // Filmic curve by Krzysztof Narkowicz. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_mechanical_involute_gear_pair_gl_FragCoord;
 static float2 gs_mechanical_involute_gear_pair_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_mechanical_involute_gear_pair_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_mechanical_involute_gear_pair_gsp_wheelColor = float3(0.56, 0.61, 0.65);
+
+static float gs_mechanical_involute_gear_pair_gsp_wheelRoughness = 0.2;
+
+static float3 gs_mechanical_involute_gear_pair_gsp_pinionColor = float3(0.76, 0.365, 0.116);
+
+static float gs_mechanical_involute_gear_pair_gsp_pinionRoughness = 0.24;
+
+static float gs_mechanical_involute_gear_pair_gsp_toothThickness = 1.535;
+
+static float gs_mechanical_involute_gear_pair_gsp_pocketRadius = 0.74;
+
+static float gs_mechanical_involute_gear_pair_gsp_windowSize = 0.095;
 
 static const float gs_mechanical_involute_gear_pair_PI = 3.14159265;
 static const float gs_mechanical_involute_gear_pair_TAU = 6.28318531;
@@ -108,15 +123,15 @@ float2 gs_mechanical_involute_gear_pair_gear(float3 p, float pitch, float count,
     float r = length(sector);
     float base = pitch * cos(0.349066);
     float pressure = acos(clamp(base / max(r, 0.001), 0.0, 1.0));
-    float halfAngle = 1.535 / count + gs_mechanical_involute_gear_pair_invAngle(0.349066) - gs_mechanical_involute_gear_pair_invAngle(pressure);
+    float halfAngle = gs_mechanical_involute_gear_pair_gsp_toothThickness / count + gs_mechanical_involute_gear_pair_invAngle(0.349066) - gs_mechanical_involute_gear_pair_invAngle(pressure);
     float flank = (abs(gs_mechanical_involute_gear_pair_azimuth(sector)) - halfAngle) * r * cos(pressure);
     float boundary = min(r - (pitch - 1.25 * m), max(r - pitch - m, flank));
     float tooth = gs_mechanical_involute_gear_pair_extrude(boundary + 0.016, abs(p.z - 0.306) - 0.181) - 0.016;
-    float pocket = max(r - pitch * 0.74, pitch * 0.37 - r);
+    float pocket = max(r - pitch * gs_mechanical_involute_gear_pair_gsp_pocketRadius, pitch * 0.37 - r);
     float wheel = max(tooth, -max(pocket, 0.436 - p.z));
     wheel = max(wheel, -max(pocket, p.z - 0.163));
     float2 hole = gs_mechanical_involute_gear_pair_foldSector(mul(p.xy, gs_mechanical_involute_gear_pair_turn(0.23)), 5.0);
-    float window = gs_mechanical_involute_gear_pair_segment(hole, float2(pitch * 0.48, -0.047), float2(pitch * 0.60, 0.050)) - 0.095 * pitch;
+    float window = gs_mechanical_involute_gear_pair_segment(hole, float2(pitch * 0.48, -0.047), float2(pitch * 0.60, 0.050)) - gs_mechanical_involute_gear_pair_gsp_windowSize * pitch;
     float mouth = clamp(p.z - 0.419, 0.0, 0.013);
     wheel = max(wheel, -window + mouth);
     float boss = gs_mechanical_involute_gear_pair_roundDisk(float3(p.xy, p.z - 0.326), pitch * 0.305, 0.306, 0.029);
@@ -275,13 +290,13 @@ float3 gs_mechanical_involute_gear_pair_render(float2 samplePos)
         float tooth = frac(52.9829189 * frac(dot(samplePos, float2(0.06711056, 0.00583715))));
         return gs_mechanical_involute_gear_pair_exposure(gs_mechanical_involute_gear_pair_FLOOR_TINT * (0.44 + 0.61 * falloff) * (0.29 + 0.71 * shadow) * ao * (0.985 + 0.030 * tooth));
     }
-    float3 tint = float3(0.56, 0.61, 0.65);
-    float rough = 0.20;
+    float3 tint = gs_mechanical_involute_gear_pair_gsp_wheelColor;
+    float rough = gs_mechanical_involute_gear_pair_gsp_wheelRoughness;
     float metal = 0.94;
     if (hit.y == gs_mechanical_involute_gear_pair_BRASS)
     {
-        tint = float3(0.76, 0.365, 0.116);
-        rough = 0.24;
+        tint = gs_mechanical_involute_gear_pair_gsp_pinionColor;
+        rough = gs_mechanical_involute_gear_pair_gsp_pinionRoughness;
     }
     if (hit.y == gs_mechanical_involute_gear_pair_OXIDE)
     {

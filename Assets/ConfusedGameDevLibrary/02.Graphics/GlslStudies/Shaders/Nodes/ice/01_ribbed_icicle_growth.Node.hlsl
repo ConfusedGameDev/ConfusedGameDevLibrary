@@ -24,17 +24,34 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_iceTint"><sg:DisplayName>Ice Tint Colour</sg:DisplayName><sg:Default>0.638283, 0.890005, 1</sg:Default></paramhints>
+/// <paramhints name = "p_ribFrequency"><sg:DisplayName>Rib Frequency</sg:DisplayName><sg:Range>10, 120</sg:Range><sg:Default>53</sg:Default></paramhints>
+/// <paramhints name = "p_ribDepth"><sg:DisplayName>Rib Depth</sg:DisplayName><sg:Range>0, 0.15</sg:Range><sg:Default>0.045</sg:Default></paramhints>
+/// <paramhints name = "p_bubbleSparsity"><sg:DisplayName>Bubble Sparsity</sg:DisplayName><sg:Range>0.5, 1</sg:Range><sg:Default>0.86</sg:Default></paramhints>
+/// <paramhints name = "c_rockColor"><sg:DisplayName>Rock Colour</sg:DisplayName><sg:Default>0.178868, 0.162647, 0.0946296</sg:Default></paramhints>
+/// <paramhints name = "c_snowColor"><sg:DisplayName>Snow Colour</sg:DisplayName><sg:Default>0.787412, 0.827571, 0.729347</sg:Default></paramhints>
+/// <paramhints name = "c_snowShadeColor"><sg:DisplayName>Snow Shade Colour</sg:DisplayName><sg:Default>0.178868, 0.306999, 0.318547</sg:Default></paramhints>
+/// <paramhints name = "c_forestColor"><sg:DisplayName>Forest Colour</sg:DisplayName><sg:Default>0.0379723, 0.0558131, 0.0359785</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Ice_RibbedIcicleGrowth(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_iceTint, float p_ribFrequency, float p_ribDepth, float p_bubbleSparsity, float3 c_rockColor, float3 c_snowColor, float3 c_snowShadeColor, float3 c_forestColor, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_ice_ribbed_icicle_growth_gsp_iceTint = GlslStudies_LinearToSRGB(c_iceTint);
+    gs_ice_ribbed_icicle_growth_gsp_ribFrequency = p_ribFrequency;
+    gs_ice_ribbed_icicle_growth_gsp_ribDepth = p_ribDepth;
+    gs_ice_ribbed_icicle_growth_gsp_bubbleSparsity = p_bubbleSparsity;
+    gs_ice_ribbed_icicle_growth_gsp_rockColor = GlslStudies_LinearToSRGB(c_rockColor);
+    gs_ice_ribbed_icicle_growth_gsp_snowColor = GlslStudies_LinearToSRGB(c_snowColor);
+    gs_ice_ribbed_icicle_growth_gsp_snowShadeColor = GlslStudies_LinearToSRGB(c_snowShadeColor);
+    gs_ice_ribbed_icicle_growth_gsp_forestColor = GlslStudies_LinearToSRGB(c_forestColor);
     float4 c;
     gs_ice_ribbed_icicle_growth_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

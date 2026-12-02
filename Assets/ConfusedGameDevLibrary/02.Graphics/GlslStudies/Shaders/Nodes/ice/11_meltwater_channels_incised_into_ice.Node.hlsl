@@ -24,17 +24,34 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_iceColor"><sg:DisplayName>Ice Colour</sg:DisplayName><sg:Default>0.868899, 0.933107, 0.933107</sg:Default></paramhints>
+/// <paramhints name = "c_iceShadeColor"><sg:DisplayName>Ice Shade Colour</sg:DisplayName><sg:Default>0.223414, 0.477, 0.603827</sg:Default></paramhints>
+/// <paramhints name = "c_wallColor"><sg:DisplayName>Channel Wall Colour</sg:DisplayName><sg:Default>0.0508761, 0.263273, 0.380056</sg:Default></paramhints>
+/// <paramhints name = "c_shallowWaterColor"><sg:DisplayName>Shallow Water Colour</sg:DisplayName><sg:Default>0.0637238, 0.406448, 0.393123</sg:Default></paramhints>
+/// <paramhints name = "c_deepWaterColor"><sg:DisplayName>Deep Water Colour</sg:DisplayName><sg:Default>0.00193498, 0.106539, 0.187317</sg:Default></paramhints>
+/// <paramhints name = "p_channelWidth"><sg:DisplayName>Channel Width</sg:DisplayName><sg:Range>0.08, 0.45</sg:Range><sg:Default>0.249</sg:Default></paramhints>
+/// <paramhints name = "p_meander"><sg:DisplayName>Meander</sg:DisplayName><sg:Range>0, 0.6</sg:Range><sg:Default>0.29</sg:Default></paramhints>
+/// <paramhints name = "p_crackStrength"><sg:DisplayName>Crack Strength</sg:DisplayName><sg:Range>0, 0.8</sg:Range><sg:Default>0.17</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Ice_MeltwaterChannelsIncisedIntoIce(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_iceColor, float3 c_iceShadeColor, float3 c_wallColor, float3 c_shallowWaterColor, float3 c_deepWaterColor, float p_channelWidth, float p_meander, float p_crackStrength, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_ice_meltwater_channels_incised_into_ice_gsp_iceColor = GlslStudies_LinearToSRGB(c_iceColor);
+    gs_ice_meltwater_channels_incised_into_ice_gsp_iceShadeColor = GlslStudies_LinearToSRGB(c_iceShadeColor);
+    gs_ice_meltwater_channels_incised_into_ice_gsp_wallColor = GlslStudies_LinearToSRGB(c_wallColor);
+    gs_ice_meltwater_channels_incised_into_ice_gsp_shallowWaterColor = GlslStudies_LinearToSRGB(c_shallowWaterColor);
+    gs_ice_meltwater_channels_incised_into_ice_gsp_deepWaterColor = GlslStudies_LinearToSRGB(c_deepWaterColor);
+    gs_ice_meltwater_channels_incised_into_ice_gsp_channelWidth = p_channelWidth;
+    gs_ice_meltwater_channels_incised_into_ice_gsp_meander = p_meander;
+    gs_ice_meltwater_channels_incised_into_ice_gsp_crackStrength = p_crackStrength;
     float4 c;
     gs_ice_meltwater_channels_incised_into_ice_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

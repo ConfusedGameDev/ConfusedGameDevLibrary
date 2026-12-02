@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/02_cable_knit_crossings.glsl
-// Source SHA-1: 08bd229ce6943a15a75c7d1b818a3f6246f3ee34
+// Source SHA-1: b2122300a60404a416714b72669e3fb100425098
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-textiles-lib-02-cable-knit-crossings
@@ -19,6 +19,23 @@ static float4 gs_textiles_cable_knit_crossings_gl_FragCoord;
 static float2 gs_textiles_cable_knit_crossings_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_cable_knit_crossings_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_cable_knit_crossings_gsp_cableColor = float3(0.74, 0.642, 0.485);
+
+static float3 gs_textiles_cable_knit_crossings_gsp_cableHighlightColor = float3(0.88, 0.774, 0.602);
+
+static float gs_textiles_cable_knit_crossings_gsp_cableColourVariation = 0.51;
+
+static float gs_textiles_cable_knit_crossings_gsp_cableThickness = 0.154;
+
+static float gs_textiles_cable_knit_crossings_gsp_cableSway = 1.16;
+
+static float3 gs_textiles_cable_knit_crossings_gsp_groundYarnColor = float3(0.635, 0.56, 0.438);
+
+static float gs_textiles_cable_knit_crossings_gsp_groundYarnThickness = 0.115;
+
+static float3 gs_textiles_cable_knit_crossings_gsp_backgroundColor = float3(0.24, 0.211, 0.167);
 
 static const float gs_textiles_cable_knit_crossings_TAU = 6.28318531;
 
@@ -272,7 +289,7 @@ float3 gs_textiles_cable_knit_crossings_stitchKnot(int k, float2 id)
 
 float gs_textiles_cable_knit_crossings_displacement(float y, float lane)
 {
-    return lane * 1.16 * tanh(2.2 * sin(0.62 * y));
+    return lane * gs_textiles_cable_knit_crossings_gsp_cableSway * tanh(2.2 * sin(0.62 * y));
 }
 
 float3 gs_textiles_cable_knit_crossings_place(float3 a, float lane)
@@ -290,7 +307,7 @@ void gs_textiles_cable_knit_crossings_main()
     float2 p = mul(uv, gs_textiles_cable_knit_crossings_rot(0.085)) * 7.4;
     p += float2(0.08, 0.44);
     gs_textiles_cable_knit_crossings_setup(p, 7.4 / max(1.0, min(gs_textiles_cable_knit_crossings_uResolution.x, gs_textiles_cable_knit_crossings_uResolution.y)));
-    float3 base = float3(0.24, 0.211, 0.167);
+    float3 base = gs_textiles_cable_knit_crossings_gsp_backgroundColor;
     float2 gauge = float2(0.69, 0.43);
     float2 cell = floor(p / gauge + 0.5);
     for (int j = -1; j <= 1; j++)
@@ -309,7 +326,7 @@ void gs_textiles_cable_knit_crossings_main()
                     float3 now = gs_textiles_cable_knit_crossings_cubic(gs_textiles_cable_knit_crossings_stitchKnot(k - 1, ((float2)0)), a, b, gs_textiles_cable_knit_crossings_stitchKnot(k + 2, ((float2)0)), float(m) * 0.5);
                     float3 scale = float3(gauge / float2(0.82, 0.63), -0.73);
                     float3 basePos = float3(id * gauge, -0.15);
-                    gs_textiles_cable_knit_crossings_tube(basePos + prev * scale, basePos + now * scale, 0.115, run, float3(0.635, 0.56, 0.438), 0.0);
+                    gs_textiles_cable_knit_crossings_tube(basePos + prev * scale, basePos + now * scale, gs_textiles_cable_knit_crossings_gsp_groundYarnThickness, run, gs_textiles_cable_knit_crossings_gsp_groundYarnColor, 0.0);
                     run += length((now - prev) * scale);
                     prev = now;
                 }
@@ -329,7 +346,7 @@ void gs_textiles_cable_knit_crossings_main()
                     continue;
                 }
                 float seed = gs_textiles_cable_knit_crossings_rnd(id + lane * 11.0);
-                float3 wool = lerp(float3(0.74, 0.642, 0.485), float3(0.88, 0.774, 0.602), seed * 0.51);
+                float3 wool = lerp(gs_textiles_cable_knit_crossings_gsp_cableColor, gs_textiles_cable_knit_crossings_gsp_cableHighlightColor, seed * gs_textiles_cable_knit_crossings_gsp_cableColourVariation);
                 float under = smoothstep(0.0, 0.74, -lane * cos(0.62 * p.y));
                 float reach = abs(p.x - gs_textiles_cable_knit_crossings_displacement(p.y, -lane));
                 wool *= 1.0 - 0.24 * under * exp(-gs_textiles_cable_knit_crossings_sq(sin(0.62 * p.y) * 2.2)) * (1.0 - smoothstep(0.59, 1.19, reach));
@@ -351,7 +368,7 @@ void gs_textiles_cable_knit_crossings_main()
                         {
                             now.z -= 0.82 * smoothstep(0.29, 0.62, local.x - id.x * 0.82);
                         }
-                        gs_textiles_cable_knit_crossings_tube(prev, now, 0.154, run, wool, 0.0);
+                        gs_textiles_cable_knit_crossings_tube(prev, now, gs_textiles_cable_knit_crossings_gsp_cableThickness, run, wool, 0.0);
                         run += length(now - prev);
                         prev = now;
                     }

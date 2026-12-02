@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   mechanical/lib/01_mating_screw_threads.glsl
-// Source SHA-1: 7a6c765a2db1b9bf018b029021d61e526f72c8c6
+// Source SHA-1: 8387f338ad516b83996710d1d170bb5795ce4805
 // </auto-generated>
 //
 // Filmic curve by Krzysztof Narkowicz. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_mechanical_mating_screw_threads_gl_FragCoord;
 static float2 gs_mechanical_mating_screw_threads_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_mechanical_mating_screw_threads_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_mechanical_mating_screw_threads_gsp_screwColor = float3(0.56, 0.61, 0.65);
+
+static float gs_mechanical_mating_screw_threads_gsp_screwRoughness = 0.2;
+
+static float3 gs_mechanical_mating_screw_threads_gsp_nutColor = float3(0.76, 0.365, 0.116);
+
+static float gs_mechanical_mating_screw_threads_gsp_nutRoughness = 0.24;
+
+static float3 gs_mechanical_mating_screw_threads_gsp_cutFaceColor = float3(0.82, 0.65, 0.4);
+
+static float3 gs_mechanical_mating_screw_threads_gsp_journalColor = float3(0.09, 0.119, 0.139);
+
+static float gs_mechanical_mating_screw_threads_gsp_threadPitch = 0.256;
+
+static float gs_mechanical_mating_screw_threads_gsp_threadWidth = 0.049;
 
 static const float gs_mechanical_mating_screw_threads_PI = 3.14159265;
 static const float gs_mechanical_mating_screw_threads_TAU = 6.28318531;
@@ -92,12 +109,12 @@ static const float3 gs_mechanical_mating_screw_threads_FLOOR_TINT = float3(0.056
 
 float gs_mechanical_mating_screw_threads_leadThread(float3 p)
 {
-    const float pitch = 0.256;
+    const float pitch = gs_mechanical_mating_screw_threads_gsp_threadPitch;
     const float minor = 0.326;
     const float major = 0.448;
     float r = length(p.yz);
     float x = abs(glsl_mod(p.x - pitch * gs_mechanical_mating_screw_threads_azimuth(p.yz) / gs_mechanical_mating_screw_threads_TAU + pitch * 0.5, pitch) - pitch * 0.5);
-    float flank = (x - 0.049 + (r - major) * 0.258) * 0.963;
+    float flank = (x - gs_mechanical_mating_screw_threads_gsp_threadWidth + (r - major) * 0.258) * 0.963;
     float crest = max(max(r - major, flank), 0.7071 * (r - major + flank + 0.009));
     return min(min(r - minor, crest), 0.7071 * (r - minor + crest - 0.006));
 }
@@ -268,17 +285,17 @@ float3 gs_mechanical_mating_screw_threads_render(float2 samplePos)
         float tooth = frac(52.9829189 * frac(dot(samplePos, float2(0.06711056, 0.00583715))));
         return gs_mechanical_mating_screw_threads_exposure(gs_mechanical_mating_screw_threads_FLOOR_TINT * (0.44 + 0.61 * falloff) * (0.29 + 0.71 * shadow) * ao * (0.985 + 0.030 * tooth));
     }
-    float3 tint = float3(0.56, 0.61, 0.65);
-    float rough = 0.20;
+    float3 tint = gs_mechanical_mating_screw_threads_gsp_screwColor;
+    float rough = gs_mechanical_mating_screw_threads_gsp_screwRoughness;
     float metal = 0.94;
     if (hit.y == gs_mechanical_mating_screw_threads_BRASS)
     {
-        tint = float3(0.76, 0.365, 0.116);
-        rough = 0.24;
+        tint = gs_mechanical_mating_screw_threads_gsp_nutColor;
+        rough = gs_mechanical_mating_screw_threads_gsp_nutRoughness;
     }
     if (hit.y == gs_mechanical_mating_screw_threads_OXIDE)
     {
-        tint = float3(0.090, 0.119, 0.139);
+        tint = gs_mechanical_mating_screw_threads_gsp_journalColor;
         rough = 0.32;
     }
     if (hit.y == gs_mechanical_mating_screw_threads_ALLOY)
@@ -300,7 +317,7 @@ float3 gs_mechanical_mating_screw_threads_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_mating_screw_threads_GROUND)
     {
-        tint = float3(0.82, 0.65, 0.40);
+        tint = gs_mechanical_mating_screw_threads_gsp_cutFaceColor;
         rough = 0.40;
     }
     if (hit.y == gs_mechanical_mating_screw_threads_POLISHED)

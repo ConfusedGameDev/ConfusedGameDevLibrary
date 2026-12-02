@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/06_chambered_nautilus_spiral.glsl
-// Source SHA-1: d36c7c11e8629b07dca1effc279619262bc054a9
+// Source SHA-1: b41dd5107d32ed8356f9dc77084dc26ac0afc4da
 // </auto-generated>
 //
 // Chambered nautilus spiral
@@ -18,6 +18,23 @@ static float4 gs_animal_chambered_nautilus_spiral_gl_FragCoord;
 static float2 gs_animal_chambered_nautilus_spiral_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_animal_chambered_nautilus_spiral_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_chambered_nautilus_spiral_gsp_shellColor = float3(0.88, 0.8, 0.65);
+
+static float3 gs_animal_chambered_nautilus_spiral_gsp_stripeColor = float3(0.52, 0.236, 0.125);
+
+static float gs_animal_chambered_nautilus_spiral_gsp_stripeStrength = 0.87;
+
+static float3 gs_animal_chambered_nautilus_spiral_gsp_nacreColor = float3(0.89, 0.843, 0.734);
+
+static float3 gs_animal_chambered_nautilus_spiral_gsp_nacreShadeColor = float3(0.47, 0.413, 0.35);
+
+static float3 gs_animal_chambered_nautilus_spiral_gsp_lipColor = float3(0.96, 0.887, 0.718);
+
+static float gs_animal_chambered_nautilus_spiral_gsp_septumThickness = 0.014;
+
+static float3 gs_animal_chambered_nautilus_spiral_gsp_groundColor = float3(0.23, 0.245, 0.23);
 
 static const float gs_animal_chambered_nautilus_spiral_PI = 3.14159265359;
 static const float gs_animal_chambered_nautilus_spiral_TAU = 6.28318530718;
@@ -108,7 +125,7 @@ float4 gs_animal_chambered_nautilus_spiral_shellSection(float3 p)
     float d = max(sheet, r - mouth - 0.003);
     float cutLip = min(w, 1.0 - w) * r;
     float sept = abs(frac(septum + 0.5) - 0.5) * r;
-    float solid = max(exterior, max(min(cutLip - (0.0017 + 0.010 * r), (sept - (0.0018 + 0.014 * r)) * (1.0 - aperture) + aperture), -0.04 - p.z));
+    float solid = max(exterior, max(min(cutLip - (0.0017 + 0.010 * r), (sept - (0.0018 + gs_animal_chambered_nautilus_spiral_gsp_septumThickness * r)) * (1.0 - aperture) + aperture), -0.04 - p.z));
     return float4(min(d, solid) * 0.42, top, w, aperture);
 }
 
@@ -128,7 +145,7 @@ float3 gs_animal_chambered_nautilus_spiral_colorHit(float3 p, float3 n, float3 v
 {
     if (id < 0.5)
     {
-        return gs_animal_chambered_nautilus_spiral_softLight(float3(0.23, 0.245, 0.23) * (0.92 + 0.09 * gs_animal_chambered_nautilus_spiral_grain(p.xy * 18.0)), n, v, l, 0.02, 16.0, sh);
+        return gs_animal_chambered_nautilus_spiral_softLight(gs_animal_chambered_nautilus_spiral_gsp_groundColor * (0.92 + 0.09 * gs_animal_chambered_nautilus_spiral_grain(p.xy * 18.0)), n, v, l, 0.02, 16.0, sh);
     }
     float3 q = gs_animal_chambered_nautilus_spiral_chart(p);
     float4 s = gs_animal_chambered_nautilus_spiral_shellSection(p);
@@ -139,12 +156,12 @@ float3 gs_animal_chambered_nautilus_spiral_colorHit(float3 p, float3 n, float3 v
     float edge = 1.0 - smoothstep(0.003, 0.022, abs(depth));
     float nacre = 0.5 + 0.5 * sin(3.2 * q.y + 11.0 * w + 6.0 * p.z + gs_animal_chambered_nautilus_spiral_noise2(p.xy * 12.0));
     float lightBand = 0.5 + 0.5 * sin(25.0 * w + 2.0 * sin(4.0 * q.y) - 4.0 * p.z);
-    float3 inside = lerp(float3(0.47, 0.413, 0.350), float3(0.89, 0.843, 0.734), 0.46 + 0.35 * nacre);
+    float3 inside = lerp(gs_animal_chambered_nautilus_spiral_gsp_nacreShadeColor, gs_animal_chambered_nautilus_spiral_gsp_nacreColor, 0.46 + 0.35 * nacre);
     inside += float3(-0.070, 0.040, 0.095) * lightBand * nacre;
     float stripes = pow(0.5 + 0.5 * cos(18.0 * q.y + 3.4 * p.z + 1.5 * sin(4.0 * q.y)), 1.65);
-    float3 rind = lerp(float3(0.88, 0.80, 0.65), float3(0.52, 0.236, 0.125), stripes * 0.87);
+    float3 rind = lerp(gs_animal_chambered_nautilus_spiral_gsp_shellColor, gs_animal_chambered_nautilus_spiral_gsp_stripeColor, stripes * gs_animal_chambered_nautilus_spiral_gsp_stripeStrength);
     float3 paint = lerp(inside, rind, smoothstep(-0.11, -0.018, q.z) * smoothstep(0.02, 0.12, depth));
-    paint = lerp(paint, float3(0.96, 0.887, 0.718), edge * 0.94);
+    paint = lerp(paint, gs_animal_chambered_nautilus_spiral_gsp_lipColor, edge * 0.94);
     paint += float3(0.048, 0.057, 0.067) * s.w * pow(max(0.0, dot(n, normalize(l + v))), 9.0);
     paint *= 0.95 + 0.065 * gs_animal_chambered_nautilus_spiral_grain(p.xy * 39.0);
     return gs_animal_chambered_nautilus_spiral_softLight(paint, n, v, l, 0.145, 40.0, sh);

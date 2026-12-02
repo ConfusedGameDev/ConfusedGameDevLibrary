@@ -1,0 +1,101 @@
+{
+  "01_folded_paper_crease_with_sheet_thickness": [
+    {"name": "paperColor", "label": "Paper Colour", "in": "base=mix(vec3(.81,.735,.578),indigo,coating)", "value": "vec3(.81,.735,.578)"},
+    {"name": "coatingColor", "label": "Coating Colour", "in": "vec3 indigo=vec3(.069,.15,.245)*", "value": "vec3(.069,.15,.245)"},
+    {"name": "edgeColor", "label": "Cut Edge Colour", "in": "base=mix(vec3(.81,.73,.55),vec3(.46,.385,.275),.45*middle+.25*fiber);", "value": "vec3(.81,.73,.55)"},
+    {"name": "coreColor", "label": "Core Colour", "in": "base=mix(vec3(.81,.73,.55),vec3(.46,.385,.275),.45*middle+.25*fiber);", "value": "vec3(.46,.385,.275)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 base=vec3(.205,.184,.157);", "value": "vec3(.205,.184,.157)"},
+    {"name": "crazeStrength", "label": "Crease Crazing", "in": "base=mix(base,vec3(.75,.68,.52),broken*coating*.42);", "value": ".42", "min": 0, "max": 1},
+    {"name": "sheetThickness", "label": "Sheet Thickness", "in": "float thickness=.0105+", "value": ".0105", "min": 0.004, "max": 0.03}
+  ],
+  "02_corrugated_cardboard_cutaway": [
+    {"name": "boardColor", "label": "Board Colour", "in": "vec3 base=mix(vec3(.34,.205,.106),vec3(.66,.44,.25),clamp(grade,0.,1.));", "value": "vec3(.66,.44,.25)"},
+    {"name": "boardShadeColor", "label": "Board Shade Colour", "in": "vec3 base=mix(vec3(.34,.205,.106),vec3(.66,.44,.25),clamp(grade,0.,1.));", "value": "vec3(.34,.205,.106)"},
+    {"name": "cutEdgeColor", "label": "Cut Edge Colour", "in": "vec3(.79,.58,.34)*(.68+", "value": "vec3(.79,.58,.34)"},
+    {"name": "tornFibreColor", "label": "Torn Fibre Colour", "in": "base=mix(base,vec3(.79,.61,.40)*(.88+.21*pulp.x),torn*.81);", "value": "vec3(.79,.61,.40)"},
+    {"name": "tearExposure", "label": "Tear Exposure", "in": "base=mix(base,vec3(.79,.61,.40)*(.88+.21*pulp.x),torn*.81);", "value": ".81", "min": 0, "max": 1},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "return vec3(.106,.135,.142)*", "value": "vec3(.106,.135,.142)"},
+    {"name": "fluteFrequency", "label": "Flute Frequency", "in": "15.4", "value": "15.4", "count": 2, "min": 6, "max": 30},
+    {"name": "glueStrength", "label": "Glue Strength", "in": "base=mix(base,vec3(.44,.265,.128),.38*glue);", "value": ".38", "min": 0, "max": 1}
+  ],
+  "03_translucent_watermark": [
+    {"name": "paperColor", "label": "Paper Colour", "in": "vec3 reflected=vec3(.239,.196,.143)*", "value": "vec3(.239,.196,.143)"},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 table=mix(vec3(.065,.067,.068),vec3(.90,.827,.635),window);", "value": "vec3(.065,.067,.068)"},
+    {"name": "lightboxColor", "label": "Lightbox Colour", "in": "vec3 table=mix(vec3(.065,.067,.068),vec3(.90,.827,.635),window);", "value": "vec3(.90,.827,.635)"},
+    {"name": "paperDensity", "label": "Paper Density", "in": "float mass=1.26+", "value": "1.26", "min": 0.4, "max": 2.5},
+    {"name": "laidLineStrength", "label": "Laid Line Strength", "in": "-.135*laid-.235*chain+.089*knot-.545*drained;", "value": ".135", "min": 0, "max": 0.5},
+    {"name": "chainLineStrength", "label": "Chain Line Strength", "in": "-.135*laid-.235*chain+.089*knot-.545*drained;", "value": ".235", "min": 0, "max": 0.6},
+    {"name": "watermarkStrength", "label": "Watermark Strength", "in": "-.135*laid-.235*chain+.089*knot-.545*drained;", "value": ".545", "min": 0, "max": 1.2}
+  ],
+  "04_letterpress_impression_with_ink_squeeze": [
+    {"name": "paperColor", "label": "Paper Colour", "in": "vec3 linen=mix(vec3(.698,.602,.453),vec3(.91,.829,.675),", "value": "vec3(.91,.829,.675)"},
+    {"name": "paperShadeColor", "label": "Paper Shade Colour", "in": "vec3 linen=mix(vec3(.698,.602,.453),vec3(.91,.829,.675),", "value": "vec3(.698,.602,.453)"},
+    {"name": "inkEdgeColor", "label": "Ink Squeeze Colour", "in": "pigment=mix(pigment,vec3(.078,.011,.013),meniscus*.81);", "value": "vec3(.078,.011,.013)"},
+    {"name": "inkSqueeze", "label": "Ink Squeeze", "in": "pigment=mix(pigment,vec3(.078,.011,.013),meniscus*.81);", "value": ".81", "min": 0, "max": 1},
+    {"name": "inkDensity", "label": "Ink Density", "in": "float deposit=(.57+", "value": ".57", "min": 0.1, "max": 1.5},
+    {"name": "inkSkips", "label": "Ink Skips", "in": "float coat=inked*(1.-.91*miss);", "value": ".91", "min": 0, "max": 1},
+    {"name": "impressionDepth", "label": "Impression Depth", "in": "return -.014*(1.-smoothstep(", "value": ".014", "min": 0, "max": 0.04}
+  ],
+  "05_offset_halftone_rosette": [
+    {"name": "paperColor", "label": "Paper Colour", "in": "vec3 paperColor=vec3(.91,.838,.690)*", "value": "vec3(.91,.838,.690)"},
+    {"name": "screenRuling", "label": "Screen Ruling", "in": ",34.,", "value": "34.", "count": 4, "min": 10, "max": 80},
+    {"name": "inkDensity", "label": "Ink Density", "in": "float pores=.90+", "value": ".90", "min": 0.2, "max": 2},
+    {"name": "dotRoughness", "label": "Dot Edge Roughness", "in": "+.085*tooth+", "value": ".085", "min": 0, "max": 0.4},
+    {"name": "inkGloss", "label": "Ink Gloss", "in": "float spec=.012*stacked", "value": ".012", "min": 0, "max": 0.08}
+  ],
+  "06_misregistered_colour_separations": [
+    {"name": "paperColor", "label": "Paper Colour", "in": "vec3 c=stock(p,vec3(.94,.91,.80),.48);", "value": "vec3(.94,.91,.80)"},
+    {"name": "paperRoughness", "label": "Paper Roughness", "in": "vec3 c=stock(p,vec3(.94,.91,.80),.48);", "value": ".48", "min": 0, "max": 1.5},
+    {"name": "boardColor", "label": "Board Colour", "in": "return mix(vec3(.234,.179,.135),vec3(.374,.287,.212),", "value": "vec3(.374,.287,.212)"},
+    {"name": "boardShadeColor", "label": "Board Shade Colour", "in": "return mix(vec3(.234,.179,.135),vec3(.374,.287,.212),", "value": "vec3(.234,.179,.135)"},
+    {"name": "misregistration", "label": "Misregistration", "in": "float shift=1.-clamp(uOpen,-1.,1.);", "value": "1.", "min": 0, "max": 3},
+    {"name": "screenRuling", "label": "Screen Ruling", "in": "vec2 grid=rotate(angle)*p*114.;", "value": "114.", "min": 40, "max": 250},
+    {"name": "halftoneAmount", "label": "Halftone Amount", "in": ",.66)*step(.002,density)", "value": ".66", "min": 0, "max": 1}
+  ],
+  "07_watercolor_pigment_gathering_at_a_drying_edge": [
+    {"name": "paperColor", "label": "Paper Colour", "in": "vec3 c=stock(w,vec3(.947,.92,.847),1.27);", "value": "vec3(.947,.92,.847)"},
+    {"name": "paperRoughness", "label": "Paper Roughness", "in": "vec3 c=stock(w,vec3(.947,.92,.847),1.27);", "value": "1.27", "min": 0, "max": 3},
+    {"name": "backgroundColor", "label": "Background Colour", "in": "vec3 table=vec3(.157,.168,.157)*", "value": "vec3(.157,.168,.157)"},
+    {"name": "washDensity", "label": "Wash Density", "in": "*(.46*diffusion+bead+.40*terrace)", "value": ".46", "min": 0, "max": 1.5},
+    {"name": "terraceStrength", "label": "Terrace Strength", "in": "*(.46*diffusion+bead+.40*terrace)", "value": ".40", "min": 0, "max": 1.2},
+    {"name": "edgeGathering", "label": "Edge Gathering", "in": "*(1.05+1.15*flow);", "value": "1.05", "min": 0, "max": 2.5},
+    {"name": "edgeWaviness", "label": "Edge Waviness", "in": "float ridge=s.y+.19+.062*sin(", "value": ".062", "min": 0, "max": 0.15}
+  ],
+  "08_watercolor_backrun_bloom": [
+    {"name": "paperColor", "label": "Paper Colour", "in": "stock(p,vec3(.96,.905,.82),1.)", "value": "vec3(.96,.905,.82)"},
+    {"name": "paperRoughness", "label": "Paper Roughness", "in": "stock(p,vec3(.96,.905,.82),1.)", "value": "1.", "min": 0, "max": 3},
+    {"name": "washDensity", "label": "Wash Density", "in": "float density=(.68+.88*m+.21*(1.-tooth))*(1.-.87*flood)", "value": ".68", "min": 0, "max": 1.5},
+    {"name": "bloomClearing", "label": "Bloom Clearing", "in": "float density=(.68+.88*m+.21*(1.-tooth))*(1.-.87*flood)", "value": ".87", "min": 0, "max": 1},
+    {"name": "edgeDarkness", "label": "Bloom Edge Darkness", "in": "+(.58+.83*m)*bank+.28*stopping+", "value": ".58", "min": 0, "max": 1.5},
+    {"name": "tideLineStrength", "label": "Tide Line Strength", "in": "+(.58+.83*m)*bank+.28*stopping+", "value": ".28", "min": 0, "max": 1},
+    {"name": "bloomWarp", "label": "Bloom Edge Warp", "in": "vec2 warped=q+.13*vec2(", "value": ".13", "min": 0, "max": 0.3}
+  ],
+  "09_graphite_catching_on_paper_tooth": [
+    {"name": "paperColor", "label": "Paper Colour", "in": "vec3 c=stock(w,vec3(.935,.91,.847),.86);", "value": "vec3(.935,.91,.847)"},
+    {"name": "paperRoughness", "label": "Paper Roughness", "in": "vec3 c=stock(w,vec3(.935,.91,.847),.86);", "value": ".86", "min": 0, "max": 2.5},
+    {"name": "graphiteColor", "label": "Graphite Colour", "in": "c=mix(c,vec3(.123,.128,.129)+.063*tooth,deposit);", "value": "vec3(.123,.128,.129)"},
+    {"name": "pencilColor", "label": "Pencil Colour", "in": "vec3 paint=vec3(.12,.235,.235)*", "value": "vec3(.12,.235,.235)"},
+    {"name": "woodColor", "label": "Wood Colour", "in": "mix(vec3(.64,.43,.264)+.19*wood", "value": "vec3(.64,.43,.264)"},
+    {"name": "shadingDensity", "label": "Shading Density", "in": "float graphite=1.-exp(-(tone*.74+marks*2.6)*pickup);", "value": ".74", "min": 0, "max": 2},
+    {"name": "hatchingStrength", "label": "Hatching Strength", "in": "float graphite=1.-exp(-(tone*.74+marks*2.6)*pickup);", "value": "2.6", "min": 0, "max": 6}
+  ],
+  "10_dry_brush_bristle_skips": [
+    {"name": "paperColor", "label": "Paper Colour", "in": "vec3 c=stock(w,vec3(.934,.885,.777),1.22);", "value": "vec3(.934,.885,.777)"},
+    {"name": "paperRoughness", "label": "Paper Roughness", "in": "vec3 c=stock(w,vec3(.934,.885,.777),1.22);", "value": "1.22", "min": 0, "max": 3},
+    {"name": "paintColor", "label": "Paint Colour", "in": "vec3 blue=vec3(.080,.16,.194)+", "value": "vec3(.080,.16,.194)"},
+    {"name": "bristleColor", "label": "Bristle Colour", "in": "vec3 bristle=mix(vec3(.221,.157,.093),vec3(.68,.49,.295),", "value": "vec3(.68,.49,.295)"},
+    {"name": "dryness", "label": "Dryness", "in": "smoothstep(.41+.22*t,.64+.21*t,wet)", "value": ".41", "min": 0.1, "max": 0.6},
+    {"name": "bristleDensity", "label": "Bristle Density", "in": "float fan=v*75.+", "value": "75.", "min": 20, "max": 200},
+    {"name": "underlayerStrength", "label": "Ochre Underlayer Strength", "in": "*ochre*(.96+.23*h)", "value": ".96", "min": 0, "max": 2}
+  ],
+  "11_combed_marbling_bands": [
+    {"name": "inkColor", "label": "Ink Colour", "in": "const vec3 ink=vec3(.043,.15,.20),jade=vec3(.147,.448,.40);", "value": "vec3(.043,.15,.20)"},
+    {"name": "jadeColor", "label": "Jade Colour", "in": "const vec3 ink=vec3(.043,.15,.20),jade=vec3(.147,.448,.40);", "value": "vec3(.147,.448,.40)"},
+    {"name": "ivoryColor", "label": "Ivory Colour", "in": "const vec3 ivory=vec3(.905,.79,.57),red=vec3(.58,.174,.109);", "value": "vec3(.905,.79,.57)"},
+    {"name": "redColor", "label": "Red Colour", "in": "const vec3 ivory=vec3(.905,.79,.57),red=vec3(.58,.174,.109);", "value": "vec3(.58,.174,.109)"},
+    {"name": "clothColor", "label": "Spine Cloth Colour", "in": "vec3 cloth=vec3(.162,.188,.167)*", "value": "vec3(.162,.188,.167)"},
+    {"name": "combDensity", "label": "Comb Density", "in": "float t=q.x*6.7+", "value": "6.7", "min": 2, "max": 15},
+    {"name": "combPull", "label": "Comb Pull", "in": "float dy=q.y-(.39-.31*clamp(uOpen", "value": ".39", "min": 0, "max": 0.8},
+    {"name": "veinStrength", "label": "Vein Strength", "in": "dyes=mix(dyes,vec3(.683,.527,.315),.66*lamina);", "value": ".66", "min": 0, "max": 1}
+  ]
+}

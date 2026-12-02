@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/10_seed_pod_splitting_along_a_seam.glsl
-// Source SHA-1: 38fbfad4f1c02bfd6111e60995bb0c2f9ce566a6
+// Source SHA-1: 0fe112b900354ed6dcda82b4c5739272d1666e5f
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -19,6 +19,21 @@ static float4 gs_plants_seed_pod_splitting_along_a_seam_gl_FragCoord;
 static float2 gs_plants_seed_pod_splitting_along_a_seam_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_seed_pod_splitting_along_a_seam_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_seed_pod_splitting_along_a_seam_gsp_podColor = float3(0.52, 0.35, 0.155);
+
+static float3 gs_plants_seed_pod_splitting_along_a_seam_gsp_podInnerColor = float3(0.91, 0.78, 0.51);
+
+static float gs_plants_seed_pod_splitting_along_a_seam_gsp_splitOpening = 0.13;
+
+static float3 gs_plants_seed_pod_splitting_along_a_seam_gsp_seedColor = float3(0.85, 0.65, 0.43);
+
+static float3 gs_plants_seed_pod_splitting_along_a_seam_gsp_speckleColor = float3(0.38, 0.105, 0.105);
+
+static float gs_plants_seed_pod_splitting_along_a_seam_gsp_speckleThreshold = 0.55;
+
+static float3 gs_plants_seed_pod_splitting_along_a_seam_gsp_backgroundColor = float3(0.36, 0.37, 0.28);
 
 float gs_plants_seed_pod_splitting_along_a_seam_pixel()
 {
@@ -90,7 +105,7 @@ float3 gs_plants_seed_pod_splitting_along_a_seam_valve(float3 col, float2 q, flo
 {
     float t = gs_plants_seed_pod_splitting_along_a_seam_sat((q.x + 0.94) / 1.85);
     float tip = sin(3.14159 * t);
-    float gape = pow(max(tip, 0.0), 1.3) * (0.13 + 0.10 * t);
+    float gape = pow(max(tip, 0.0), 1.3) * (gs_plants_seed_pod_splitting_along_a_seam_gsp_splitOpening + 0.10 * t);
     float twist = sin(4.6 * t + 0.40);
     float center = gs_plants_seed_pod_splitting_along_a_seam_bow(t) + lerp(gape, -gape * 0.81, front);
     float halfWidth = pow(max(tip, 0.0), 0.65) * lerp(0.10 + 0.052 * twist, 0.095 - 0.047 * twist, front);
@@ -102,7 +117,7 @@ float3 gs_plants_seed_pod_splitting_along_a_seam_valve(float3 col, float2 q, flo
     float h = halfWidth * (0.39 * v * v - 0.17 * v) + 0.0009 * rib;
     float3 n = gs_plants_seed_pod_splitting_along_a_seam_bump(h);
     float outer = smoothstep(-0.28, 0.46, front * (0.50 - twist) + 0.38 * v);
-    float3 hull = lerp(float3(0.91, 0.78, 0.51), float3(0.52, 0.35, 0.155), outer);
+    float3 hull = lerp(gs_plants_seed_pod_splitting_along_a_seam_gsp_podInnerColor, gs_plants_seed_pod_splitting_along_a_seam_gsp_podColor, outer);
     hull *= pulp * (0.70 + 0.40 * max(dot(n, gs_plants_seed_pod_splitting_along_a_seam_key), 0.0) + 0.14 * filaments);
     hull += float3(0.22, 0.16, 0.085) * exp(-35.0 * abs(abs(v) - 0.88));
     hull *= 1.0 - 0.27 * exp(-18.0 * abs(abs(v) - 0.69));
@@ -114,7 +129,7 @@ void gs_plants_seed_pod_splitting_along_a_seam_main()
     float2 p = gs_plants_seed_pod_splitting_along_a_seam_screen();
     float2 q = mul(p, gs_plants_seed_pod_splitting_along_a_seam_turn(-0.46));
     q.x *= 0.94;
-    float3 col = lerp(float3(0.125, 0.155, 0.143), float3(0.36, 0.37, 0.28), 0.47 + 0.34 * gs_plants_seed_pod_splitting_along_a_seam_fbm(p * 2.5) - 0.17 * dot(p, p));
+    float3 col = lerp(float3(0.125, 0.155, 0.143), gs_plants_seed_pod_splitting_along_a_seam_gsp_backgroundColor, 0.47 + 0.34 * gs_plants_seed_pod_splitting_along_a_seam_fbm(p * 2.5) - 0.17 * dot(p, p));
     float t = gs_plants_seed_pod_splitting_along_a_seam_sat((q.x + 0.94) / 1.85);
     float2 footprint = float2((q.x - 0.03) / 1.02, (q.y - gs_plants_seed_pod_splitting_along_a_seam_bow(t) + 0.105) / 0.23);
     float shadow = dot(footprint, footprint);
@@ -134,14 +149,14 @@ void gs_plants_seed_pod_splitting_along_a_seam_main()
         float z = sqrt(max(0.0001, 1.0 - r));
         float3 n = normalize(float3(mul(e, gs_plants_seed_pod_splitting_along_a_seam_turn(0.46)), z));
         float fleck = gs_plants_seed_pod_splitting_along_a_seam_fbm(float2(e.x * 4.0, e.y * 8.0) + id * 5.0);
-        float3 coat = lerp(float3(0.85, 0.65, 0.43), float3(0.38, 0.105, 0.105), smoothstep(0.55, 0.72, fleck));
+        float3 coat = lerp(gs_plants_seed_pod_splitting_along_a_seam_gsp_seedColor, gs_plants_seed_pod_splitting_along_a_seam_gsp_speckleColor, smoothstep(gs_plants_seed_pod_splitting_along_a_seam_gsp_speckleThreshold, 0.72, fleck));
         coat *= 0.43 + 0.65 * max(dot(n, gs_plants_seed_pod_splitting_along_a_seam_key), 0.0);
         coat *= 0.80 + 0.20 * smoothstep(-0.79, 0.25, e.y);
         coat += float3(0.065, 0.040, 0.025) * pow(max(n.z, 0.0), 3.0);
         float scar = length((e - float2(-0.10, -0.55)) * float2(1.7, 6.0));
         coat = lerp(coat, float3(0.86, 0.69, 0.46), 0.86 * (1.0 - smoothstep(0.72, 1.05, scar)));
         coat += 0.25 * pow(max(dot(n, normalize(gs_plants_seed_pod_splitting_along_a_seam_key + float3(0, 0, 1))), 0.0), 21.0);
-        float frontEdge = gs_plants_seed_pod_splitting_along_a_seam_bow(u) - 0.81 * pow(max(sin(3.14159 * u), 0.0), 1.3) * (0.13 + 0.10 * u);
+        float frontEdge = gs_plants_seed_pod_splitting_along_a_seam_bow(u) - 0.81 * pow(max(sin(3.14159 * u), 0.0), 1.3) * (gs_plants_seed_pod_splitting_along_a_seam_gsp_splitOpening + 0.10 * u);
         float lipHeight = pow(max(sin(3.14159 * u), 0.0), 0.65) * (0.095 - 0.047 * sin(4.6 * u + 0.40));
         coat *= 1.0 - 0.29 * exp(-44.0 * abs(q.y - frontEdge - lipHeight));
         col = lerp(col, coat, gs_plants_seed_pod_splitting_along_a_seam_cover(r - 1.0));

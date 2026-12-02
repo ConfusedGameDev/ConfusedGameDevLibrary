@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/09_quilted_batting_between_stitches.glsl
-// Source SHA-1: d1ebf6a7654e74079a1c1d68d35575133e0217c6
+// Source SHA-1: 2d138168975019c6921b2a2bc08a27f196ad4567
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_textiles_quilted_batting_between_stitches_gl_FragCoord;
 static float2 gs_textiles_quilted_batting_between_stitches_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_quilted_batting_between_stitches_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_quilted_batting_between_stitches_gsp_topClothColor = float3(0.26, 0.49, 0.48);
+
+static float3 gs_textiles_quilted_batting_between_stitches_gsp_stitchColor = float3(0.84, 0.77, 0.58);
+
+static float3 gs_textiles_quilted_batting_between_stitches_gsp_battingColor = float3(0.88, 0.85, 0.72);
+
+static float3 gs_textiles_quilted_batting_between_stitches_gsp_backingColor = float3(0.33, 0.42, 0.35);
+
+static float3 gs_textiles_quilted_batting_between_stitches_gsp_backgroundColor = float3(0.46, 0.382, 0.3);
+
+static float gs_textiles_quilted_batting_between_stitches_gsp_loft = 0.165;
+
+static float gs_textiles_quilted_batting_between_stitches_gsp_quiltingDensity = 1.53;
 
 static const float gs_textiles_quilted_batting_between_stitches_PI = 3.14159265359;
 
@@ -106,7 +121,7 @@ float gs_textiles_quilted_batting_between_stitches_weave(float2 uv, float fp)
 
 float2 gs_textiles_quilted_batting_between_stitches_quilting(float2 p)
 {
-    return float2(p.x + 0.76 * p.y + 0.10 * sin(2.8 * p.y), p.x - 0.76 * p.y + 0.06 * sin(4.0 * p.y)) * 1.53;
+    return float2(p.x + 0.76 * p.y + 0.10 * sin(2.8 * p.y), p.x - 0.76 * p.y + 0.06 * sin(4.0 * p.y)) * gs_textiles_quilted_batting_between_stitches_gsp_quiltingDensity;
 }
 
 float gs_textiles_quilted_batting_between_stitches_loft(float2 p)
@@ -118,7 +133,7 @@ float gs_textiles_quilted_batting_between_stitches_loft(float2 p)
     float seam = min(edge.x, edge.y);
     float along = edge.x < edge.y ? g.y : g.x;
     float gathers = sin(35.0 * along + 16.0 * seam + 1.2 * sin(13.0 * along));
-    return 0.165 * fill + 0.012 * gathers * exp(-seam * 10.0) * smoothstep(0.0, 0.065, seam);
+    return gs_textiles_quilted_batting_between_stitches_gsp_loft * fill + 0.012 * gathers * exp(-seam * 10.0) * smoothstep(0.0, 0.065, seam);
 }
 
 float3 gs_textiles_quilted_batting_between_stitches_topCloth(float2 p, float fp)
@@ -136,14 +151,14 @@ float3 gs_textiles_quilted_batting_between_stitches_topCloth(float2 p, float fp)
     float course = along * 9.0;
     float id = floor(course + 0.5);
     float stitch = gs_textiles_quilted_batting_between_stitches_segment(float2(across, frac(course + 0.5) - 0.5) * float2(1.0, 1.0 / 9.0), float2(0, -0.025), float2(0.001, 0.025));
-    float3 cloth = float3(0.26, 0.49, 0.48) * gs_textiles_quilted_batting_between_stitches_weave((p + slope * 0.009) * 76.0, fp * 76.0) * light;
+    float3 cloth = gs_textiles_quilted_batting_between_stitches_gsp_topClothColor * gs_textiles_quilted_batting_between_stitches_weave((p + slope * 0.009) * 76.0, fp * 76.0) * light;
     cloth *= 0.93 + 0.08 * gs_textiles_quilted_batting_between_stitches_noise(p * 4.0);
     cloth *= 1.0 - 0.30 * exp(-abs(across) * 73.0);
     float stitchCast = gs_textiles_quilted_batting_between_stitches_segment(float2(across + 0.0028, frac(course + 0.5) - 0.5) * float2(1.0, 1.0 / 9.0), float2(0, -0.025), float2(0.001, 0.025));
     cloth *= 1.0 - 0.30 * exp(-gs_textiles_quilted_batting_between_stitches_sq(stitchCast / 0.0085));
     float eye = max(abs(across) - 0.004, abs(abs(frac(course + 0.5) - 0.5) - 0.24) * 0.11 - 0.006);
     cloth *= 1.0 - 0.41 * gs_textiles_quilted_batting_between_stitches_aa(eye, fp);
-    float3 cotton = float3(0.84, 0.77, 0.58) * (0.78 + 0.17 * gs_textiles_quilted_batting_between_stitches_band(course * 21.0 + id, fp * 260.0));
+    float3 cotton = gs_textiles_quilted_batting_between_stitches_gsp_stitchColor * (0.78 + 0.17 * gs_textiles_quilted_batting_between_stitches_band(course * 21.0 + id, fp * 260.0));
     return lerp(cloth, cotton, gs_textiles_quilted_batting_between_stitches_aa(stitch - 0.0048, fp * 1.65));
 }
 
@@ -156,7 +171,7 @@ void gs_textiles_quilted_batting_between_stitches_main()
     float top = edge + 0.78 * height;
     float bottom = edge - 0.073 - 0.71 * height;
     float nap = 0.024 * (gs_textiles_quilted_batting_between_stitches_noise(float2(p.x * 178.0, 3.0)) - 0.5) + 0.006 * sin(166.0 * p.x);
-    float3 c = gs_textiles_quilted_batting_between_stitches_backdrop(p, float3(0.46, 0.382, 0.30));
+    float3 c = gs_textiles_quilted_batting_between_stitches_backdrop(p, gs_textiles_quilted_batting_between_stitches_gsp_backgroundColor);
     c *= 1.0 - 0.46 * exp(-max(bottom - 0.028 - p.y, 0.0) * 14.0);
     float filling = gs_textiles_quilted_batting_between_stitches_aa(bottom - p.y + nap, fp);
     float t = gs_textiles_quilted_batting_between_stitches_sat((p.y - bottom) / max(0.01, top - bottom));
@@ -165,11 +180,11 @@ void gs_textiles_quilted_batting_between_stitches_main()
     float filaments = gs_textiles_quilted_batting_between_stitches_band(gs_textiles_quilted_batting_between_stitches_TAU * lanes, fp * 770.0);
     float fibre = 0.5 + 0.5 * filaments;
     float slubs = gs_textiles_quilted_batting_between_stitches_noise(float2(p.x * 71.0, p.y * 163.0));
-    float3 wadding = float3(0.88, 0.85, 0.72) * (0.57 + 0.19 * fleecy + 0.10 * fibre + 0.11 * t + 0.12 * slubs);
+    float3 wadding = gs_textiles_quilted_batting_between_stitches_gsp_battingColor * (0.57 + 0.19 * fleecy + 0.10 * fibre + 0.11 * t + 0.12 * slubs);
     wadding *= 0.84 + 0.16 * sin(gs_textiles_quilted_batting_between_stitches_PI * t);
     c = lerp(c, wadding, filling);
     float backing = abs(p.y - bottom + 0.012) - 0.019 - nap * 0.32;
-    c = lerp(c, float3(0.33, 0.42, 0.35) * gs_textiles_quilted_batting_between_stitches_weave(p * 111.0, fp * 111.0), gs_textiles_quilted_batting_between_stitches_aa(backing, fp));
+    c = lerp(c, gs_textiles_quilted_batting_between_stitches_gsp_backingColor * gs_textiles_quilted_batting_between_stitches_weave(p * 111.0, fp * 111.0), gs_textiles_quilted_batting_between_stitches_aa(backing, fp));
     float2 clothUV = float2(p.x, p.y - 0.78 * height * exp(-max(p.y - top, 0.0) * 9.0));
     c = lerp(c, gs_textiles_quilted_batting_between_stitches_topCloth(clothUV, fp), gs_textiles_quilted_batting_between_stitches_aa(top - p.y + nap * 0.21, fp));
     float lip = abs(p.y - top + 0.004 * (gs_textiles_quilted_batting_between_stitches_noise(p * 147.0) - 0.5)) - 0.0045;

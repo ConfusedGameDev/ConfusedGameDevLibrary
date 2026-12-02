@@ -196,6 +196,11 @@ RESERVED_REFS = {"_Time", "_SinTime", "_CosTime", "_DeltaTime", "_ScreenParams",
                  "_Smoothness", "_Metallic", "_BaseColor", "_BaseMap", "_Cutoff", "_Surface", "_Blend"}
 
 
+def linear_to_srgb(c):
+    c = max(float(c), 0.0)
+    return round(c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055, 4)
+
+
 def display_of(hint, pname):
     m = re.search(r"<sg:DisplayName>(.*?)</sg:DisplayName>", hint)
     return m.group(1).strip() if m else pname[:1].upper() + pname[1:]
@@ -217,7 +222,13 @@ def make_property(graph_name, key, display, ref, ty, value, rng=None):
             "m_CustomSlotLabel": "", "m_DismissedVersion": 0, "m_Precision": 0, "overrideHLSLDeclaration": False,
             "hlslDeclarationOverride": 0, "hideConnector": False, "m_Hidden": False, "m_PerRendererData": False,
             "m_customAttributes": []}
-    if ty == "float":
+    if ty == "color":
+        # Colour defaults are stored as picked (sRGB); the material hands the shader linear values.
+        prop.update({"m_SGVersion": 3, "m_Type": "UnityEditor.ShaderGraph.Internal.ColorShaderProperty",
+                     "m_Value": dict(zip("rgba", list(value)[:3] + [1.0])), "isMainColor": False, "m_ColorMode": 0})
+        for k in ("promotedFromAssetID", "promotedFromCategoryName", "promotedOrdering", "hideConnector"):
+            prop.pop(k, None)
+    elif ty == "float":
         prop.update({"m_Type": "UnityEditor.ShaderGraph.Internal.Vector1ShaderProperty", "m_Value": value,
                      "m_FloatType": 1 if rng else 0, "m_LiteralFloatMode": False,
                      "m_RangeValues": {"x": rng[0], "y": rng[1]} if rng else {"x": 0.0, "y": 1.0},
@@ -233,7 +244,7 @@ def make_property(graph_name, key, display, ref, ty, value, rng=None):
 def property_node(graph_name, key, prop, ty, x, y):
     """A Property node that reads `prop`; its one output slot has id 0."""
     node_id = oid(graph_name, "propnode", key)
-    n = 1 if ty == "float" else int(ty[-1])
+    n = 1 if ty == "float" else 4 if ty == "color" else int(ty[-1])
     slot = {"m_SGVersion": 0, "m_ObjectId": oid(node_id, "out"), "m_Id": 0, "m_DisplayName": prop["m_Name"],
             "m_SlotType": 1, "m_Hidden": False, "m_HideConnector": False, "m_ShaderOutputName": "Out",
             "m_StageCapability": 3, "m_CustomBinding": "", "m_Labels": []}
@@ -286,8 +297,12 @@ def expose_inputs(name, sample, slot_maps, blocks, by_id):
         if isinstance(v, dict):
             v = [v.get(c, 0.0) for c in "xyzw"][:n]
         v = (v if isinstance(v, list) else [v])[:n] if n > 1 else (v[0] if isinstance(v, list) else float(v))
-        ref = "_" + pname[:1].upper() + pname[1:]
-        add(pname, display_of(hint, pname), ref + "_" if ref in RESERVED_REFS else ref, ty, v, range_of(hint),
+        bare = pname[2:] if re.match(r"[pc]_", pname) else pname   # study parameters (make_param_inputs.py)
+        ref = "_" + bare[:1].upper() + bare[1:]
+        pty = ty
+        if pname.startswith("c_") and ty == "float3":
+            pty, v = "color", [linear_to_srgb(c) for c in v]
+        add(pname, display_of(hint, pname), ref + "_" if ref in RESERVED_REFS else ref, pty, v, range_of(hint),
             node_id, ids[(pname, "in")])
 
     wired = {dst[6:] for _, _, dst, _ in sample["wires"] if dst.startswith("block:")}

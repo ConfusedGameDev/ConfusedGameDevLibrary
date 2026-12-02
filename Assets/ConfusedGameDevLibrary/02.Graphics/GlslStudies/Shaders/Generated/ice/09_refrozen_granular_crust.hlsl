@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   ice/lib/09_refrozen_granular_crust.glsl
-// Source SHA-1: f5589f209661f02c4483e322566649d16386b013
+// Source SHA-1: 235ab0b5ddcfa23d2ed0405d2e796fc24390cf6e
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_ice_refrozen_granular_crust_gl_FragCoord;
 static float2 gs_ice_refrozen_granular_crust_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_ice_refrozen_granular_crust_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_ice_refrozen_granular_crust_gsp_snowColor = float3(0.96, 0.97, 0.94);
+
+static float3 gs_ice_refrozen_granular_crust_gsp_snowShadeColor = float3(0.75, 0.85, 0.91);
+
+static float3 gs_ice_refrozen_granular_crust_gsp_crustColor = float3(0.94, 0.97, 0.97);
+
+static float3 gs_ice_refrozen_granular_crust_gsp_crustShadeColor = float3(0.54, 0.71, 0.76);
+
+static float3 gs_ice_refrozen_granular_crust_gsp_seamColor = float3(0.22, 0.46, 0.55);
+
+static float gs_ice_refrozen_granular_crust_gsp_grainDensity = 13.5;
+
+static float gs_ice_refrozen_granular_crust_gsp_grainRelief = 0.015;
+
+static float gs_ice_refrozen_granular_crust_gsp_crustThickness = 0.1;
 
 static const float gs_ice_refrozen_granular_crust_PI = 3.14159265;
 
@@ -104,7 +121,7 @@ float3 gs_ice_refrozen_granular_crust_beads(float2 p)
 
 float gs_ice_refrozen_granular_crust_topHeight(float2 q)
 {
-    return 0.10 + 0.064 * gs_ice_refrozen_granular_crust_fbm(q * 2.4) + 0.015 * gs_ice_refrozen_granular_crust_noise2(q * 14.0);
+    return gs_ice_refrozen_granular_crust_gsp_crustThickness + 0.064 * gs_ice_refrozen_granular_crust_fbm(q * 2.4) + 0.015 * gs_ice_refrozen_granular_crust_noise2(q * 14.0);
 }
 
 float gs_ice_refrozen_granular_crust_powder(float2 q)
@@ -152,7 +169,7 @@ float3 gs_ice_refrozen_granular_crust_shade(float2 screen)
     float edge = gs_ice_refrozen_granular_crust_lip(p);
     float top = gs_ice_refrozen_granular_crust_topHeight(p);
     float rough = gs_ice_refrozen_granular_crust_fbm(mul(p, float2x2(0.83, 0.56, -0.56, 0.83)) * 11.0);
-    float2 grainUV = p * 13.5 + 0.26 * float2(gs_ice_refrozen_granular_crust_noise2(p * 31.0), gs_ice_refrozen_granular_crust_noise2(p * 32.0 + 3.0));
+    float2 grainUV = p * gs_ice_refrozen_granular_crust_gsp_grainDensity + 0.26 * float2(gs_ice_refrozen_granular_crust_noise2(p * 31.0), gs_ice_refrozen_granular_crust_noise2(p * 32.0 + 3.0));
     float3 grain = gs_ice_refrozen_granular_crust_beads(grainUV);
     float3 small = gs_ice_refrozen_granular_crust_beads(grainUV * 1.93 + 13.0);
     float dome = max(0.93 * grain.x, 0.62 * small.x);
@@ -160,14 +177,14 @@ float3 gs_ice_refrozen_granular_crust_shade(float2 screen)
     float cap = smoothstep(top - 0.034, top - 0.004, h);
     float side = smoothstep(-0.085, -0.055, edge) * (1.0 - cap);
     float dust = gs_ice_refrozen_granular_crust_beads(p * 66.0 + grain.y * 0.09).x;
-    float relief = (0.015 + 0.020 * glass) * dome * cap + 0.0011 * dust * (1.0 - side);
+    float relief = (gs_ice_refrozen_granular_crust_gsp_grainRelief + 0.020 * glass) * dome * cap + 0.0011 * dust * (1.0 - side);
     float3 pos = float3(p, h + relief);
     float3 n = normalize(cross(ddx(pos), ddy(pos)));
     float3 sun = normalize(float3(-0.65, -0.30, 0.57));
     float diffuse = max(dot(n, sun), 0.0);
-    float3 snow = lerp(float3(0.75, 0.85, 0.91), float3(0.96, 0.97, 0.94), rough);
-    float3 rind = lerp(float3(0.54, 0.71, 0.76), float3(0.94, 0.97, 0.97), 0.27 * rough + 0.49 * dome + 0.24 * grain.y);
-    float3 band = lerp(float3(0.22, 0.46, 0.55), float3(0.54, 0.73, 0.77), rough + 0.19 * dust);
+    float3 snow = lerp(gs_ice_refrozen_granular_crust_gsp_snowShadeColor, gs_ice_refrozen_granular_crust_gsp_snowColor, rough);
+    float3 rind = lerp(gs_ice_refrozen_granular_crust_gsp_crustShadeColor, gs_ice_refrozen_granular_crust_gsp_crustColor, 0.27 * rough + 0.49 * dome + 0.24 * grain.y);
+    float3 band = lerp(gs_ice_refrozen_granular_crust_gsp_seamColor, float3(0.54, 0.73, 0.77), rough + 0.19 * dust);
     float2 fracture = float2(p.x + 0.15 * p.y, h * 1.45);
     float trapped = gs_ice_refrozen_granular_crust_fbm(fracture * 69.0);
     band = lerp(band, float3(0.72, 0.85, 0.89), 0.50 * trapped);

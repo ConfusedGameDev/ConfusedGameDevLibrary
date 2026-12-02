@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/11_sunflower_seed_head_packing.glsl
-// Source SHA-1: 7c88b053ccd4421585e7283bbb8981a1fa1cadb5
+// Source SHA-1: 73fc701f140b4b4726f07a25b14853e26efcd27b
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -19,6 +19,23 @@ static float4 gs_plants_sunflower_seed_head_packing_gl_FragCoord;
 static float2 gs_plants_sunflower_seed_head_packing_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_sunflower_seed_head_packing_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_sunflower_seed_head_packing_gsp_petalColor = float3(0.99, 0.78, 0.22);
+
+static float3 gs_plants_sunflower_seed_head_packing_gsp_petalBaseColor = float3(0.71, 0.35, 0.049);
+
+static float gs_plants_sunflower_seed_head_packing_gsp_petalWidth = 0.047;
+
+static float3 gs_plants_sunflower_seed_head_packing_gsp_seedColor = float3(0.32, 0.265, 0.174);
+
+static float3 gs_plants_sunflower_seed_head_packing_gsp_seedStripeColor = float3(0.36, 0.31, 0.22);
+
+static float3 gs_plants_sunflower_seed_head_packing_gsp_floretColor = float3(0.89, 0.56, 0.15);
+
+static float gs_plants_sunflower_seed_head_packing_gsp_floretDiscSize = 0.43;
+
+static float3 gs_plants_sunflower_seed_head_packing_gsp_backgroundColor = float3(0.23, 0.29, 0.16);
 
 float gs_plants_sunflower_seed_head_packing_pixel()
 {
@@ -83,11 +100,11 @@ float3 gs_plants_sunflower_seed_head_packing_ligules(float3 col, float2 p, float
         float2 q = mul(p, gs_plants_sunflower_seed_head_packing_turn(-phi));
         float t = gs_plants_sunflower_seed_head_packing_sat((q.x - 0.59) / (0.25 + 0.15 * seed));
         float bend = (seed - 0.48) * 0.14 * t * t + 0.025 * sin(5.0 * t + id) * t;
-        float width = (0.047 + 0.025 * gs_plants_sunflower_seed_head_packing_hash(float2(id + 3.0, ring))) * pow(max(0.0, sin(3.14159 * t)), 0.61);
+        float width = (gs_plants_sunflower_seed_head_packing_gsp_petalWidth + 0.025 * gs_plants_sunflower_seed_head_packing_hash(float2(id + 3.0, ring))) * pow(max(0.0, sin(3.14159 * t)), 0.61);
         float v = (q.y - bend) / max(0.001, width);
         float d = max(abs(q.y - bend) - width, max(0.59 - q.x, q.x - (0.84 + 0.15 * seed)));
         float curl = 0.47 + 0.36 * cos(2.9 * v + 0.8 * seed) + 0.15 * sin(6.0 * t + id);
-        float3 pigment = lerp(float3(0.71, 0.35, 0.049), float3(0.99, 0.78, 0.22), gs_plants_sunflower_seed_head_packing_sat(0.32 + 0.5 * t + 0.23 * curl));
+        float3 pigment = lerp(gs_plants_sunflower_seed_head_packing_gsp_petalBaseColor, gs_plants_sunflower_seed_head_packing_gsp_petalColor, gs_plants_sunflower_seed_head_packing_sat(0.32 + 0.5 * t + 0.23 * curl));
         pigment *= 0.80 + 0.18 * curl + 0.032 * cos(21.0 * v + t * 2.0) + 0.025 * seed;
         pigment *= 0.67 + 0.33 * smoothstep(0.63, 0.86, q.x) + 0.06 * curl;
         pigment += float3(0.060, 0.044, 0.014) * exp(-29.0 * abs(abs(v) - 0.89));
@@ -103,7 +120,7 @@ void gs_plants_sunflower_seed_head_packing_main()
     q.y /= 0.82;
     float r = length(q);
     float a = atan2(q.y, q.x + 0.00001);
-    float3 bg = lerp(float3(0.075, 0.12, 0.102), float3(0.23, 0.29, 0.16), 0.63 * gs_plants_sunflower_seed_head_packing_fbm(p * 3.0) + 0.14);
+    float3 bg = lerp(float3(0.075, 0.12, 0.102), gs_plants_sunflower_seed_head_packing_gsp_backgroundColor, 0.63 * gs_plants_sunflower_seed_head_packing_fbm(p * 3.0) + 0.14);
     float stem = abs(p.x - 0.17 + 0.23 * p.y) - 0.042;
     bg = lerp(bg, float3(0.23, 0.32, 0.12) * (0.79 + 0.20 * cos(76.0 * p.x)), gs_plants_sunflower_seed_head_packing_cover(max(stem, p.y + 0.33)));
     float3 col = gs_plants_sunflower_seed_head_packing_ligules(bg, q, 0.0);
@@ -140,17 +157,17 @@ void gs_plants_sunflower_seed_head_packing_main()
         }
     }
     float seed = gs_plants_sunflower_seed_head_packing_hash(float2(best, 1.0));
-    float maturity = smoothstep(0.18, 0.43, r + 0.04 * sin(4.0 * a));
+    float maturity = smoothstep(0.18, gs_plants_sunflower_seed_head_packing_gsp_floretDiscSize, r + 0.04 * sin(4.0 * a));
     float shell = sqrt(max(0.0, 1.0 - min(closest, 1.0)));
     float2 slope = local.x * axis + local.y * float2(-axis.y, axis.x);
     float3 n = normalize(float3(slope * 0.57 + q * 0.45, shell + 0.16));
     float light = max(0.0, dot(n, normalize(float3(-0.49, 0.62, 0.64))));
     float stripe = exp(-65.0 * pow(abs(abs(local.y) - 0.37 - 0.07 * sin(3.0 * local.x + seed)), 2.0));
-    float3 achene = lerp(float3(0.145, 0.118, 0.085), float3(0.32, 0.265, 0.174), seed);
-    achene += float3(0.36, 0.31, 0.22) * stripe * (0.31 + 0.61 * seed);
+    float3 achene = lerp(float3(0.145, 0.118, 0.085), gs_plants_sunflower_seed_head_packing_gsp_seedColor, seed);
+    achene += gs_plants_sunflower_seed_head_packing_gsp_seedStripeColor * stripe * (0.31 + 0.61 * seed);
     achene *= 0.62 + 0.63 * light;
     float throat = length(local);
-    float3 floret = lerp(float3(0.36, 0.21, 0.074), float3(0.89, 0.56, 0.15), exp(-8.0 * abs(throat - 0.64 - 0.13 * cos(5.0 * atan2(local.y, local.x + 0.001) + best))) * (0.58 + 0.30 * seed) + 0.20 * shell);
+    float3 floret = lerp(float3(0.36, 0.21, 0.074), gs_plants_sunflower_seed_head_packing_gsp_floretColor, exp(-8.0 * abs(throat - 0.64 - 0.13 * cos(5.0 * atan2(local.y, local.x + 0.001) + best))) * (0.58 + 0.30 * seed) + 0.20 * shell);
     floret += float3(0.27, 0.19, 0.045) * exp(-19.0 * dot(local - 0.12, local - 0.12));
     col = lerp(col, lerp(floret, achene, maturity), (1.0 - smoothstep(0.97, 1.10, closest)) * gs_plants_sunflower_seed_head_packing_cover(r - 0.695));
     gs_plants_sunflower_seed_head_packing_fragColor = float4(col, 1);

@@ -24,17 +24,32 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_loopColor"><sg:DisplayName>Loop Colour</sg:DisplayName><sg:Default>0.638283, 0.710566, 0.477</sg:Default></paramhints>
+/// <paramhints name = "c_loopShadeColor"><sg:DisplayName>Loop Shade Colour</sg:DisplayName><sg:Default>0.204902, 0.406448, 0.318547</sg:Default></paramhints>
+/// <paramhints name = "c_stripeColor"><sg:DisplayName>Stripe Colour</sg:DisplayName><sg:Default>0.0592535, 0.154872, 0.147319</sg:Default></paramhints>
+/// <paramhints name = "c_groundColor"><sg:DisplayName>Ground Weave Colour</sg:DisplayName><sg:Default>0.162647, 0.242867, 0.195994</sg:Default></paramhints>
+/// <paramhints name = "p_loopThickness"><sg:DisplayName>Loop Thickness</sg:DisplayName><sg:Range>0.07, 0.2</sg:Range><sg:Default>0.132</sg:Default></paramhints>
+/// <paramhints name = "p_loopHeight"><sg:DisplayName>Loop Height</sg:DisplayName><sg:Range>0.25, 0.9</sg:Range><sg:Default>0.55</sg:Default></paramhints>
+/// <paramhints name = "p_loopDisorder"><sg:DisplayName>Loop Disorder</sg:DisplayName><sg:Range>0, 1.2</sg:Range><sg:Default>0.51</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Textiles_TerryClothLoopPile(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_loopColor, float3 c_loopShadeColor, float3 c_stripeColor, float3 c_groundColor, float p_loopThickness, float p_loopHeight, float p_loopDisorder, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_textiles_terry_cloth_loop_pile_gsp_loopColor = GlslStudies_LinearToSRGB(c_loopColor);
+    gs_textiles_terry_cloth_loop_pile_gsp_loopShadeColor = GlslStudies_LinearToSRGB(c_loopShadeColor);
+    gs_textiles_terry_cloth_loop_pile_gsp_stripeColor = GlslStudies_LinearToSRGB(c_stripeColor);
+    gs_textiles_terry_cloth_loop_pile_gsp_groundColor = GlslStudies_LinearToSRGB(c_groundColor);
+    gs_textiles_terry_cloth_loop_pile_gsp_loopThickness = p_loopThickness;
+    gs_textiles_terry_cloth_loop_pile_gsp_loopHeight = p_loopHeight;
+    gs_textiles_terry_cloth_loop_pile_gsp_loopDisorder = p_loopDisorder;
     float4 c;
     gs_textiles_terry_cloth_loop_pile_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

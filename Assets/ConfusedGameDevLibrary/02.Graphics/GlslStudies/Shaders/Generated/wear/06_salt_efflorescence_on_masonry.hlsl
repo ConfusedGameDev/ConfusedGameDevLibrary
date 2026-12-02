@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/06_salt_efflorescence_on_masonry.glsl
-// Source SHA-1: 0b02ce86b664d93c418006fc44c13504cda77b51
+// Source SHA-1: 3a90437b95adcaf01382102498a812a633080032
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-wear-lib-06-salt-efflorescence-on-masonry
@@ -19,6 +19,23 @@ static float4 gs_wear_salt_efflorescence_on_masonry_gl_FragCoord;
 static float2 gs_wear_salt_efflorescence_on_masonry_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_wear_salt_efflorescence_on_masonry_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_salt_efflorescence_on_masonry_gsp_brickColor = float3(0.66, 0.337, 0.19);
+
+static float3 gs_wear_salt_efflorescence_on_masonry_gsp_brickShadeColor = float3(0.38, 0.16, 0.087);
+
+static float3 gs_wear_salt_efflorescence_on_masonry_gsp_mortarColor = float3(0.43, 0.39, 0.31);
+
+static float3 gs_wear_salt_efflorescence_on_masonry_gsp_saltColor = float3(0.9, 0.87, 0.76);
+
+static float gs_wear_salt_efflorescence_on_masonry_gsp_veilThreshold = 0.62;
+
+static float gs_wear_salt_efflorescence_on_masonry_gsp_crustThreshold = 0.88;
+
+static float gs_wear_salt_efflorescence_on_masonry_gsp_dampDarkening = 0.22;
+
+static float gs_wear_salt_efflorescence_on_masonry_gsp_dampLineHeight = 0.08;
 
 float gs_wear_salt_efflorescence_on_masonry_hash(float2 p)
 {
@@ -91,17 +108,17 @@ float3 gs_wear_salt_efflorescence_on_masonry_study(float2 p)
     float relief = 0.026 * (1.0 - smoothstep(-0.019, 0.016, brickEdge)) + brick * (0.012 * medium + 0.0038 * flutes - 0.0028 * pore);
     float3 n = gs_wear_salt_efflorescence_on_masonry_heightNormal(relief);
     float light = 0.61 + 0.46 * max(0.0, dot(n, normalize(float3(-0.56, 0.68, 0.72))));
-    float3 clay = lerp(float3(0.38, 0.16, 0.087), float3(0.66, 0.337, 0.19), 0.45 * gs_wear_salt_efflorescence_on_masonry_hash(id) + 0.55 * broad);
+    float3 clay = lerp(gs_wear_salt_efflorescence_on_masonry_gsp_brickShadeColor, gs_wear_salt_efflorescence_on_masonry_gsp_brickColor, 0.45 * gs_wear_salt_efflorescence_on_masonry_hash(id) + 0.55 * broad);
     clay *= 0.79 + 0.25 * medium + 0.11 * flutes - 0.12 * pore;
-    float3 mortar = float3(0.43, 0.39, 0.31) * (0.74 + 0.36 * grit);
+    float3 mortar = gs_wear_salt_efflorescence_on_masonry_gsp_mortarColor * (0.74 + 0.36 * grit);
     float3 col = lerp(mortar, clay, brick) * light;
     float joint = exp(-max(0.0, -brickEdge) / 0.095);
-    float tide = 0.08 - 0.34 * q.x + 0.24 * sin(2.1 * q.x) + 0.71 * (broad - 0.5);
+    float tide = gs_wear_salt_efflorescence_on_masonry_gsp_dampLineHeight - 0.34 * q.x + 0.24 * sin(2.1 * q.x) + 0.71 * (broad - 0.5);
     float wet = tide - q.y;
-    col *= 1.0 - 0.22 * smoothstep(-0.07, 0.28, wet);
+    col *= 1.0 - gs_wear_salt_efflorescence_on_masonry_gsp_dampDarkening * smoothstep(-0.07, 0.28, wet);
     float front = gs_wear_salt_efflorescence_on_masonry_gauss((wet - 0.03) / 0.23);
     float saltField = 0.53 * front + 0.29 * joint + 0.73 * medium + 0.12 * grit + 0.11 * smoothstep(0.1, 0.6, wet);
-    float veil = smoothstep(0.62, 0.94, saltField) * (0.55 + 0.45 * front);
+    float veil = smoothstep(gs_wear_salt_efflorescence_on_masonry_gsp_veilThreshold, 0.94, saltField) * (0.55 + 0.45 * front);
     float2 crystals = q * 131.0 + 0.42 * float2(gs_wear_salt_efflorescence_on_masonry_noise(q * 67.0), gs_wear_salt_efflorescence_on_masonry_noise(q * 74.0 + 5.0));
     float2 cell = floor(crystals);
     float2 local = frac(crystals) - 0.5;
@@ -110,8 +127,8 @@ float3 gs_wear_salt_efflorescence_on_masonry_study(float2 p)
     float flower = (1.0 - smoothstep(0.15, 0.58, facet)) * (0.34 + 0.63 * gs_wear_salt_efflorescence_on_masonry_hash(cell + 2.0));
     flower = lerp(flower, 0.26, smoothstep(0.38, 0.92, gs_wear_salt_efflorescence_on_masonry_pixel() * 131.0));
     float colony = gs_wear_salt_efflorescence_on_masonry_fbm(q * 39.0 + float2(1.0, 3.0));
-    float crust = smoothstep(0.88, 1.12, saltField + 0.12 * flower + 0.23 * (colony - 0.5));
-    float3 powder = lerp(float3(0.62, 0.588, 0.49), float3(0.90, 0.87, 0.76), 0.54 * medium + 0.46 * grit);
+    float crust = smoothstep(gs_wear_salt_efflorescence_on_masonry_gsp_crustThreshold, 1.12, saltField + 0.12 * flower + 0.23 * (colony - 0.5));
+    float3 powder = lerp(float3(0.62, 0.588, 0.49), gs_wear_salt_efflorescence_on_masonry_gsp_saltColor, 0.54 * medium + 0.46 * grit);
     col = lerp(col, powder, veil * 0.69);
     float3 facets = powder * (0.78 + 0.14 * flower + 0.05 * sign(local.x) * flower + 0.30 * colony);
     facets += 0.036 * joint * crust;

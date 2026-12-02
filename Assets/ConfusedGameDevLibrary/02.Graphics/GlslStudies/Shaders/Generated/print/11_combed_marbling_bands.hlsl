@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   print/lib/11_combed_marbling_bands.glsl
-// Source SHA-1: be257ac2b1fe26e87f0ee99da4530b30beb8c624
+// Source SHA-1: 3553f9fd758a67893ab316074bddc19bc73bce40
 // </auto-generated>
 //
 // Combed marbling bands
@@ -20,6 +20,23 @@ static float2 gs_print_combed_marbling_bands_uResolution;   // upstream uniform 
 static float gs_print_combed_marbling_bands_uOpen;   // upstream uniform 'uOpen'
 
 static float4 gs_print_combed_marbling_bands_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_print_combed_marbling_bands_gsp_inkColor = float3(0.043, 0.15, 0.2);
+
+static float3 gs_print_combed_marbling_bands_gsp_jadeColor = float3(0.147, 0.448, 0.4);
+
+static float3 gs_print_combed_marbling_bands_gsp_ivoryColor = float3(0.905, 0.79, 0.57);
+
+static float3 gs_print_combed_marbling_bands_gsp_redColor = float3(0.58, 0.174, 0.109);
+
+static float3 gs_print_combed_marbling_bands_gsp_clothColor = float3(0.162, 0.188, 0.167);
+
+static float gs_print_combed_marbling_bands_gsp_combDensity = 6.7;
+
+static float gs_print_combed_marbling_bands_gsp_combPull = 0.39;
+
+static float gs_print_combed_marbling_bands_gsp_veinStrength = 0.66;
 
 float gs_print_combed_marbling_bands_hashCell(int2 p)
 {
@@ -115,10 +132,10 @@ float gs_print_combed_marbling_bands_square(float x)
 float3 gs_print_combed_marbling_bands_flowColor(float s)
 {
     float v = frac(s);
-    const float3 ink = float3(0.043, 0.15, 0.20);
-    const float3 jade = float3(0.147, 0.448, 0.40);
-    const float3 ivory = float3(0.905, 0.79, 0.57);
-    const float3 red = float3(0.58, 0.174, 0.109);
+    const float3 ink = gs_print_combed_marbling_bands_gsp_inkColor;
+    const float3 jade = gs_print_combed_marbling_bands_gsp_jadeColor;
+    const float3 ivory = gs_print_combed_marbling_bands_gsp_ivoryColor;
+    const float3 red = gs_print_combed_marbling_bands_gsp_redColor;
     float3 c = lerp(ink, jade, smoothstep(0.075, 0.091, v));
     c = lerp(c, ivory, smoothstep(0.28, 0.289, v));
     c = lerp(c, red, smoothstep(0.354, 0.364, v));
@@ -152,20 +169,20 @@ void gs_print_combed_marbling_bands_main()
     float face = gs_print_combed_marbling_bands_cover(p, sz, 0.012);
     float2 q = p;
     q.x += 0.027 * sin(q.y * 7.0 + q.x * 3.0) + 0.028 * (gs_print_combed_marbling_bands_cloud(q * 8.0) - 0.5);
-    float t = q.x * 6.7 + 0.12 * sin(q.y * 2.8);
+    float t = q.x * gs_print_combed_marbling_bands_gsp_combDensity + 0.12 * sin(q.y * 2.8);
     float rake = exp(-5.0 * abs(frac(t + 0.5) - 0.5));
-    float dy = q.y - (0.39 - 0.31 * clamp(gs_print_combed_marbling_bands_uOpen, -1.0, 1.0)) * rake;
+    float dy = q.y - (gs_print_combed_marbling_bands_gsp_combPull - 0.31 * clamp(gs_print_combed_marbling_bands_uOpen, -1.0, 1.0)) * rake;
     float s = dy * 5.6 + 0.48 * gs_print_combed_marbling_bands_cloud(float2(q.x * 4.0, dy * 7.0)) + 0.41 * sin(6.7 * dy + q.x * 9.0);
     float aa = min(0.15, 0.34 * fwidth(s));
     float3 dyes = (gs_print_combed_marbling_bands_flowColor(s - aa) + 2.0 * gs_print_combed_marbling_bands_flowColor(s) + gs_print_combed_marbling_bands_flowColor(s + aa)) * 0.25;
     float3 surface = gs_print_combed_marbling_bands_stock(p, float3(0.95, 0.915, 0.843), 0.63);
     float lamina = exp(-abs(frac(s * 2.03 + 0.11 * gs_print_combed_marbling_bands_cloud(q * 11.0)) - 0.504) * 69.0);
-    dyes = lerp(dyes, float3(0.683, 0.527, 0.315), 0.66 * lamina);
+    dyes = lerp(dyes, float3(0.683, 0.527, 0.315), gs_print_combed_marbling_bands_gsp_veinStrength * lamina);
     dyes *= surface;
     dyes += 0.05 * (gs_print_combed_marbling_bands_pulpHeight(p) - 0.5);
     float spine = p.x + sz.x;
     float grain = gs_print_combed_marbling_bands_noise2(p * float2(178.0, 338.0));
-    float3 cloth = float3(0.162, 0.188, 0.167) * (0.76 + 0.23 * cos(p.x * 2710.0) * 0.5 + 0.22 * grain);
+    float3 cloth = gs_print_combed_marbling_bands_gsp_clothColor * (0.76 + 0.23 * cos(p.x * 2710.0) * 0.5 + 0.22 * grain);
     cloth *= 0.84 + 0.18 * sin(clamp(spine / 0.14, 0.0, 1.0) * 3.14);
     float hinge = exp(-gs_print_combed_marbling_bands_square((spine - 0.079) / 0.008));
     cloth *= 1.0 - 0.42 * hinge;

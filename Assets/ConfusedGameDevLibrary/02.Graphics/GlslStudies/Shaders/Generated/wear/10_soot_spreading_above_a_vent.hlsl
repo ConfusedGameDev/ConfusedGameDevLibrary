@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/10_soot_spreading_above_a_vent.glsl
-// Source SHA-1: da869606516dc73776994c4d9d5a0238fd874c01
+// Source SHA-1: 8386f0d67b913395660fd7197ca0f3357739f74c
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -22,6 +22,23 @@ static float2 gs_wear_soot_spreading_above_a_vent_uResolution;   // upstream uni
 static float gs_wear_soot_spreading_above_a_vent_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_wear_soot_spreading_above_a_vent_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_soot_spreading_above_a_vent_gsp_wallColor = float3(0.88, 0.85, 0.74);
+
+static float3 gs_wear_soot_spreading_above_a_vent_gsp_wallShadeColor = float3(0.74, 0.706, 0.61);
+
+static float3 gs_wear_soot_spreading_above_a_vent_gsp_sootColor = float3(0.102, 0.096, 0.083);
+
+static float3 gs_wear_soot_spreading_above_a_vent_gsp_ventColor = float3(0.33, 0.339, 0.308);
+
+static float gs_wear_soot_spreading_above_a_vent_gsp_sootDensity = 2.65;
+
+static float gs_wear_soot_spreading_above_a_vent_gsp_sootHeightFade = 0.94;
+
+static float gs_wear_soot_spreading_above_a_vent_gsp_plumeDrift = 0.07;
+
+static float gs_wear_soot_spreading_above_a_vent_gsp_plumeSpread = 0.103;
 
 float gs_wear_soot_spreading_above_a_vent_hash(float2 v)
 {
@@ -102,7 +119,7 @@ float4 gs_wear_soot_spreading_above_a_vent_finish(float3 color)
 float gs_wear_soot_spreading_above_a_vent_plume(float2 p)
 {
     float h = max(p.y + 0.31, 0.0);
-    float drift = 0.07 * h + 0.084 * h * h + 0.059 * h * sin(4.0 * h);
+    float drift = gs_wear_soot_spreading_above_a_vent_gsp_plumeDrift * h + 0.084 * h * h + 0.059 * h * sin(4.0 * h);
     float2 air = float2(p.x - drift, h);
     float eddy = gs_wear_soot_spreading_above_a_vent_fbm(air * float2(4.6, 3.0)) - 0.5;
     float soot = 0.0;
@@ -111,11 +128,11 @@ float gs_wear_soot_spreading_above_a_vent_plume(float2 p)
         float k = float(i) - 4.0;
         float source = k * 0.121 - 0.07;
         float dx = air.x - source * (1.0 - 0.17 * h) + eddy * (0.03 + 0.27 * h);
-        float width = 0.034 + 0.103 * h + 0.014 * gs_wear_soot_spreading_above_a_vent_hash(float2(k, 7));
+        float width = 0.034 + gs_wear_soot_spreading_above_a_vent_gsp_plumeSpread * h + 0.014 * gs_wear_soot_spreading_above_a_vent_hash(float2(k, 7));
         soot += gs_wear_soot_spreading_above_a_vent_gauss(dx / width) * (0.58 + 0.68 * gs_wear_soot_spreading_above_a_vent_hash(float2(k, 3))) * exp(-h * (1.2 + 0.45 * gs_wear_soot_spreading_above_a_vent_hash(float2(k, 4))));
     }
     float rough = gs_wear_soot_spreading_above_a_vent_fbm(air * float2(18.0, 7.0));
-    return smoothstep(-0.44, -0.27, p.y) * (1.0 - exp(-2.65 * soot)) * (0.73 + 0.44 * rough) * exp(-0.94 * h * h);
+    return smoothstep(-0.44, -0.27, p.y) * (1.0 - exp(-gs_wear_soot_spreading_above_a_vent_gsp_sootDensity * soot)) * (0.73 + 0.44 * rough) * exp(-gs_wear_soot_spreading_above_a_vent_gsp_sootHeightFade * h * h);
 }
 
 void gs_wear_soot_spreading_above_a_vent_main()
@@ -130,9 +147,9 @@ void gs_wear_soot_spreading_above_a_vent_main()
     float2 seam = min(brick, 1.0 - brick) * float2(1.13, 0.50);
     float joint = exp(-gs_wear_soot_spreading_above_a_vent_sq((min(seam.x, seam.y) + 0.006 * (paint - 0.5)) / 0.012));
     float wallHeight = 0.0034 * pebble + 0.003 * paint - 0.004 * joint;
-    float3 col = lerp(float3(0.74, 0.706, 0.61), float3(0.88, 0.85, 0.74), paint) * (0.89 + 0.13 * gs_wear_soot_spreading_above_a_vent_bump(wallHeight) - 0.068 * joint);
+    float3 col = lerp(gs_wear_soot_spreading_above_a_vent_gsp_wallShadeColor, gs_wear_soot_spreading_above_a_vent_gsp_wallColor, paint) * (0.89 + 0.13 * gs_wear_soot_spreading_above_a_vent_bump(wallHeight) - 0.068 * joint);
     float deposit = clamp(age * gs_wear_soot_spreading_above_a_vent_plume(p), 0.0, 1.0);
-    float3 powder = float3(0.102, 0.096, 0.083) * (0.77 + 0.47 * pebble);
+    float3 powder = gs_wear_soot_spreading_above_a_vent_gsp_sootColor * (0.77 + 0.47 * pebble);
     col = lerp(col, powder, deposit * (0.86 + 0.13 * paint + 0.055 * pebble));
     col *= 1.0 - 0.055 * joint * deposit;
     col *= 0.99 - 0.07 * length(p - float2(-0.45, 0.42));
@@ -140,7 +157,7 @@ void gs_wear_soot_spreading_above_a_vent_main()
     float shadow = gs_wear_soot_spreading_above_a_vent_box(q - float2(0.017, -0.035), float2(0.69, 0.225), 0.048);
     col *= 1.0 - 0.52 * exp(-28.0 * max(shadow, 0.0));
     float rolled = smoothstep(0.0, 0.020, -plate) * (1.0 - smoothstep(0.024, 0.042, -plate));
-    float3 iron = lerp(float3(0.15, 0.163, 0.155), float3(0.33, 0.339, 0.308), 0.20 + 0.41 * paint + 0.12 * pebble);
+    float3 iron = lerp(float3(0.15, 0.163, 0.155), gs_wear_soot_spreading_above_a_vent_gsp_ventColor, 0.20 + 0.41 * paint + 0.12 * pebble);
     iron += float3(0.26, 0.245, 0.20) * rolled * (0.67 + 0.33 * q.y / 0.225);
     col = lerp(col, iron, gs_wear_soot_spreading_above_a_vent_inside(plate));
     float well = gs_wear_soot_spreading_above_a_vent_box(q, float2(0.586, 0.154), 0.024);

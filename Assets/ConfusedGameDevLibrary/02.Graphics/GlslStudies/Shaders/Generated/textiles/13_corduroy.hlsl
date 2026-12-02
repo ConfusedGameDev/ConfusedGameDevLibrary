@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/13_corduroy.glsl
-// Source SHA-1: 1f9dc187d7c6d0dfd29f86932915d5039d7cce46
+// Source SHA-1: 10848a6fbc4d7c141bc3ffce23cc0e151da0bd77
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,19 @@ static float4 gs_textiles_corduroy_gl_FragCoord;
 static float2 gs_textiles_corduroy_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_corduroy_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_corduroy_gsp_waleColor = float3(0.735, 0.56, 0.345);
+
+static float3 gs_textiles_corduroy_gsp_waleShadeColor = float3(0.55, 0.39, 0.226);
+
+static float3 gs_textiles_corduroy_gsp_groundColor = float3(0.29, 0.235, 0.151);
+
+static float3 gs_textiles_corduroy_gsp_stitchColor = float3(0.87, 0.69, 0.43);
+
+static float gs_textiles_corduroy_gsp_waleDensity = 6.75;
+
+static float gs_textiles_corduroy_gsp_waleWidth = 0.412;
 
 static const float gs_textiles_corduroy_PI = 3.14159265359;
 
@@ -103,24 +116,24 @@ float3 gs_textiles_corduroy_wales(float2 p, float fp)
 {
     float2 uv = p;
     uv.x += 0.045 * sin(2.6 * p.y - 0.6 * p.x) + 0.025 * sin(4.8 * p.y + 0.4 * p.x);
-    float u = uv.x * 6.75;
+    float u = uv.x * gs_textiles_corduroy_gsp_waleDensity;
     float id = floor(u + 0.5);
     float q = frac(u + 0.5) - 0.5;
     float seed = gs_textiles_corduroy_hash(float2(id, 4.0));
     float ridges = gs_textiles_corduroy_noise(float2(id, p.y * 61.0));
     q += 0.014 * (ridges - 0.5) + 0.009 * gs_textiles_corduroy_band(159.0 * p.y + 6.0 * seed, fp * 159.0);
-    float width = 0.412 + 0.027 * seed + 0.015 * (gs_textiles_corduroy_noise(float2(id, p.y * 16.0)) - 0.5);
+    float width = gs_textiles_corduroy_gsp_waleWidth + 0.027 * seed + 0.015 * (gs_textiles_corduroy_noise(float2(id, p.y * 16.0)) - 0.5);
     float side = clamp(q / width, -1.0, 1.0);
     float crown = sqrt(max(0.0, 1.0 - side * side));
     float3 n = normalize(float3(side, 0.09 * sin(p.y * 5.0), 0.29 + 0.76 * crown));
     float light = max(0.0, dot(n, normalize(float3(-0.65, 0.42, 0.64))));
-    float3 ground = float3(0.29, 0.235, 0.151) * gs_textiles_corduroy_weave(p * 83.0, fp * 83.0);
+    float3 ground = gs_textiles_corduroy_gsp_groundColor * gs_textiles_corduroy_weave(p * 83.0, fp * 83.0);
     float2 tuft = float2(q * 7.2, p.y * 100.0 + 2.0 * abs(q) + 0.2 * gs_textiles_corduroy_noise(p * 39.0));
     float cluster = gs_textiles_corduroy_noise(tuft * 1.8);
     float pile = 0.5 + 0.5 * gs_textiles_corduroy_band(gs_textiles_corduroy_TAU * (tuft.y + 1.8 * tuft.x + 1.3 * cluster), fp * 720.0);
     float ripple = 0.5 + 0.5 * gs_textiles_corduroy_band(gs_textiles_corduroy_TAU * (tuft.y * 0.43 - 0.9 * tuft.x + 0.55 * gs_textiles_corduroy_noise(tuft)), fp * 320.0);
     float fringe = 0.026 * (cluster - 0.4) + 0.015 * (gs_textiles_corduroy_noise(p * 172.0) - 0.5);
-    float3 dye = lerp(float3(0.55, 0.39, 0.226), float3(0.735, 0.56, 0.345), seed * 0.34 + 0.38 * cluster);
+    float3 dye = lerp(gs_textiles_corduroy_gsp_waleShadeColor, gs_textiles_corduroy_gsp_waleColor, seed * 0.34 + 0.38 * cluster);
     float2 grid = p * 111.0;
     float2 cell = floor(grid);
     float lint = 0.0;
@@ -141,7 +154,7 @@ float3 gs_textiles_corduroy_wales(float2 p, float fp)
     float3 rib = dye * (0.51 + 0.55 * light + 0.11 * pile + 0.09 * ripple + lint * (1.0 - smoothstep(0.7, 1.6, fp * 111.0)));
     rib += float3(0.103, 0.083, 0.052) * crown * (0.3 + 0.7 * cluster);
     float surface = abs(q) - width - fringe;
-    return lerp(ground * (0.77 + 0.20 * crown), rib, gs_textiles_corduroy_aa(surface, fp * 6.75));
+    return lerp(ground * (0.77 + 0.20 * crown), rib, gs_textiles_corduroy_aa(surface, fp * gs_textiles_corduroy_gsp_waleDensity));
 }
 
 void gs_textiles_corduroy_main()
@@ -159,7 +172,7 @@ void gs_textiles_corduroy_main()
         float2 q = float2(glsl_mod(p.x + 0.035 * float(i), 0.112) - 0.056, lip + 0.043 + 0.070 * float(i));
         float d = gs_textiles_corduroy_segment(q, float2(-0.035, 0), float2(0.035, -0.002));
         c *= 1.0 - 0.47 * exp(-gs_textiles_corduroy_sq(d / 0.014));
-        float3 thread = float3(0.87, 0.69, 0.43) * (0.77 + 0.13 * gs_textiles_corduroy_band(420.0 * q.x + 280.0 * q.y, fp * 470.0));
+        float3 thread = gs_textiles_corduroy_gsp_stitchColor * (0.77 + 0.13 * gs_textiles_corduroy_band(420.0 * q.x + 280.0 * q.y, fp * 470.0));
         c = lerp(c, thread, gs_textiles_corduroy_aa(d - 0.006, fp));
     }
     c *= 0.93 + 0.10 * gs_textiles_corduroy_noise(p * 1.9);

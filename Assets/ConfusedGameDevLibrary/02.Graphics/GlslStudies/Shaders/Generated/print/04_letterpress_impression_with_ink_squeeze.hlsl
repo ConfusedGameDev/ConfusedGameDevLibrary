@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   print/lib/04_letterpress_impression_with_ink_squeeze.glsl
-// Source SHA-1: b0628fc1011ce982ac98e401c4437aa2b267ed0b
+// Source SHA-1: 0359ea0d28ab2319bd783907738ca05e0d102baa
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-print-lib-04-letterpress-impression-with-ink-squeeze
@@ -18,6 +18,21 @@ static float4 gs_print_letterpress_impression_with_ink_squeeze_gl_FragCoord;
 static float2 gs_print_letterpress_impression_with_ink_squeeze_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_print_letterpress_impression_with_ink_squeeze_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_print_letterpress_impression_with_ink_squeeze_gsp_paperColor = float3(0.91, 0.829, 0.675);
+
+static float3 gs_print_letterpress_impression_with_ink_squeeze_gsp_paperShadeColor = float3(0.698, 0.602, 0.453);
+
+static float3 gs_print_letterpress_impression_with_ink_squeeze_gsp_inkEdgeColor = float3(0.078, 0.011, 0.013);
+
+static float gs_print_letterpress_impression_with_ink_squeeze_gsp_inkSqueeze = 0.81;
+
+static float gs_print_letterpress_impression_with_ink_squeeze_gsp_inkDensity = 0.57;
+
+static float gs_print_letterpress_impression_with_ink_squeeze_gsp_inkSkips = 0.91;
+
+static float gs_print_letterpress_impression_with_ink_squeeze_gsp_impressionDepth = 0.014;
 
 float gs_print_letterpress_impression_with_ink_squeeze_hash2(float2 cell)
 {
@@ -127,7 +142,7 @@ float gs_print_letterpress_impression_with_ink_squeeze_mark(float2 p)
 
 float gs_print_letterpress_impression_with_ink_squeeze_mount(float d)
 {
-    return -0.014 * (1.0 - smoothstep(-0.007, 0.019, d)) + 0.0017 * exp(-pow(abs((d - 0.021) / 0.011), 2.0));
+    return -gs_print_letterpress_impression_with_ink_squeeze_gsp_impressionDepth * (1.0 - smoothstep(-0.007, 0.019, d)) + 0.0017 * exp(-pow(abs((d - 0.021) / 0.011), 2.0));
 }
 
 void gs_print_letterpress_impression_with_ink_squeeze_main()
@@ -152,9 +167,9 @@ void gs_print_letterpress_impression_with_ink_squeeze_main()
     float pressure = 1.0 - smoothstep(-0.015, 0.028, d);
     float meniscus = exp(-pow(abs((edge + 0.004) / (0.0078 + 0.003 * tooth)), 2.0));
     float dry = exp(-pow(abs((edge + 0.018) / 0.0075), 2.0));
-    float deposit = 0.57 + 0.27 * tooth + 0.26 * meniscus - 0.14 * dry;
+    float deposit = gs_print_letterpress_impression_with_ink_squeeze_gsp_inkDensity + 0.27 * tooth + 0.26 * meniscus - 0.14 * dry;
     float miss = smoothstep(0.59, 0.93, fiber.x + 0.29 * tooth) * smoothstep(-0.004, 0.033, -edge);
-    float coat = inked * (1.0 - 0.91 * miss);
+    float coat = inked * (1.0 - gs_print_letterpress_impression_with_ink_squeeze_gsp_inkSkips * miss);
     float relief = gs_print_letterpress_impression_with_ink_squeeze_mount(d) + 0.00094 * tooth + 0.00115 * fiber.x * (1.0 - 0.76 * pressure) + inked * (0.0015 * deposit + 0.0018 * meniscus);
     float2 dx = ddx(p);
     float2 dy = ddy(p);
@@ -162,10 +177,10 @@ void gs_print_letterpress_impression_with_ink_squeeze_main()
     float2 grad = float2(ddx(relief) * dy.y - ddy(relief) * dx.y, dx.x * ddy(relief) - dy.x * ddx(relief)) / max(0.00000001, det);
     float3 n = normalize(float3(-grad, 1));
     float3 light = normalize(float3(-0.79, 0.40, 0.49));
-    float3 linen = lerp(float3(0.698, 0.602, 0.453), float3(0.91, 0.829, 0.675), 0.54 + 0.34 * gs_print_letterpress_impression_with_ink_squeeze_cloud(p * 7.0));
+    float3 linen = lerp(gs_print_letterpress_impression_with_ink_squeeze_gsp_paperShadeColor, gs_print_letterpress_impression_with_ink_squeeze_gsp_paperColor, 0.54 + 0.34 * gs_print_letterpress_impression_with_ink_squeeze_cloud(p * 7.0));
     linen *= 0.96 + 0.054 * fiber.x - 0.07 * fiber.y;
     float3 pigment = exp(-deposit * float3(1.8, 5.1, 4.8));
-    pigment = lerp(pigment, float3(0.078, 0.011, 0.013), meniscus * 0.81);
+    pigment = lerp(pigment, gs_print_letterpress_impression_with_ink_squeeze_gsp_inkEdgeColor, meniscus * gs_print_letterpress_impression_with_ink_squeeze_gsp_inkSqueeze);
     pigment += 0.074 * dry * float3(0.82, 0.23, 0.10);
     float3 albedo = lerp(linen, pigment, coat);
     float cavity = 1.0 - 0.20 * pressure * (1.0 - smoothstep(-0.027, 0.012, d));

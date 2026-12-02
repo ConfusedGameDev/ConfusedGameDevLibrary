@@ -24,17 +24,32 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_yokeColor"><sg:DisplayName>Yoke Colour</sg:DisplayName><sg:Default>0.00854038, 0.0132286, 0.0171759</sg:Default></paramhints>
+/// <paramhints name = "p_yokeRoughness"><sg:DisplayName>Yoke Roughness</sg:DisplayName><sg:Range>0.02, 0.9</sg:Range><sg:Default>0.32</sg:Default></paramhints>
+/// <paramhints name = "c_machinedColor"><sg:DisplayName>Machined Colour</sg:DisplayName><sg:Default>0.477, 0.522522, 0.538236</sg:Default></paramhints>
+/// <paramhints name = "c_shaftColor"><sg:DisplayName>Shaft Colour</sg:DisplayName><sg:Default>0.273838, 0.330344, 0.380056</sg:Default></paramhints>
+/// <paramhints name = "c_sealColor"><sg:DisplayName>Seal Colour</sg:DisplayName><sg:Default>0.00263158, 0.00294118, 0.00317428</sg:Default></paramhints>
+/// <paramhints name = "c_fittingColor"><sg:DisplayName>Fitting Colour</sg:DisplayName><sg:Default>0.538236, 0.109646, 0.0126878</sg:Default></paramhints>
+/// <paramhints name = "p_jointAngle"><sg:DisplayName>Joint Angle</sg:DisplayName><sg:Range>0, 0.58</sg:Range><sg:Default>0.54</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Mechanical_UniversalJoint(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_yokeColor, float p_yokeRoughness, float3 c_machinedColor, float3 c_shaftColor, float3 c_sealColor, float3 c_fittingColor, float p_jointAngle, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_mechanical_universal_joint_gsp_yokeColor = GlslStudies_LinearToSRGB(c_yokeColor);
+    gs_mechanical_universal_joint_gsp_yokeRoughness = p_yokeRoughness;
+    gs_mechanical_universal_joint_gsp_machinedColor = GlslStudies_LinearToSRGB(c_machinedColor);
+    gs_mechanical_universal_joint_gsp_shaftColor = GlslStudies_LinearToSRGB(c_shaftColor);
+    gs_mechanical_universal_joint_gsp_sealColor = GlslStudies_LinearToSRGB(c_sealColor);
+    gs_mechanical_universal_joint_gsp_fittingColor = GlslStudies_LinearToSRGB(c_fittingColor);
+    gs_mechanical_universal_joint_gsp_jointAngle = p_jointAngle;
     float4 c;
     gs_mechanical_universal_joint_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

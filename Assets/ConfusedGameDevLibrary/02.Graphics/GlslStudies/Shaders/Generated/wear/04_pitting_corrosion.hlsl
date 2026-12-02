@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/04_pitting_corrosion.glsl
-// Source SHA-1: ad7ed5c24cd8817cb1638d5e68e16e2b0cd91fde
+// Source SHA-1: 2f4281540b2def6b0212b32ea09c4b3498375652
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-wear-lib-04-pitting-corrosion
@@ -19,6 +19,23 @@ static float4 gs_wear_pitting_corrosion_gl_FragCoord;
 static float2 gs_wear_pitting_corrosion_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_wear_pitting_corrosion_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_pitting_corrosion_gsp_enamelColor = float3(0.075, 0.225, 0.214);
+
+static float3 gs_wear_pitting_corrosion_gsp_enamelLightColor = float3(0.23, 0.4, 0.35);
+
+static float3 gs_wear_pitting_corrosion_gsp_steelColor = float3(0.62, 0.61, 0.56);
+
+static float3 gs_wear_pitting_corrosion_gsp_rustColor = float3(0.32, 0.175, 0.097);
+
+static float gs_wear_pitting_corrosion_gsp_rustAmount = 0.78;
+
+static float gs_wear_pitting_corrosion_gsp_pitSize = 0.31;
+
+static float gs_wear_pitting_corrosion_gsp_pitDarkness = 0.6;
+
+static float gs_wear_pitting_corrosion_gsp_enamelEdgeHeight = 0.46;
 
 float gs_wear_pitting_corrosion_hash(float2 p)
 {
@@ -73,7 +90,7 @@ float3 gs_wear_pitting_corrosion_heightNormal(float height)
 float3 gs_wear_pitting_corrosion_study(float2 p)
 {
     float2 q = mul(p, gs_wear_pitting_corrosion_rotate(0.22));
-    float enamelEdge = q.y - 0.46 - 0.27 * sin(2.5 * q.x) - 0.62 * (gs_wear_pitting_corrosion_fbm(q * 5.0) - 0.5) - 0.12 * (gs_wear_pitting_corrosion_fbm(q * 36.0) - 0.5);
+    float enamelEdge = q.y - gs_wear_pitting_corrosion_gsp_enamelEdgeHeight - 0.27 * sin(2.5 * q.x) - 0.62 * (gs_wear_pitting_corrosion_fbm(q * 5.0) - 0.5) - 0.12 * (gs_wear_pitting_corrosion_fbm(q * 36.0) - 0.5);
     float enamel = smoothstep(-0.004, 0.008, enamelEdge);
     float grain = gs_wear_pitting_corrosion_noise(q * 310.0);
     float tarnish = gs_wear_pitting_corrosion_fbm(q * 5.0);
@@ -97,7 +114,7 @@ float3 gs_wear_pitting_corrosion_study(float2 p)
                 float2 d = g - center;
                 d = mul(d, gs_wear_pitting_corrosion_rotate(seed * 6.0)) * float2(0.82 + seed * 0.47, 1.0);
                 float cluster = 0.66 + 0.48 * gs_wear_pitting_corrosion_fbm(center * spacing * 3.0);
-                float radius = (0.04 + 0.31 * gs_wear_pitting_corrosion_sq(gs_wear_pitting_corrosion_hash(id + 4.0))) * cluster;
+                float radius = (0.04 + gs_wear_pitting_corrosion_gsp_pitSize * gs_wear_pitting_corrosion_sq(gs_wear_pitting_corrosion_hash(id + 4.0))) * cluster;
                 float perimeter = length(d) / radius + 0.59 * (gs_wear_pitting_corrosion_fbm(g * 13.0) - 0.5);
                 float bowl = clamp(1.0 - perimeter, 0.0, 1.0);
                 float wall = smoothstep(0.0, 0.27, bowl);
@@ -113,14 +130,14 @@ float3 gs_wear_pitting_corrosion_study(float2 p)
     float height = lerp(-depth + 0.005 * rim, 0.019 + 0.003 * tarnish, enamel);
     float3 n = gs_wear_pitting_corrosion_heightNormal(height);
     float light = max(0.0, dot(n, normalize(float3(-0.63, 0.56, 0.75))));
-    float3 bare = lerp(float3(0.33, 0.32, 0.295), float3(0.62, 0.61, 0.56), tarnish);
-    bare = lerp(bare, float3(0.32, 0.175, 0.097) * (0.67 + 0.7 * tarnish), rust * 0.78);
+    float3 bare = lerp(float3(0.33, 0.32, 0.295), gs_wear_pitting_corrosion_gsp_steelColor, tarnish);
+    bare = lerp(bare, gs_wear_pitting_corrosion_gsp_rustColor * (0.67 + 0.7 * tarnish), rust * gs_wear_pitting_corrosion_gsp_rustAmount);
     bare *= 0.50 + 0.55 * light + 0.115 * grain;
     float sanding = gs_wear_pitting_corrosion_noise(float2(q.x * 8.0, q.y * 345.0));
     bare += 0.052 * (sanding - 0.5) * (1.0 - rust);
-    bare *= 1.0 - 0.60 * throat;
+    bare *= 1.0 - gs_wear_pitting_corrosion_gsp_pitDarkness * throat;
     bare += float3(0.25, 0.218, 0.164) * rim * light;
-    float3 paint = lerp(float3(0.075, 0.225, 0.214), float3(0.23, 0.40, 0.35), tarnish);
+    float3 paint = lerp(gs_wear_pitting_corrosion_gsp_enamelColor, gs_wear_pitting_corrosion_gsp_enamelLightColor, tarnish);
     paint *= 0.89 + 0.14 * grain;
     float3 col = lerp(bare, paint, enamel);
     col += float3(0.36, 0.24, 0.126) * flake * (0.36 + 0.44 * light);

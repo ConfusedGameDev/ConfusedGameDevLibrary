@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/08_two_thread_lockstitch_seam.glsl
-// Source SHA-1: 8395aaf18e3e7044f82cefd9b3a51f348c526174
+// Source SHA-1: cc620cc7ec606bd239846b6bac38158d067f99d8
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_textiles_two_thread_lockstitch_seam_gl_FragCoord;
 static float2 gs_textiles_two_thread_lockstitch_seam_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_two_thread_lockstitch_seam_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_two_thread_lockstitch_seam_gsp_needleThreadColor = float3(0.76, 0.225, 0.116);
+
+static float3 gs_textiles_two_thread_lockstitch_seam_gsp_bobbinThreadColor = float3(0.92, 0.81, 0.57);
+
+static float gs_textiles_two_thread_lockstitch_seam_gsp_needleThreadThickness = 0.022;
+
+static float gs_textiles_two_thread_lockstitch_seam_gsp_bobbinThreadThickness = 0.023;
+
+static float3 gs_textiles_two_thread_lockstitch_seam_gsp_topClothColor = float3(0.42, 0.49, 0.43);
+
+static float3 gs_textiles_two_thread_lockstitch_seam_gsp_cutWeftColor = float3(0.71, 0.7, 0.57);
+
+static float3 gs_textiles_two_thread_lockstitch_seam_gsp_cutWarpColor = float3(0.19, 0.29, 0.29);
+
+static float gs_textiles_two_thread_lockstitch_seam_gsp_seamPull = 0.035;
 
 static const float gs_textiles_two_thread_lockstitch_seam_PI = 3.14159265359;
 
@@ -208,7 +225,7 @@ void gs_textiles_two_thread_lockstitch_seam_threadPath(inout gs_textiles_two_thr
         for (int j = 1; j <= 6; j++)
         {
             float3 next = gs_textiles_two_thread_lockstitch_seam_spline(a, b, c, d, float(j) / 6.0);
-            gs_textiles_two_thread_lockstitch_seam_strand(hit, p, prev, next, needle ? 0.022 : 0.023, u, 207.0, fp, dye);
+            gs_textiles_two_thread_lockstitch_seam_strand(hit, p, prev, next, needle ? gs_textiles_two_thread_lockstitch_seam_gsp_needleThreadThickness : gs_textiles_two_thread_lockstitch_seam_gsp_bobbinThreadThickness, u, 207.0, fp, dye);
             u += length(next - prev);
             prev = next;
         }
@@ -230,12 +247,12 @@ float3 gs_textiles_two_thread_lockstitch_seam_section(float2 p, float fp, float 
     float phase = atan2(q.y, q.x + 0.00001) + seed * gs_textiles_two_thread_lockstitch_seam_TAU;
     float2 cut = q + float2(0.06 * cos(phase * 2.0), 0.06 * sin(phase * 2.0));
     float fibres = gs_textiles_two_thread_lockstitch_seam_noise(cut * 16.0 + id) * 1.7 - 0.65 + 0.35 * gs_textiles_two_thread_lockstitch_seam_band(phase * 4.0 + d * 12.0, fp * 220.0);
-    float3 crossYarn = lerp(float3(0.48, 0.48, 0.405), float3(0.71, 0.70, 0.57), seed);
+    float3 crossYarn = lerp(float3(0.48, 0.48, 0.405), gs_textiles_two_thread_lockstitch_seam_gsp_cutWeftColor, seed);
     if (side < 0.0)
     {
         crossYarn = lerp(crossYarn, float3(0.36, 0.47, 0.45), 0.54);
     }
-    float3 lengthYarn = lerp(float3(0.19, 0.29, 0.29), float3(0.36, 0.40, 0.34), 0.5 + 0.5 * gs_textiles_two_thread_lockstitch_seam_band(g.y * gs_textiles_two_thread_lockstitch_seam_TAU + 0.9 * sin(g.x), fp * 90.0));
+    float3 lengthYarn = lerp(gs_textiles_two_thread_lockstitch_seam_gsp_cutWarpColor, float3(0.36, 0.40, 0.34), 0.5 + 0.5 * gs_textiles_two_thread_lockstitch_seam_band(g.y * gs_textiles_two_thread_lockstitch_seam_TAU + 0.9 * sin(g.x), fp * 90.0));
     return lerp(lengthYarn, crossYarn * (0.68 + 0.28 * sqrt(max(0.0, 1.0 - d * d)) + 0.075 * fibres), gs_textiles_two_thread_lockstitch_seam_aa(d - 1.0, fp * 22.0));
 }
 
@@ -245,14 +262,14 @@ void gs_textiles_two_thread_lockstitch_seam_main()
     float fp = gs_textiles_two_thread_lockstitch_seam_pixel() * 0.92;
     p.y -= 0.067 * sin(1.7 * p.x);
     float x = frac(p.x + 0.5) - 0.5;
-    float dent = 0.035 * exp(-gs_textiles_two_thread_lockstitch_seam_sq(x / 0.104));
+    float dent = gs_textiles_two_thread_lockstitch_seam_gsp_seamPull * exp(-gs_textiles_two_thread_lockstitch_seam_sq(x / 0.104));
     float halfHeight = 0.30 - dent;
     float depth = p.y - halfHeight;
     float3 c = gs_textiles_two_thread_lockstitch_seam_backdrop(p, float3(0.30, 0.266, 0.224));
     float shadow = abs(p.y + 0.065) - 0.35;
     c *= 1.0 - 0.50 * exp(-max(shadow, 0.0) * 10.0);
     float top = max(-depth, depth - 0.29);
-    float3 topcloth = float3(0.42, 0.49, 0.43) * gs_textiles_two_thread_lockstitch_seam_weave(float2(p.x * 66.0, p.y * 118.0), fp * 88.0);
+    float3 topcloth = gs_textiles_two_thread_lockstitch_seam_gsp_topClothColor * gs_textiles_two_thread_lockstitch_seam_weave(float2(p.x * 66.0, p.y * 118.0), fp * 88.0);
     c = lerp(c, topcloth * (0.78 + 0.21 * smoothstep(0.0, 0.2, depth)), gs_textiles_two_thread_lockstitch_seam_aa(top, fp));
     float rough = 0.0075 * (gs_textiles_two_thread_lockstitch_seam_noise(p * 142.0) - 0.5);
     float wall = abs(p.y) - halfHeight + rough;
@@ -266,8 +283,8 @@ void gs_textiles_two_thread_lockstitch_seam_main()
     gs_textiles_two_thread_lockstitch_seam_threadPath(threadShadow, shadowPoint, false, fp * 3.0, ((float3)0));
     gs_textiles_two_thread_lockstitch_seam_threadPath(threadShadow, shadowPoint, true, fp * 3.0, ((float3)0));
     c *= 1.0 - 0.33 * threadShadow.coverage;
-    gs_textiles_two_thread_lockstitch_seam_threadPath(hit, samplePoint, false, fp, float3(0.92, 0.81, 0.57));
-    gs_textiles_two_thread_lockstitch_seam_threadPath(hit, samplePoint, true, fp, float3(0.76, 0.225, 0.116));
+    gs_textiles_two_thread_lockstitch_seam_threadPath(hit, samplePoint, false, fp, gs_textiles_two_thread_lockstitch_seam_gsp_bobbinThreadColor);
+    gs_textiles_two_thread_lockstitch_seam_threadPath(hit, samplePoint, true, fp, gs_textiles_two_thread_lockstitch_seam_gsp_needleThreadColor);
     if (hit.coverage > 0.0)
     {
         c = lerp(c, gs_textiles_two_thread_lockstitch_seam_yarnColor(hit, fp, 207.0, 1.1), hit.coverage);

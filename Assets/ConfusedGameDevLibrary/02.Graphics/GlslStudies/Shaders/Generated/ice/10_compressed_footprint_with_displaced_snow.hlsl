@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   ice/lib/10_compressed_footprint_with_displaced_snow.glsl
-// Source SHA-1: 51018445e3410119e483d0b663dee3cdb5e86f69
+// Source SHA-1: e384fb0d797106386661e4ab8410cc709a018428
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -22,6 +22,21 @@ static float2 gs_ice_compressed_footprint_with_displaced_snow_uResolution;   // 
 static float gs_ice_compressed_footprint_with_displaced_snow_uPressure;   // upstream uniform 'uPressure'
 
 static float4 gs_ice_compressed_footprint_with_displaced_snow_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_ice_compressed_footprint_with_displaced_snow_gsp_snowColor = float3(0.91, 0.94, 0.96);
+
+static float3 gs_ice_compressed_footprint_with_displaced_snow_gsp_compactedColor = float3(0.77, 0.84, 0.89);
+
+static float gs_ice_compressed_footprint_with_displaced_snow_gsp_printDepth = 0.137;
+
+static float gs_ice_compressed_footprint_with_displaced_snow_gsp_treadDepth = 0.038;
+
+static float gs_ice_compressed_footprint_with_displaced_snow_gsp_bermHeight = 0.093;
+
+static float gs_ice_compressed_footprint_with_displaced_snow_gsp_chunkSize = 0.15;
+
+static float gs_ice_compressed_footprint_with_displaced_snow_gsp_snowUndulation = 0.067;
 
 static const float gs_ice_compressed_footprint_with_displaced_snow_PI = 3.14159265;
 
@@ -133,20 +148,20 @@ float2 gs_ice_compressed_footprint_with_displaced_snow_boot(float2 world)
 float gs_ice_compressed_footprint_with_displaced_snow_terrain(float2 world)
 {
     float2 p = gs_ice_compressed_footprint_with_displaced_snow_boot(world);
-    float undisturbed = 0.067 * gs_ice_compressed_footprint_with_displaced_snow_fbm(world * 3.0) + 0.010 * gs_ice_compressed_footprint_with_displaced_snow_noise2(world * 34.0);
+    float undisturbed = gs_ice_compressed_footprint_with_displaced_snow_gsp_snowUndulation * gs_ice_compressed_footprint_with_displaced_snow_fbm(world * 3.0) + 0.010 * gs_ice_compressed_footprint_with_displaced_snow_noise2(world * 34.0);
     float d = gs_ice_compressed_footprint_with_displaced_snow_outline(p) + 0.030 * (gs_ice_compressed_footprint_with_displaced_snow_noise2(p * 20.0) - 0.5) + 0.012 * (gs_ice_compressed_footprint_with_displaced_snow_noise2(p * 53.0) - 0.5);
     float cut = 1.0 - smoothstep(-0.060, 0.023, d);
     float weight = 1.0 + min(0.0, gs_ice_compressed_footprint_with_displaced_snow_uPressure) + 0.30 * max(0.0, gs_ice_compressed_footprint_with_displaced_snow_uPressure);
     float2 outward = normalize(float2(p.x - 0.024, 0.38 * p.y) + ((float2)0.0001));
     float2 source = p - outward * 0.054 * weight * gs_ice_compressed_footprint_with_displaced_snow_gauss((d - 0.035) / 0.12);
-    float pressure = 0.137 + 0.045 * gs_ice_compressed_footprint_with_displaced_snow_gauss((p.y + 0.45) * 4.0) + 0.023 * gs_ice_compressed_footprint_with_displaced_snow_gauss((p.y - 0.39) * 3.0);
+    float pressure = gs_ice_compressed_footprint_with_displaced_snow_gsp_printDepth + 0.045 * gs_ice_compressed_footprint_with_displaced_snow_gauss((p.y + 0.45) * 4.0) + 0.023 * gs_ice_compressed_footprint_with_displaced_snow_gauss((p.y - 0.39) * 3.0);
     float tread = 1.0 - smoothstep(-0.009, 0.008, gs_ice_compressed_footprint_with_displaced_snow_lugs(p) + 0.009 * (gs_ice_compressed_footprint_with_displaced_snow_noise2(p * 45.0) - 0.5));
-    float floorZ = -pressure - 0.038 * tread + 0.007 * gs_ice_compressed_footprint_with_displaced_snow_fbm(p * 43.0);
+    float floorZ = -pressure - gs_ice_compressed_footprint_with_displaced_snow_gsp_treadDepth * tread + 0.007 * gs_ice_compressed_footprint_with_displaced_snow_fbm(p * 43.0);
     float toe = gs_ice_compressed_footprint_with_displaced_snow_gauss((p.y - 0.72) / 0.24) * gs_ice_compressed_footprint_with_displaced_snow_gauss((p.x + 0.085) / 0.25);
     float heel = gs_ice_compressed_footprint_with_displaced_snow_gauss((p.y + 0.57) / 0.19) * smoothstep(-0.09, 0.20, p.x);
     float push = 0.18 + 0.67 * smoothstep(0.25, 0.70, gs_ice_compressed_footprint_with_displaced_snow_noise2(p * 8.0) + 0.17 * p.x) + 0.70 * toe + 0.52 * heel;
-    float bank = 0.093 * push * gs_ice_compressed_footprint_with_displaced_snow_gauss((d - 0.051 - 0.029 * gs_ice_compressed_footprint_with_displaced_snow_noise2(p * 19.0)) / 0.060);
-    bank += 0.15 * gs_ice_compressed_footprint_with_displaced_snow_chunks(source) * gs_ice_compressed_footprint_with_displaced_snow_gauss((d - 0.09 - 0.048 * toe) / (0.105 + 0.048 * toe)) * push;
+    float bank = gs_ice_compressed_footprint_with_displaced_snow_gsp_bermHeight * push * gs_ice_compressed_footprint_with_displaced_snow_gauss((d - 0.051 - 0.029 * gs_ice_compressed_footprint_with_displaced_snow_noise2(p * 19.0)) / 0.060);
+    bank += gs_ice_compressed_footprint_with_displaced_snow_gsp_chunkSize * gs_ice_compressed_footprint_with_displaced_snow_chunks(source) * gs_ice_compressed_footprint_with_displaced_snow_gauss((d - 0.09 - 0.048 * toe) / (0.105 + 0.048 * toe)) * push;
     floorZ += 0.081 * gs_ice_compressed_footprint_with_displaced_snow_chunks(source + 2.3) * gs_ice_compressed_footprint_with_displaced_snow_gauss((d + 0.048) / 0.045) * (1.0 - smoothstep(0.32, 0.78, push));
     return lerp(undisturbed, lerp(undisturbed + bank, floorZ, cut), clamp(weight, 0.0, 1.3));
 }
@@ -192,7 +207,7 @@ float3 gs_ice_compressed_footprint_with_displaced_snow_shade(float2 screen)
         float run = 0.022 * float(i) * float(i) * 0.55;
         shadow = max(shadow, gs_ice_compressed_footprint_with_displaced_snow_sat((gs_ice_compressed_footprint_with_displaced_snow_terrain(p + sun.xy * run) - h - sun.z * run - 0.009) / (0.018 + 0.13 * run)));
     }
-    float3 base = lerp(float3(0.91, 0.94, 0.96), float3(0.77, 0.84, 0.89), compact);
+    float3 base = lerp(gs_ice_compressed_footprint_with_displaced_snow_gsp_snowColor, gs_ice_compressed_footprint_with_displaced_snow_gsp_compactedColor, compact);
     float3 c = base * (float3(0.61, 0.69, 0.77) * (0.96 - 0.08 * shadow + 0.08 * n.z + 0.03 * grit) + float3(0.39, 0.34, 0.28) * diffuse * (1.0 - 0.75 * shadow));
     c += 0.065 * smoothstep(0.99, 1.29, grit) * diffuse * (1.0 - shadow);
     return c;

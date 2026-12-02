@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   ice/lib/04_needle_ice_lifting_soil.glsl
-// Source SHA-1: 1f2dd17cf582c0e763f69ba0d4589b57fc7648d0
+// Source SHA-1: 66b3ae959deab547d77f4bc087d428164f0efc01
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_ice_needle_ice_lifting_soil_gl_FragCoord;
 static float2 gs_ice_needle_ice_lifting_soil_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_ice_needle_ice_lifting_soil_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_ice_needle_ice_lifting_soil_gsp_iceColor = float3(0.94, 0.96, 0.89);
+
+static float3 gs_ice_needle_ice_lifting_soil_gsp_iceShadeColor = float3(0.2, 0.27, 0.26);
+
+static float3 gs_ice_needle_ice_lifting_soil_gsp_soilColor = float3(0.45, 0.311, 0.205);
+
+static float3 gs_ice_needle_ice_lifting_soil_gsp_soilShadeColor = float3(0.102, 0.073, 0.052);
+
+static float3 gs_ice_needle_ice_lifting_soil_gsp_pebbleColor = float3(0.62, 0.51, 0.38);
+
+static float gs_ice_needle_ice_lifting_soil_gsp_needleThickness = 0.0078;
+
+static float gs_ice_needle_ice_lifting_soil_gsp_ribbonBend = 0.125;
+
+static float gs_ice_needle_ice_lifting_soil_gsp_liftHeight = 0.23;
 
 float gs_ice_needle_ice_lifting_soil_hash(float2 p)
 {
@@ -74,7 +91,7 @@ float gs_ice_needle_ice_lifting_soil_edgeMask(float d, float pixel)
 float3 gs_ice_needle_ice_lifting_soil_soil(float2 p)
 {
     float clay = gs_ice_needle_ice_lifting_soil_fbm(p * 8.0);
-    float3 c = lerp(float3(0.102, 0.073, 0.052), float3(0.45, 0.311, 0.205), clay);
+    float3 c = lerp(gs_ice_needle_ice_lifting_soil_gsp_soilShadeColor, gs_ice_needle_ice_lifting_soil_gsp_soilColor, clay);
     for (int level = 0; level < 2; level++)
     {
         float scale = level == 0 ? 19.0 : 79.0;
@@ -87,7 +104,7 @@ float3 gs_ice_needle_ice_lifting_soil_soil(float2 p)
         float rad = 0.075 + 0.28 * s;
         float cover = gs_ice_needle_ice_lifting_soil_edgeMask(r - rad, 0.035) * smoothstep(0.32, 0.64, gs_ice_needle_ice_lifting_soil_hash(id + 2.7));
         float mineral = gs_ice_needle_ice_lifting_soil_hash(id + 13.2);
-        float3 grain = lerp(float3(0.157, 0.119, 0.084), float3(0.62, 0.51, 0.38), mineral * mineral);
+        float3 grain = lerp(float3(0.157, 0.119, 0.084), gs_ice_needle_ice_lifting_soil_gsp_pebbleColor, mineral * mineral);
         float face = clamp(0.69 + 0.86 * (d.y - d.x) / rad, 0.38, 1.36);
         c = lerp(c, grain * face, cover);
     }
@@ -104,7 +121,7 @@ float gs_ice_needle_ice_lifting_soil_toe(float x)
 
 float gs_ice_needle_ice_lifting_soil_cap(float x)
 {
-    return 0.23 + 0.21 * sin(2.8 * x + 0.6) + 0.13 * gs_ice_needle_ice_lifting_soil_noise2(float2(x * 4.2, 7.1)) + 0.039 * gs_ice_needle_ice_lifting_soil_noise2(float2(x * 24.0, 3));
+    return gs_ice_needle_ice_lifting_soil_gsp_liftHeight + 0.21 * sin(2.8 * x + 0.6) + 0.13 * gs_ice_needle_ice_lifting_soil_noise2(float2(x * 4.2, 7.1)) + 0.039 * gs_ice_needle_ice_lifting_soil_noise2(float2(x * 24.0, 3));
 }
 
 void gs_ice_needle_ice_lifting_soil_filaments(inout float3 color, float2 p, float layer, float aa)
@@ -118,7 +135,7 @@ void gs_ice_needle_ice_lifting_soil_filaments(inout float3 color, float2 p, floa
         float bottom = gs_ice_needle_ice_lifting_soil_toe(anchor) - 0.16 - 0.045 * s;
         float top = gs_ice_needle_ice_lifting_soil_cap(anchor) + 0.041 + 0.06 * layer;
         float t = clamp((p.y - bottom) / (top - bottom), 0.0, 1.0);
-        float bend = (0.035 + 0.125 * s) * sin(t * 2.95 + s * 1.7) + (0.14 * s - 0.07) * layer * t;
+        float bend = (0.035 + gs_ice_needle_ice_lifting_soil_gsp_ribbonBend * s) * sin(t * 2.95 + s * 1.7) + (0.14 * s - 0.07) * layer * t;
         float origin = anchor + bend;
         for (int k = 0; k < 13; k++)
         {
@@ -127,13 +144,13 @@ void gs_ice_needle_ice_lifting_soil_filaments(inout float3 color, float2 p, floa
             float spread = (g - 0.5) * (0.12 + 0.12 * s) * (0.76 + 0.64 * t);
             float axis = origin + spread + 0.024 * sin(t * 6.0 + 9.0 * g) * t;
             float hi = top - 0.14 * pow(gs_ice_needle_ice_lifting_soil_hash(float2(needle, id + 3.9)), 5.0);
-            float radius = (0.0024 + 0.0078 * g) * (0.91 + 0.16 * sin(t * 16.0 + needle));
+            float radius = (0.0024 + gs_ice_needle_ice_lifting_soil_gsp_needleThickness * g) * (0.91 + 0.16 * sin(t * 16.0 + needle));
             float offset = (p.x - axis) / radius;
             float d = max(abs(p.x - axis) - radius, max(bottom - p.y, p.y - hi));
             float facet = 0.49 + 0.28 * clamp(offset, -1.0, 1.0) + 0.19 * cos(offset * 3.5 + g);
             float cloudy = gs_ice_needle_ice_lifting_soil_noise2(float2(t * 25.0 + needle, 1.0)) * 0.11;
             float segment = gs_ice_needle_ice_lifting_soil_fbm(float2(t * 10.0, 10.0 * g));
-            float3 ice = lerp(float3(0.20, 0.27, 0.26), float3(0.94, 0.96, 0.89), facet * (0.60 + 0.50 * segment) + cloudy);
+            float3 ice = lerp(gs_ice_needle_ice_lifting_soil_gsp_iceShadeColor, gs_ice_needle_ice_lifting_soil_gsp_iceColor, facet * (0.60 + 0.50 * segment) + cloudy);
             ice *= 0.61 + 0.39 * layer;
             float seam = exp(-gs_ice_needle_ice_lifting_soil_sq((t - 0.43 - 0.12 * s - 0.034 * g) / 0.012));
             ice += 0.16 * exp(-gs_ice_needle_ice_lifting_soil_sq((offset + 0.63) * 5.5)) * layer + 0.089 * seam - 0.070 * exp(-gs_ice_needle_ice_lifting_soil_sq((t - 0.413 - 0.12 * s - 0.034 * g) / 0.013));

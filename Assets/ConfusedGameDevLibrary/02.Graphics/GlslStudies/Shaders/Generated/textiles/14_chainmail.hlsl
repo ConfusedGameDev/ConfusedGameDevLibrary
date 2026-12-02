@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/14_chainmail.glsl
-// Source SHA-1: 99f688f4d70517c6412a06f692fcb6d994a8a0c4
+// Source SHA-1: 9123b42df099e48a26c4e987aa473f7e47df1ce9
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,19 @@ static float4 gs_textiles_chainmail_gl_FragCoord;
 static float2 gs_textiles_chainmail_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_chainmail_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_chainmail_gsp_steelColor = float3(0.29, 0.305, 0.297);
+
+static float3 gs_textiles_chainmail_gsp_steelHighlightColor = float3(0.54, 0.58, 0.59);
+
+static float3 gs_textiles_chainmail_gsp_rivetColor = float3(0.59, 0.43, 0.25);
+
+static float3 gs_textiles_chainmail_gsp_backgroundColor = float3(0.34, 0.249, 0.188);
+
+static float gs_textiles_chainmail_gsp_wireGauge = 0.115;
+
+static float gs_textiles_chainmail_gsp_pitting = 0.1;
 
 static const float gs_textiles_chainmail_PI = 3.14159265359;
 
@@ -129,7 +142,7 @@ void gs_textiles_chainmail_testLink(inout gs_textiles_chainmail_Link best, float
     float joinAngle = -gs_textiles_chainmail_PI + gs_textiles_chainmail_TAU * seed;
     float joint = atan2(sin(a - joinAngle), cos(a - joinAngle));
     float scarf = exp(-gs_textiles_chainmail_sq(joint * 4.9)) * parity;
-    float gauge = 0.115 + 0.047 * scarf + 0.005 * gs_textiles_chainmail_noise(float2(a * 15.0 + 19.0, seed));
+    float gauge = gs_textiles_chainmail_gsp_wireGauge + 0.047 * scarf + 0.005 * gs_textiles_chainmail_noise(float2(a * 15.0 + 19.0, seed));
     float dist = length(delta);
     if (dist > gauge + fp)
     {
@@ -183,7 +196,7 @@ void gs_textiles_chainmail_main()
     float fp = 3.12 * gs_textiles_chainmail_pixel();
     gs_textiles_chainmail_Link h = gs_textiles_chainmail_surface(g, fp);
     gs_textiles_chainmail_Link occluder = gs_textiles_chainmail_surface(g + float2(-0.085, 0.125), fp);
-    float3 c = gs_textiles_chainmail_backdrop(p, float3(0.34, 0.249, 0.188));
+    float3 c = gs_textiles_chainmail_backdrop(p, gs_textiles_chainmail_gsp_backgroundColor);
     c *= 1.0 - 0.32 * occluder.alpha;
     if (h.alpha > 0.0)
     {
@@ -192,10 +205,10 @@ void gs_textiles_chainmail_main()
         float warm = exp(-gs_textiles_chainmail_sq((r.y - 0.66 + 0.16 * r.x) * 4.4));
         float scratch = gs_textiles_chainmail_band(154.0 * h.angle + 6.0 * h.side + 7.0 * h.seed, fp * 154.0);
         float scale = gs_textiles_chainmail_noise(g * 35.0);
-        float3 steel = float3(0.29, 0.305, 0.297) * (0.63 + 0.45 * max(h.normal.y, 0.0) + 0.16 * scale) + float3(0.54, 0.58, 0.59) * strip + float3(0.37, 0.27, 0.16) * warm;
+        float3 steel = gs_textiles_chainmail_gsp_steelColor * (0.63 + 0.45 * max(h.normal.y, 0.0) + 0.16 * scale) + gs_textiles_chainmail_gsp_steelHighlightColor * strip + float3(0.37, 0.27, 0.16) * warm;
         float pitting = gs_textiles_chainmail_noise(g * 78.0 + h.seed);
-        steel *= 0.82 + 0.028 * scratch + 0.10 * gs_textiles_chainmail_noise(g * 6.0 + h.seed) + 0.10 * pitting;
-        steel = lerp(steel, float3(0.59, 0.43, 0.25) * (0.70 + 0.53 * strip), h.rivet * 0.92);
+        steel *= 0.82 + 0.028 * scratch + 0.10 * gs_textiles_chainmail_noise(g * 6.0 + h.seed) + gs_textiles_chainmail_gsp_pitting * pitting;
+        steel = lerp(steel, gs_textiles_chainmail_gsp_rivetColor * (0.70 + 0.53 * strip), h.rivet * 0.92);
         float contact = smoothstep(0.03, 0.24, occluder.z - h.z);
         steel *= 1.0 - 0.48 * occluder.alpha * contact;
         c = lerp(c, steel, h.alpha);

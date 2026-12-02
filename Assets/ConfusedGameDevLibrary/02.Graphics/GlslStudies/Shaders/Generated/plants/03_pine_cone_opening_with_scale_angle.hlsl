@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/03_pine_cone_opening_with_scale_angle.glsl
-// Source SHA-1: a15f2d41023f2c04fe387b7e979e72352eb1d11a
+// Source SHA-1: 7d2ad0312afb448748aad01b359c43a4b82f739d
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -22,6 +22,23 @@ static float2 gs_plants_pine_cone_opening_with_scale_angle_uResolution;   // ups
 static float gs_plants_pine_cone_opening_with_scale_angle_uOpen;   // upstream uniform 'uOpen'
 
 static float4 gs_plants_pine_cone_opening_with_scale_angle_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_pine_cone_opening_with_scale_angle_gsp_scaleColor = float3(0.55, 0.333, 0.179);
+
+static float3 gs_plants_pine_cone_opening_with_scale_angle_gsp_scaleShadeColor = float3(0.26, 0.151, 0.086);
+
+static float3 gs_plants_pine_cone_opening_with_scale_angle_gsp_shieldColor = float3(0.72, 0.53, 0.357);
+
+static float gs_plants_pine_cone_opening_with_scale_angle_gsp_umboDarkness = 0.29;
+
+static float gs_plants_pine_cone_opening_with_scale_angle_gsp_scaleLength = 0.312;
+
+static float gs_plants_pine_cone_opening_with_scale_angle_gsp_scaleWidth = 0.073;
+
+static float3 gs_plants_pine_cone_opening_with_scale_angle_gsp_stalkColor = float3(0.4, 0.3, 0.19);
+
+static float3 gs_plants_pine_cone_opening_with_scale_angle_gsp_backgroundColor = float3(0.53, 0.535, 0.389);
 
 static const float gs_plants_pine_cone_opening_with_scale_angle_PI = 3.14159265;
 
@@ -229,7 +246,7 @@ gs_plants_pine_cone_opening_with_scale_angle_Vertex gs_plants_pine_cone_opening_
     float3 dir = radial * sin(bend) + float3(0, cos(bend), 0);
     float3 outward = radial * cos(bend) - float3(0, sin(bend), 0);
     float wing = (0.21 + 0.79 * smoothstep(0.0, 0.58, t)) * (1.0 - 0.74 * smoothstep(0.77, 1.0, t));
-    float width = (0.093 + 0.073 * form) * wing * (0.95 + 0.065 * sin(az * 7.0 + y * 4.0));
+    float width = (0.093 + gs_plants_pine_cone_opening_with_scale_angle_gsp_scaleWidth * form) * wing * (0.95 + 0.065 * sin(az * 7.0 + y * 4.0));
     float shield = 0.043 * gs_plants_pine_cone_opening_with_scale_angle_gauss((t - 0.79) / 0.17) * (1.0 - 0.82 * abs(u));
     float cup = 0.018 * t * (1.0 - u * u);
     float hinge = lerp(0.070, 0.004, clamp((y + 0.59) / 1.15, 0.0, 1.0));
@@ -258,7 +275,7 @@ gs_plants_pine_cone_opening_with_scale_angle_Hit gs_plants_pine_cone_opening_wit
         float y = lerp(-0.59, 0.56, s);
         float form = pow(max(0.01, sin(gs_plants_pine_cone_opening_with_scale_angle_PI * s)), 0.66) * (1.17 - 0.34 * s);
         float az = j * 2.399963 + 0.34;
-        float len = 0.142 + 0.312 * form;
+        float len = 0.142 + gs_plants_pine_cone_opening_with_scale_angle_gsp_scaleLength * form;
         float angle = lerp(0.38 + 0.12 * (1.0 - s), 1.03 + 0.30 * (1.0 - s), open);
         float lo = y - 0.13;
         float hi = y + 0.11 + len * cos(angle);
@@ -296,12 +313,12 @@ float3 gs_plants_pine_cone_opening_with_scale_angle_coneColor(float2 p)
     gs_plants_pine_cone_opening_with_scale_angle_Hit h = gs_plants_pine_cone_opening_with_scale_angle_specimen(p);
     if (h.id == 0.0)
     {
-        return gs_plants_pine_cone_opening_with_scale_angle_backdrop(p, float3(0.105, 0.148, 0.146), float3(0.53, 0.535, 0.389), 19.0);
+        return gs_plants_pine_cone_opening_with_scale_angle_backdrop(p, float3(0.105, 0.148, 0.146), gs_plants_pine_cone_opening_with_scale_angle_gsp_backgroundColor, 19.0);
     }
     if (h.id == 1.0)
     {
         float grain = gs_plants_pine_cone_opening_with_scale_angle_fbm(p * float2(23.0, 83.0));
-        return gs_plants_pine_cone_opening_with_scale_angle_lit(lerp(float3(0.19, 0.139, 0.101), float3(0.40, 0.30, 0.19), grain), h.normal, 0.035, 14.0);
+        return gs_plants_pine_cone_opening_with_scale_angle_lit(lerp(float3(0.19, 0.139, 0.101), gs_plants_pine_cone_opening_with_scale_angle_gsp_stalkColor, grain), h.normal, 0.035, 14.0);
     }
     float t = h.uv.y;
     float section = h.uv.x;
@@ -309,12 +326,12 @@ float3 gs_plants_pine_cone_opening_with_scale_angle_coneColor(float2 p)
     float fiber = gs_plants_pine_cone_opening_with_scale_angle_fbm(float2(u * 34.0 + 1.7 * t, t * 8.0) + h.seed * 231.0);
     float shield = smoothstep(0.64, 0.81, t + 0.062 * abs(u));
     float umbo = gs_plants_pine_cone_opening_with_scale_angle_gauss((t - 0.80) / 0.058) * gs_plants_pine_cone_opening_with_scale_angle_gauss(u / 0.35);
-    float3 lamina = lerp(float3(0.26, 0.151, 0.086), float3(0.55, 0.333, 0.179), 0.43 * t + 0.50 * fiber);
-    float3 face = lerp(float3(0.48, 0.306, 0.197), float3(0.72, 0.53, 0.357), fiber);
+    float3 lamina = lerp(gs_plants_pine_cone_opening_with_scale_angle_gsp_scaleShadeColor, gs_plants_pine_cone_opening_with_scale_angle_gsp_scaleColor, 0.43 * t + 0.50 * fiber);
+    float3 face = lerp(float3(0.48, 0.306, 0.197), gs_plants_pine_cone_opening_with_scale_angle_gsp_shieldColor, fiber);
     float3 wood = lerp(lamina, face, shield);
     float pith = gs_plants_pine_cone_opening_with_scale_angle_fbm(p * 94.0 + h.seed * 83.0);
     wood = lerp(wood, float3(0.56, 0.42, 0.30) * (0.79 + 0.42 * pith), shield * 0.53);
-    wood *= 1.0 - 0.29 * umbo;
+    wood *= 1.0 - gs_plants_pine_cone_opening_with_scale_angle_gsp_umboDarkness * umbo;
     wood += 0.062 * (pith - 0.5);
     float keel = gs_plants_pine_cone_opening_with_scale_angle_gauss((t - 0.81 + 0.075 * abs(u) + 0.012 * (pith - 0.5)) / 0.026);
     wood += float3(0.13, 0.088, 0.048) * keel * shield;
@@ -330,7 +347,7 @@ float3 gs_plants_pine_cone_opening_with_scale_angle_coneColor(float2 p)
     float y = lerp(-0.59, 0.56, s);
     float opening = pow(smoothstep(-1.0, 1.0, gs_plants_pine_cone_opening_with_scale_angle_uOpen), 1.32);
     float angle = lerp(0.38 + 0.12 * (1.0 - s), 1.03 + 0.30 * (1.0 - s), opening);
-    float len = 0.142 + 0.312 * form;
+    float len = 0.142 + gs_plants_pine_cone_opening_with_scale_angle_gsp_scaleLength * form;
     float3 du = gs_plants_pine_cone_opening_with_scale_angle_scalePoint(t, section + 0.003, az, y, len, angle, form).pos - gs_plants_pine_cone_opening_with_scale_angle_scalePoint(t, section - 0.003, az, y, len, angle, form).pos;
     float3 dt = gs_plants_pine_cone_opening_with_scale_angle_scalePoint(min(t + 0.003, 1.0), section, az, y, len, angle, form).pos - gs_plants_pine_cone_opening_with_scale_angle_scalePoint(max(t - 0.003, 0.0), section, az, y, len, angle, form).pos;
     float3 n = normalize(cross(du, dt));

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/10_suction_cup_with_a_deformable_sealing_rim.glsl
-// Source SHA-1: fe7a3d2e14529ed297d198958d8b177c9849675a
+// Source SHA-1: de5794d6ffb8e8757bab886bd0e8be1d06b6db12
 // </auto-generated>
 //
 // Suction cup with a deformable sealing rim
@@ -22,6 +22,23 @@ static float gs_animal_suction_cup_with_a_deformable_sealing_rim_uOpen;   // ups
 static float gs_animal_suction_cup_with_a_deformable_sealing_rim_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_animal_suction_cup_with_a_deformable_sealing_rim_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_armColor = float3(0.83, 0.51, 0.371);
+
+static float3 gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_armShadeColor = float3(0.51, 0.193, 0.147);
+
+static float3 gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_spotColor = float3(0.36, 0.104, 0.08);
+
+static float gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_spotStrength = 0.7;
+
+static float gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_spotDensity = 70.0;
+
+static float3 gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_liningColor = float3(0.83, 0.57, 0.46);
+
+static float3 gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_rimColor = float3(0.88, 0.765, 0.656);
+
+static float3 gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_backgroundColor = float3(0.14, 0.27, 0.257);
 
 static const float gs_animal_suction_cup_with_a_deformable_sealing_rim_PI = 3.14159265359;
 static const float gs_animal_suction_cup_with_a_deformable_sealing_rim_TAU = 6.28318530718;
@@ -166,7 +183,7 @@ float2 gs_animal_suction_cup_with_a_deformable_sealing_rim_field(float3 p)
 
 float3 gs_animal_suction_cup_with_a_deformable_sealing_rim_backdrop(float2 uv)
 {
-    return lerp(float3(0.033, 0.112, 0.135), float3(0.14, 0.27, 0.257), 0.46 + 0.27 * gs_animal_suction_cup_with_a_deformable_sealing_rim_noise2(uv * 1.5) + 0.18 * uv.y);
+    return lerp(float3(0.033, 0.112, 0.135), gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_backgroundColor, 0.46 + 0.27 * gs_animal_suction_cup_with_a_deformable_sealing_rim_noise2(uv * 1.5) + 0.18 * uv.y);
 }
 
 float3 gs_animal_suction_cup_with_a_deformable_sealing_rim_colorHit(float3 p, float3 n, float3 v, float3 l, float sh, float id)
@@ -174,20 +191,20 @@ float3 gs_animal_suction_cup_with_a_deformable_sealing_rim_colorHit(float3 p, fl
     if (id < 0.5)
     {
         float2 local = float2(p.x, atan2(p.y - gs_animal_suction_cup_with_a_deformable_sealing_rim_axisAt(p.x).x, p.z - gs_animal_suction_cup_with_a_deformable_sealing_rim_axisAt(p.x).y) * gs_animal_suction_cup_with_a_deformable_sealing_rim_armWidth(p.x));
-        float2 grid = local * 70.0;
+        float2 grid = local * gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_spotDensity;
         float2 cell = floor(grid);
         float spot = gs_animal_suction_cup_with_a_deformable_sealing_rim_gauss(length(frac(grid) - (0.30 + 0.40 * float2(gs_animal_suction_cup_with_a_deformable_sealing_rim_rand(cell), gs_animal_suction_cup_with_a_deformable_sealing_rim_rand(cell + 3.0)))) / (0.07 + 0.26 * gs_animal_suction_cup_with_a_deformable_sealing_rim_rand(cell + 8.0)));
         float mott = gs_animal_suction_cup_with_a_deformable_sealing_rim_grain(local * 9.0);
-        float3 flesh = lerp(float3(0.51, 0.193, 0.147), float3(0.83, 0.51, 0.371), mott);
-        flesh = lerp(flesh, float3(0.36, 0.104, 0.080), 0.70 * spot);
+        float3 flesh = lerp(gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_armShadeColor, gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_armColor, mott);
+        flesh = lerp(flesh, gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_spotColor, gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_spotStrength * spot);
         return gs_animal_suction_cup_with_a_deformable_sealing_rim_softLight(flesh, n, v, l, 0.19, 43.0, sh);
     }
     float4 q = gs_animal_suction_cup_with_a_deformable_sealing_rim_cupFrame(p, int(id - 0.5));
     float4 form = gs_animal_suction_cup_with_a_deformable_sealing_rim_cupForm(q);
     float t = form.y;
     float lip = form.z;
-    float3 lining = lerp(float3(0.39, 0.16, 0.147), float3(0.83, 0.57, 0.46), form.w);
-    lining = lerp(lining, float3(0.88, 0.765, 0.656), 0.77 * lip);
+    float3 lining = lerp(float3(0.39, 0.16, 0.147), gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_liningColor, form.w);
+    lining = lerp(lining, gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_rimColor, 0.77 * lip);
     float side = smoothstep(0.08, 0.25, q.z / q.w);
     lining = lerp(lining, float3(0.66, 0.37, 0.30), (1.0 - side) * smoothstep(0.78, 0.95, t));
     lining *= 0.96 + 0.07 * gs_animal_suction_cup_with_a_deformable_sealing_rim_grain(p.xy * 84.0);

@@ -182,10 +182,11 @@ Every node documents in its tooltip what it covers and what it leaves out. Three
   are no undercuts. Sculpt 21 to 28 also take the raw operator inputs behind a static toggle.
 
 **Sample materials are tunable in the Inspector.** Every sample graph exposes the study node's inputs as
-material properties: ranged parameters as sliders, the rest as floats, colour and other vector inputs as
-vectors (colour values stay the study's raw sRGB numbers, so they are vectors rather than Colour properties).
+material properties: ranged parameters as sliders, the rest as floats. Tier B colour parameters (inputs named
+`c_...`) are Colour properties with a picker; other vector inputs, including Tier A colour inputs that take the
+study's raw sRGB numbers, are vectors.
 Smoothness and Metallic are exposed too where the study does not drive them. Reference names are `_` plus the
-parameter name (`_Scale`, `_NormalStrength`), and `_GSSmoothness` / `_GSMetallic` for the blocks. Defaults are
+parameter name without its `p_`/`c_` prefix (`_Scale`, `_NormalStrength`, `_BarkColor`), and `_GSSmoothness` / `_GSMetallic` for the blocks. Defaults are
 the sample's values, so an untouched material looks exactly as before. Not exposed: `UV` (mesh UV0) and static
 toggles such as **Live Edge And Needle**, which are compile-time switches; set those on the node. Baking still
 uses the sample spec and `-gsSet` values, not a material's edited properties.
@@ -219,13 +220,25 @@ with UV 0..1 mapped onto the study's frame.
 - **Scale** zooms about the frame centre. Nothing is tileable: outside 0..1 the study simply continues.
 - **Resolution** is the frame size the study believes it renders at, which sets its own edge filtering.
   0 derives it from the pixel footprint, so connect the node in the fragment stage.
-- **Time** appears on studies that animate, and **Open**, **Dilation** or **Pressure** on the studies that
-  declare those upstream uniforms.
+- **Time** appears on studies that animate, with **Time Speed**: the study runs at
+  `Time + Time Speed * seconds` (0, the default, holds the frame at Time). **Open**, **Dilation** or
+  **Pressure** appear on the studies that declare those upstream uniforms.
+- **Study parameters**: 4 to 9 hand-picked inputs per study for its colours and structure (Birch Bark: Bark
+  Colour, Lenticel Rows, Lenticel Length, Scar Colour...). Each is a number or colour inside the upstream code,
+  listed in `Tools~/transpiler/params/<collection>.json` with the exact upstream text it sits in. Sync replaces
+  it with a global that starts at the upstream value, so the defaults render exactly as upstream (parity is
+  unaffected). Colour inputs are linear like every Shader Graph colour; the node converts them to the study's
+  sRGB. If an upstream change moves the text, Sync fails and names the parameter.
 
 `python Tools~/graphs/make_pattern_nodes.py` scaffolds this wrapper and a sample spec for every standalone
 study in `studies.json` that has none. It never overwrites a wrapper: once written, a wrapper is a hand-owned
 file, and the way to improve one is to extract the pattern from `main()` by hand, as the Stockinette pilot does
 (true height, yarn albedo, coverage).
+
+To add or change study parameters: edit `Tools~/transpiler/params/<collection>.json` (format in
+`Tools~/transpiler/params.py`), check it with `python Tools~/transpiler/params.py <collection>`, then run
+`sync.py`, `python Tools~/graphs/make_param_inputs.py` (adds the inputs to the wrappers; idempotent) and
+`make_sample_graphs.py`.
 
 ## Scene shaders (Tier C, raymarched studies)
 

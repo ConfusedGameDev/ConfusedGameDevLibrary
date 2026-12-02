@@ -24,17 +24,34 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_woodColor"><sg:DisplayName>Wood Colour</sg:DisplayName><sg:Default>0.306999, 0.0929139, 0.0210122</sg:Default></paramhints>
+/// <paramhints name = "c_lateWoodColor"><sg:DisplayName>Late Wood Colour</sg:DisplayName><sg:Default>0.0469642, 0.0113095, 0.00411827</sg:Default></paramhints>
+/// <paramhints name = "p_ringDensity"><sg:DisplayName>Growth Ring Density</sg:DisplayName><sg:Range>5, 30</sg:Range><sg:Default>15.3</sg:Default></paramhints>
+/// <paramhints name = "c_brassColor"><sg:DisplayName>Brass Leaf Colour</sg:DisplayName><sg:Default>0.827571, 0.491905, 0.1364</sg:Default></paramhints>
+/// <paramhints name = "c_bronzeColor"><sg:DisplayName>Bronze Leaf Colour</sg:DisplayName><sg:Default>0.330344, 0.25295, 0.106539</sg:Default></paramhints>
+/// <paramhints name = "p_dirtAmount"><sg:DisplayName>Dirt Amount</sg:DisplayName><sg:Range>0, 1</sg:Range><sg:Default>0.23</sg:Default></paramhints>
+/// <paramhints name = "c_pinColor"><sg:DisplayName>Pin Colour</sg:DisplayName><sg:Default>0.354692, 0.386558, 0.367246</sg:Default></paramhints>
+/// <paramhints name = "c_backgroundColor"><sg:DisplayName>Background Colour</sg:DisplayName><sg:Default>0.0432336, 0.0579493, 0.0623628</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Mechanical_InterleavedHingeKnuckles(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_woodColor, float3 c_lateWoodColor, float p_ringDensity, float3 c_brassColor, float3 c_bronzeColor, float p_dirtAmount, float3 c_pinColor, float3 c_backgroundColor, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_mechanical_interleaved_hinge_knuckles_gsp_woodColor = GlslStudies_LinearToSRGB(c_woodColor);
+    gs_mechanical_interleaved_hinge_knuckles_gsp_lateWoodColor = GlslStudies_LinearToSRGB(c_lateWoodColor);
+    gs_mechanical_interleaved_hinge_knuckles_gsp_ringDensity = p_ringDensity;
+    gs_mechanical_interleaved_hinge_knuckles_gsp_brassColor = GlslStudies_LinearToSRGB(c_brassColor);
+    gs_mechanical_interleaved_hinge_knuckles_gsp_bronzeColor = GlslStudies_LinearToSRGB(c_bronzeColor);
+    gs_mechanical_interleaved_hinge_knuckles_gsp_dirtAmount = p_dirtAmount;
+    gs_mechanical_interleaved_hinge_knuckles_gsp_pinColor = GlslStudies_LinearToSRGB(c_pinColor);
+    gs_mechanical_interleaved_hinge_knuckles_gsp_backgroundColor = GlslStudies_LinearToSRGB(c_backgroundColor);
     float4 c;
     gs_mechanical_interleaved_hinge_knuckles_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

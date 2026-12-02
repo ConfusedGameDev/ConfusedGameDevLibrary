@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   print/lib/10_dry_brush_bristle_skips.glsl
-// Source SHA-1: f485dce6d47d8becabba10512a11b6e5922f05da
+// Source SHA-1: 0d99fb5c549d0a2518ba002e142c441c885fad3a
 // </auto-generated>
 //
 // Dry-brush bristle skips
@@ -18,6 +18,21 @@ static float4 gs_print_dry_brush_bristle_skips_gl_FragCoord;
 static float2 gs_print_dry_brush_bristle_skips_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_print_dry_brush_bristle_skips_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_print_dry_brush_bristle_skips_gsp_paperColor = float3(0.934, 0.885, 0.777);
+
+static float gs_print_dry_brush_bristle_skips_gsp_paperRoughness = 1.22;
+
+static float3 gs_print_dry_brush_bristle_skips_gsp_paintColor = float3(0.08, 0.16, 0.194);
+
+static float3 gs_print_dry_brush_bristle_skips_gsp_bristleColor = float3(0.68, 0.49, 0.295);
+
+static float gs_print_dry_brush_bristle_skips_gsp_dryness = 0.41;
+
+static float gs_print_dry_brush_bristle_skips_gsp_bristleDensity = 75.0;
+
+static float gs_print_dry_brush_bristle_skips_gsp_underlayerStrength = 0.96;
 
 float gs_print_dry_brush_bristle_skips_hashCell(int2 p)
 {
@@ -118,13 +133,13 @@ float gs_print_dry_brush_bristle_skips_drag(float2 p, float seed, float h)
     float arc = 0.126 * sin(3.92 * t - 0.7) + 0.083 * t;
     float width = 0.106 * (0.78 + 0.39 * sin(3.3 * t)) * (1.0 - 0.74 * smoothstep(0.60, 1.0, t));
     float v = (p.y - arc) / width;
-    float fan = v * 75.0 + 2.0 * sin(4.0 * t + 2.1 * v) + gs_print_dry_brush_bristle_skips_noise2(float2(8.0 * t, 15.0 * v));
+    float fan = v * gs_print_dry_brush_bristle_skips_gsp_bristleDensity + 2.0 * sin(4.0 * t + 2.1 * v) + gs_print_dry_brush_bristle_skips_noise2(float2(8.0 * t, 15.0 * v));
     float hair = gs_print_dry_brush_bristle_skips_noise2(float2(t * 9.0 + seed, fan));
     float clump = gs_print_dry_brush_bristle_skips_noise2(float2(3.0 * t, 16.0 * v + seed));
     float cutoff = 0.53 - 0.107 * v * v + 0.082 * (clump - 0.5) + 0.076 * (gs_print_dry_brush_bristle_skips_noise2(float2(v * 56.0, seed)) - 0.5);
     float d = max(max(-0.60 + 0.041 * v * v + 0.048 * (clump - 0.5) - p.x, p.x - cutoff), (abs(v) - 1.0) * width + 0.008 * (clump - 0.5));
     float wet = 0.6 * hair + 0.43 * clump + 0.47 * h + 0.25 * (1.0 - t) - 0.13 * abs(v);
-    return gs_print_dry_brush_bristle_skips_inside(d) * smoothstep(0.41 + 0.22 * t, 0.64 + 0.21 * t, wet) * smoothstep(0.13 + 0.10 * t, 0.46 + 0.13 * t, h + 0.17 * clump);
+    return gs_print_dry_brush_bristle_skips_inside(d) * smoothstep(gs_print_dry_brush_bristle_skips_gsp_dryness + 0.22 * t, 0.64 + 0.21 * t, wet) * smoothstep(0.13 + 0.10 * t, 0.46 + 0.13 * t, h + 0.17 * clump);
 }
 
 float3 gs_print_dry_brush_bristle_skips_brush(float2 p, float3 c)
@@ -140,7 +155,7 @@ float3 gs_print_dry_brush_bristle_skips_brush(float2 p, float3 c)
     float sh = max(abs(q.y + 0.019) - width, x - tip - 0.003);
     c *= 0.52 + 0.48 * smoothstep(-0.012, 0.033, sh);
     float crossSection = sqrt(max(0.0, 1.0 - min(1.0, y * y)));
-    float3 bristle = lerp(float3(0.221, 0.157, 0.093), float3(0.68, 0.49, 0.295), 0.29 + 0.65 * hairs) * (0.58 + 0.53 * crossSection);
+    float3 bristle = lerp(float3(0.221, 0.157, 0.093), gs_print_dry_brush_bristle_skips_gsp_bristleColor, 0.29 + 0.65 * hairs) * (0.58 + 0.53 * crossSection);
     float dipped = smoothstep(0.043, 0.112, x + 0.030 * clump);
     bristle = lerp(bristle, float3(0.092, 0.135, 0.148) + hairs * 0.12, dipped);
     float metalBand = exp(-gs_print_dry_brush_bristle_skips_square((y - 0.38) / 0.24)) + 0.7 * exp(-gs_print_dry_brush_bristle_skips_square((y + 0.76) / 0.09));
@@ -156,12 +171,12 @@ void gs_print_dry_brush_bristle_skips_main()
     float2 w = gs_print_dry_brush_bristle_skips_coord();
     float2 p = mul(w, gs_print_dry_brush_bristle_skips_rotate(-0.26));
     float h = gs_print_dry_brush_bristle_skips_pulpHeight(w);
-    float3 c = gs_print_dry_brush_bristle_skips_stock(w, float3(0.934, 0.885, 0.777), 1.22);
+    float3 c = gs_print_dry_brush_bristle_skips_stock(w, gs_print_dry_brush_bristle_skips_gsp_paperColor, gs_print_dry_brush_bristle_skips_gsp_paperRoughness);
     float2 under = mul(w - float2(0.03, -0.117), gs_print_dry_brush_bristle_skips_rotate(0.21)) / float2(1.15, 0.84);
     float ochre = gs_print_dry_brush_bristle_skips_drag(under, 9.0, h);
-    c *= exp(-float3(0.14, 0.87, 1.54) * ochre * (0.96 + 0.23 * h));
+    c *= exp(-float3(0.14, 0.87, 1.54) * ochre * (gs_print_dry_brush_bristle_skips_gsp_underlayerStrength + 0.23 * h));
     float mark = gs_print_dry_brush_bristle_skips_drag(p, 5.0, h);
-    float3 blue = float3(0.080, 0.16, 0.194) + 0.067 * h + 0.035 * gs_print_dry_brush_bristle_skips_cloud(p * 18.0);
+    float3 blue = gs_print_dry_brush_bristle_skips_gsp_paintColor + 0.067 * h + 0.035 * gs_print_dry_brush_bristle_skips_cloud(p * 18.0);
     c = lerp(c, blue, mark);
     gs_print_dry_brush_bristle_skips_fragColor = float4(gs_print_dry_brush_bristle_skips_brush(w, c), 1.0);
 }

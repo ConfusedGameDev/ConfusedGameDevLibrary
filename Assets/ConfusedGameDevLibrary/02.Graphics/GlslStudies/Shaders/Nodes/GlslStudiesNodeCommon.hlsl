@@ -11,6 +11,15 @@ float3 GlslStudies_SRGBToLinear(float3 c)
     return lerp(hi, lo, step(c, 0.04045));
 }
 
+// Shader Graph colours arrive linear; a study's colour parameters are display-referred (sRGB) like its code.
+float3 GlslStudies_LinearToSRGB(float3 c)
+{
+    c = max(c, 0.0);
+    float3 lo = c * 12.92;
+    float3 hi = 1.055 * pow(c, 1.0 / 2.4) - 0.055;
+    return lerp(hi, lo, step(c, 0.0031308));
+}
+
 // Tangent-space normal from height samples at p, p + (e, 0) and p + (0, e).
 // Height and position are in the same units, so strength 1 is the true relief.
 float3 GlslStudies_NormalFromHeights(float h, float hx, float hy, float e, float strength)

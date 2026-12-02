@@ -24,17 +24,34 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_rootColor"><sg:DisplayName>Root Colour</sg:DisplayName><sg:Default>0.330344, 0.112805, 0.032485</sg:Default></paramhints>
+/// <paramhints name = "c_rootShadeColor"><sg:DisplayName>Root Shade Colour</sg:DisplayName><sg:Default>0.0549717, 0.0182575, 0.00854038</sg:Default></paramhints>
+/// <paramhints name = "c_rootTipColor"><sg:DisplayName>Root Tip Colour</sg:DisplayName><sg:Default>0.587016, 0.2957, 0.101677</sg:Default></paramhints>
+/// <paramhints name = "p_rootLength"><sg:DisplayName>Root Length</sg:DisplayName><sg:Range>0, 2</sg:Range><sg:Default>0.9</sg:Default></paramhints>
+/// <paramhints name = "c_branchColor"><sg:DisplayName>Branch Colour</sg:DisplayName><sg:Default>0.195994, 0.130775, 0.0655652</sg:Default></paramhints>
+/// <paramhints name = "c_mossColor"><sg:DisplayName>Moss Colour</sg:DisplayName><sg:Default>0.106539, 0.1364, 0.0379723</sg:Default></paramhints>
+/// <paramhints name = "p_mossAmount"><sg:DisplayName>Moss Amount</sg:DisplayName><sg:Range>0, 1</sg:Range><sg:Default>0.83</sg:Default></paramhints>
+/// <paramhints name = "c_backgroundColor"><sg:DisplayName>Background Colour</sg:DisplayName><sg:Default>0.477, 0.499458, 0.279212</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Plants_HangingAerialRoots(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_rootColor, float3 c_rootShadeColor, float3 c_rootTipColor, float p_rootLength, float3 c_branchColor, float3 c_mossColor, float p_mossAmount, float3 c_backgroundColor, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_plants_hanging_aerial_roots_gsp_rootColor = GlslStudies_LinearToSRGB(c_rootColor);
+    gs_plants_hanging_aerial_roots_gsp_rootShadeColor = GlslStudies_LinearToSRGB(c_rootShadeColor);
+    gs_plants_hanging_aerial_roots_gsp_rootTipColor = GlslStudies_LinearToSRGB(c_rootTipColor);
+    gs_plants_hanging_aerial_roots_gsp_rootLength = p_rootLength;
+    gs_plants_hanging_aerial_roots_gsp_branchColor = GlslStudies_LinearToSRGB(c_branchColor);
+    gs_plants_hanging_aerial_roots_gsp_mossColor = GlslStudies_LinearToSRGB(c_mossColor);
+    gs_plants_hanging_aerial_roots_gsp_mossAmount = p_mossAmount;
+    gs_plants_hanging_aerial_roots_gsp_backgroundColor = GlslStudies_LinearToSRGB(c_backgroundColor);
     float4 c;
     gs_plants_hanging_aerial_roots_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   ice/lib/03_clear_glaze_around_a_wire.glsl
-// Source SHA-1: 256ccab8ab4a57b0a23f73a2d79c68b5af5267c9
+// Source SHA-1: 94164f6821cd9e9700a805116bba542c551b5238
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_ice_clear_glaze_around_a_wire_gl_FragCoord;
 static float2 gs_ice_clear_glaze_around_a_wire_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_ice_clear_glaze_around_a_wire_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_ice_clear_glaze_around_a_wire_gsp_iceTint = float3(0.96, 1.015, 1.025);
+
+static float3 gs_ice_clear_glaze_around_a_wire_gsp_wireColor = float3(0.52, 0.53, 0.49);
+
+static float3 gs_ice_clear_glaze_around_a_wire_gsp_wireShadeColor = float3(0.105, 0.125, 0.129);
+
+static float gs_ice_clear_glaze_around_a_wire_gsp_strandTwist = 15.3;
+
+static float gs_ice_clear_glaze_around_a_wire_gsp_glazeThickness = 0.115;
+
+static float gs_ice_clear_glaze_around_a_wire_gsp_dripLength = 0.27;
+
+static float gs_ice_clear_glaze_around_a_wire_gsp_glazeDepth = 0.134;
+
+static float gs_ice_clear_glaze_around_a_wire_gsp_bubbleSparsity = 0.93;
 
 float gs_ice_clear_glaze_around_a_wire_hash(float2 p)
 {
@@ -91,8 +108,8 @@ float3 gs_ice_clear_glaze_around_a_wire_woods(float2 p)
 
 float gs_ice_clear_glaze_around_a_wire_lowerEdge(float x)
 {
-    float thickness = 0.115 + 0.051 * gs_ice_clear_glaze_around_a_wire_noise2(float2(4.1 * x, 7.6));
-    thickness += 0.27 * exp(-gs_ice_clear_glaze_around_a_wire_sq((x + 0.46) / 0.115)) + 0.105 * exp(-gs_ice_clear_glaze_around_a_wire_sq((x - 0.24) / 0.092));
+    float thickness = gs_ice_clear_glaze_around_a_wire_gsp_glazeThickness + 0.051 * gs_ice_clear_glaze_around_a_wire_noise2(float2(4.1 * x, 7.6));
+    thickness += gs_ice_clear_glaze_around_a_wire_gsp_dripLength * exp(-gs_ice_clear_glaze_around_a_wire_sq((x + 0.46) / 0.115)) + 0.105 * exp(-gs_ice_clear_glaze_around_a_wire_sq((x - 0.24) / 0.092));
     thickness += 0.20 * exp(-gs_ice_clear_glaze_around_a_wire_sq((x - 0.78) / 0.12));
     return -thickness;
 }
@@ -107,17 +124,17 @@ float gs_ice_clear_glaze_around_a_wire_iceDepth(float2 p)
     float low = gs_ice_clear_glaze_around_a_wire_lowerEdge(p.x);
     float top = gs_ice_clear_glaze_around_a_wire_upperEdge(p.x);
     float v = (2.0 * p.y - top - low) / (top - low);
-    return (0.134 + 0.020 * sin(p.x * 7.0)) * sqrt(max(0.0, 1.0 - v * v));
+    return (gs_ice_clear_glaze_around_a_wire_gsp_glazeDepth + 0.020 * sin(p.x * 7.0)) * sqrt(max(0.0, 1.0 - v * v));
 }
 
 float3 gs_ice_clear_glaze_around_a_wire_galvanized(float3 hit, float3 incident)
 {
     float angle = atan2(hit.z, hit.y);
-    float helix = angle + 15.3 * hit.x;
+    float helix = angle + gs_ice_clear_glaze_around_a_wire_gsp_strandTwist * hit.x;
     float ridge = cos(3.0 * helix);
     float3 n = normalize(float3(0.18 * sin(3.0 * helix), hit.y / 0.037 + 0.28 * sin(3.0 * helix), hit.z / 0.037));
     float flakes = gs_ice_clear_glaze_around_a_wire_fbm(hit.xy * 141.0 + hit.z * 30.0);
-    float3 c = lerp(float3(0.105, 0.125, 0.129), float3(0.52, 0.53, 0.49), 0.47 + 0.41 * ridge + 0.1 * flakes);
+    float3 c = lerp(gs_ice_clear_glaze_around_a_wire_gsp_wireShadeColor, gs_ice_clear_glaze_around_a_wire_gsp_wireColor, 0.47 + 0.41 * ridge + 0.1 * flakes);
     return c * (0.52 + 0.6 * n.z) + 0.28 * pow(max(dot(reflect(incident, n), normalize(float3(-0.3, 0.55, 0.77))), 0.0), 19.0);
 }
 
@@ -150,7 +167,7 @@ void gs_ice_clear_glaze_around_a_wire_main()
         outgoing = reflect(refracted, rearN);
     }
     float2 offset = mul(outgoing.xy + refracted.xy, gs_ice_clear_glaze_around_a_wire_rotate2(0.24)) * 1.48;
-    float3 through = gs_ice_clear_glaze_around_a_wire_woods(p * 0.93 + float2(0.3, -0.24) + offset) * float3(0.96, 1.015, 1.025);
+    float3 through = gs_ice_clear_glaze_around_a_wire_woods(p * 0.93 + float2(0.3, -0.24) + offset) * gs_ice_clear_glaze_around_a_wire_gsp_iceTint;
     float2 oc = entry.yz;
     float2 r = refracted.yz;
     float a = dot(r, r);
@@ -168,7 +185,7 @@ void gs_ice_clear_glaze_around_a_wire_main()
     float2 id = floor(grain);
     float2 off = frac(grain) - 0.5 - 0.47 * (float2(gs_ice_clear_glaze_around_a_wire_hash(id), gs_ice_clear_glaze_around_a_wire_hash(id + 3.0)) - 0.5);
     float bubble = length(off) * 1.2;
-    float trapped = step(0.93, gs_ice_clear_glaze_around_a_wire_hash(id + 7.0)) * smoothstep(0.022, 0.11, -local.y);
+    float trapped = step(gs_ice_clear_glaze_around_a_wire_gsp_bubbleSparsity, gs_ice_clear_glaze_around_a_wire_hash(id + 7.0)) * smoothstep(0.022, 0.11, -local.y);
     through += trapped * (0.36 * exp(-gs_ice_clear_glaze_around_a_wire_sq((bubble - 0.19) / 0.065)) - 0.19 * exp(-17.0 * bubble * bubble));
     float fresnel = 0.024 + 0.84 * pow(1.0 - n.z, 3.0);
     float3 reflectDir = reflect(incident, n);

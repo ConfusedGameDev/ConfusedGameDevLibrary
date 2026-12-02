@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   print/lib/09_graphite_catching_on_paper_tooth.glsl
-// Source SHA-1: 2e80f833f02364b13506f2831ab41bfbe445ee73
+// Source SHA-1: 186e10aa9ae6e53e81caf4d9bc7149b7afc0f519
 // </auto-generated>
 //
 // Graphite catching on paper tooth
@@ -18,6 +18,21 @@ static float4 gs_print_graphite_catching_on_paper_tooth_gl_FragCoord;
 static float2 gs_print_graphite_catching_on_paper_tooth_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_print_graphite_catching_on_paper_tooth_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_print_graphite_catching_on_paper_tooth_gsp_paperColor = float3(0.935, 0.91, 0.847);
+
+static float gs_print_graphite_catching_on_paper_tooth_gsp_paperRoughness = 0.86;
+
+static float3 gs_print_graphite_catching_on_paper_tooth_gsp_graphiteColor = float3(0.123, 0.128, 0.129);
+
+static float3 gs_print_graphite_catching_on_paper_tooth_gsp_pencilColor = float3(0.12, 0.235, 0.235);
+
+static float3 gs_print_graphite_catching_on_paper_tooth_gsp_woodColor = float3(0.64, 0.43, 0.264);
+
+static float gs_print_graphite_catching_on_paper_tooth_gsp_shadingDensity = 0.74;
+
+static float gs_print_graphite_catching_on_paper_tooth_gsp_hatchingStrength = 2.6;
 
 float gs_print_graphite_catching_on_paper_tooth_hashCell(int2 p)
 {
@@ -133,8 +148,8 @@ float3 gs_print_graphite_catching_on_paper_tooth_pencil(float2 p, float3 c)
     float wood = gs_print_graphite_catching_on_paper_tooth_cloud(q * float2(20.0, 495.0));
     float lead = step(t, 0.031 + 0.003 * sin(angle * 5.0));
     float shaved = 0.132 + 0.010 * cos(3.0 * angle + 0.7);
-    float3 tip = lerp(float3(0.64, 0.43, 0.264) + 0.19 * wood, float3(0.155, 0.162, 0.17) + 0.07 * cos(angle - 0.55), lead);
-    float3 paint = float3(0.12, 0.235, 0.235) * (0.83 + 0.37 * cos(facet - 0.63)) + 0.026 * wood;
+    float3 tip = lerp(gs_print_graphite_catching_on_paper_tooth_gsp_woodColor + 0.19 * wood, float3(0.155, 0.162, 0.17) + 0.07 * cos(angle - 0.55), lead);
+    float3 paint = gs_print_graphite_catching_on_paper_tooth_gsp_pencilColor * (0.83 + 0.37 * cos(facet - 0.63)) + 0.026 * wood;
     float gloss = exp(-gs_print_graphite_catching_on_paper_tooth_square((angle - 0.49) / 0.089));
     paint += 0.13 * gloss;
     float3 mat = lerp(tip * (0.77 + 0.24 * cos(angle - 0.63)), paint, step(shaved, t));
@@ -157,15 +172,15 @@ void gs_print_graphite_catching_on_paper_tooth_main()
     float2 warped = q + float2(0.017 * sin(q.y * 13.0) + 0.007 * gs_print_graphite_catching_on_paper_tooth_cloud(q * 19.0), 0.051 * form.x * form.x + 0.012 * sin(q.x * 13.0));
     float marks = gs_print_graphite_catching_on_paper_tooth_pencilPass(warped, -0.69, 0.008, tone, 7.0) + gs_print_graphite_catching_on_paper_tooth_pencilPass(warped, 0.92, 0.007, smoothstep(0.35, 0.85, tone) * 0.93, 19.0) + gs_print_graphite_catching_on_paper_tooth_pencilPass(warped, -0.22, 0.004, smoothstep(0.56, 1.0, tone), 71.0);
     float pickup = smoothstep(0.26 - 0.16 * tone, 0.67 - 0.13 * tone, tooth + 0.095 * marks);
-    float graphite = 1.0 - exp(-(tone * 0.74 + marks * 2.6) * pickup);
+    float graphite = 1.0 - exp(-(tone * gs_print_graphite_catching_on_paper_tooth_gsp_shadingDensity + marks * gs_print_graphite_catching_on_paper_tooth_gsp_hatchingStrength) * pickup);
     float outline = exp(-abs(d + 0.002 * gs_print_graphite_catching_on_paper_tooth_noise2(q * 212.0)) * (47.0 + 47.0 * tooth)) * (0.40 + 0.45 * tooth);
     float stalkX = q.x - 0.006 - 0.48 * (height - 0.278) - 1.5 * gs_print_graphite_catching_on_paper_tooth_square(height - 0.278);
     float stalk = max(abs(stalkX) - (0.006 + 0.004 * gs_print_graphite_catching_on_paper_tooth_noise2(q * 93.0)), abs(height - 0.309) - 0.049);
     float shade = exp(-gs_print_graphite_catching_on_paper_tooth_square((q.y + 0.31 + 0.070 * q.x) / 0.029) - gs_print_graphite_catching_on_paper_tooth_square((q.x - 0.13) / 0.245));
     float deposit = max(gs_print_graphite_catching_on_paper_tooth_inside(d) * graphite, max(outline, gs_print_graphite_catching_on_paper_tooth_inside(stalk) * (0.28 + 0.48 * tooth + 0.23 * smoothstep(-0.006, 0.004, stalkX))));
     deposit = max(deposit, shade * (0.19 + 0.66 * gs_print_graphite_catching_on_paper_tooth_pencilPass(q, 0.19, 0.005, 1.0, 43.0)) * tooth);
-    float3 c = gs_print_graphite_catching_on_paper_tooth_stock(w, float3(0.935, 0.91, 0.847), 0.86);
-    c = lerp(c, float3(0.123, 0.128, 0.129) + 0.063 * tooth, deposit);
+    float3 c = gs_print_graphite_catching_on_paper_tooth_stock(w, gs_print_graphite_catching_on_paper_tooth_gsp_paperColor, gs_print_graphite_catching_on_paper_tooth_gsp_paperRoughness);
+    c = lerp(c, gs_print_graphite_catching_on_paper_tooth_gsp_graphiteColor + 0.063 * tooth, deposit);
     gs_print_graphite_catching_on_paper_tooth_fragColor = float4(gs_print_graphite_catching_on_paper_tooth_pencil(w, c), 1.0);
 }
 

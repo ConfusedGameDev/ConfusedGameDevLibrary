@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/02_contact_wear_on_handled_high_spots.glsl
-// Source SHA-1: ce390fe2c0e56944fbbbe0f43de4b3b0cdf99668
+// Source SHA-1: 5489c4a94e7a136132d42de31ed5b6fc07380529
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-wear-lib-02-contact-wear-on-handled-high-spots
@@ -19,6 +19,23 @@ static float4 gs_wear_contact_wear_on_handled_high_spots_gl_FragCoord;
 static float2 gs_wear_contact_wear_on_handled_high_spots_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_wear_contact_wear_on_handled_high_spots_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_contact_wear_on_handled_high_spots_gsp_polishedBrassColor = float3(0.89, 0.62, 0.31);
+
+static float3 gs_wear_contact_wear_on_handled_high_spots_gsp_tarnishColor = float3(0.16, 0.094, 0.045);
+
+static float3 gs_wear_contact_wear_on_handled_high_spots_gsp_patinaColor = float3(0.25, 0.28, 0.18);
+
+static float gs_wear_contact_wear_on_handled_high_spots_gsp_patinaThreshold = 0.43;
+
+static float gs_wear_contact_wear_on_handled_high_spots_gsp_polishThreshold = 0.37;
+
+static float gs_wear_contact_wear_on_handled_high_spots_gsp_polishBreakup = 0.53;
+
+static float3 gs_wear_contact_wear_on_handled_high_spots_gsp_woodColor = float3(0.35, 0.175, 0.089);
+
+static float3 gs_wear_contact_wear_on_handled_high_spots_gsp_woodShadeColor = float3(0.13, 0.064, 0.039);
 
 float gs_wear_contact_wear_on_handled_high_spots_hash(float2 p)
 {
@@ -142,7 +159,7 @@ float3 gs_wear_contact_wear_on_handled_high_spots_study(float2 p)
     {
         float streak = gs_wear_contact_wear_on_handled_high_spots_fbm(float2(xy.x * 2.0, xy.y * 17.0));
         float annual = sin(57.0 * xy.y + 15.0 * streak + 2.0 * sin(2.0 * xy.x));
-        float3 wood = lerp(float3(0.13, 0.064, 0.039), float3(0.35, 0.175, 0.089), streak + 0.12 * annual);
+        float3 wood = lerp(gs_wear_contact_wear_on_handled_high_spots_gsp_woodShadeColor, gs_wear_contact_wear_on_handled_high_spots_gsp_woodColor, streak + 0.12 * annual);
         float rays = gs_wear_contact_wear_on_handled_high_spots_noise(float2(xy.x * 33.0 + 3.0 * streak, xy.y * 185.0));
         wood += float3(0.075, 0.035, 0.010) * smoothstep(0.64, 0.83, rays);
         return wood * shadow * (0.88 + 0.19 * gs_wear_contact_wear_on_handled_high_spots_noise(xy * float2(9.0, 240.0)));
@@ -154,13 +171,13 @@ float3 gs_wear_contact_wear_on_handled_high_spots_study(float2 p)
     float shoulders = smoothstep(0.42, 0.61, abs(hit.x)) * (1.0 - smoothstep(0.68, 0.80, abs(hit.x)));
     float crest = 0.5 + 0.5 * cos(72.0 * hit.x);
     float handling = (1.0 - smoothstep(0.39, 0.84, abs(hit.x))) * (0.58 + 0.42 * n.z) + shoulders * crest * 0.74;
-    float polish = smoothstep(0.37, 0.91, handling + 0.53 * (ox - 0.48)) * isPull;
+    float polish = smoothstep(gs_wear_contact_wear_on_handled_high_spots_gsp_polishThreshold, 0.91, handling + gs_wear_contact_wear_on_handled_high_spots_gsp_polishBreakup * (ox - 0.48)) * isPull;
     float rub = gs_wear_contact_wear_on_handled_high_spots_noise(float2(7.0 * metalUV.x, 245.0 * metalUV.y));
     polish *= 0.90 + 0.10 * rub;
     float edgeBand = gs_wear_contact_wear_on_handled_high_spots_gauss((abs(hit.y) - 0.218) / 0.009);
     float patina = gs_wear_contact_wear_on_handled_high_spots_fbm(metalUV * 8.0);
-    float3 aged = lerp(float3(0.16, 0.094, 0.045), float3(0.25, 0.28, 0.18), smoothstep(0.43, 0.67, patina));
-    float3 brass = lerp(aged, float3(0.89, 0.62, 0.31), polish);
+    float3 aged = lerp(gs_wear_contact_wear_on_handled_high_spots_gsp_tarnishColor, gs_wear_contact_wear_on_handled_high_spots_gsp_patinaColor, smoothstep(gs_wear_contact_wear_on_handled_high_spots_gsp_patinaThreshold, 0.67, patina));
+    float3 brass = lerp(aged, gs_wear_contact_wear_on_handled_high_spots_gsp_polishedBrassColor, polish);
     float3 reflected = reflect(-view, n);
     float3 clockNormal = normalize(float3(reflected.xy, 1.0 + reflected.z + 0.001));
     float3 col = brass * (0.32 + 0.72 * gs_wear_contact_wear_on_handled_high_spots_studio(clockNormal, lerp(0.56, 0.085, polish)));

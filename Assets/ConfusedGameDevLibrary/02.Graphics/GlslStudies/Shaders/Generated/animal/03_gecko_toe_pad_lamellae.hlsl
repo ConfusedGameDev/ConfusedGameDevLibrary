@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/03_gecko_toe_pad_lamellae.glsl
-// Source SHA-1: 251f5bce6dbe7508f86c9da04b8f4fcdb53b102f
+// Source SHA-1: ac6d1aaa5957f1fbe04a6d5d6232f48da74b4d57
 // </auto-generated>
 //
 // Gecko toe-pad lamellae
@@ -18,6 +18,23 @@ static float4 gs_animal_gecko_toe_pad_lamellae_gl_FragCoord;
 static float2 gs_animal_gecko_toe_pad_lamellae_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_animal_gecko_toe_pad_lamellae_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_gecko_toe_pad_lamellae_gsp_skinColor = float3(0.7, 0.687, 0.587);
+
+static float3 gs_animal_gecko_toe_pad_lamellae_gsp_spotColor = float3(0.8, 0.58, 0.23);
+
+static float gs_animal_gecko_toe_pad_lamellae_gsp_spotThreshold = 0.53;
+
+static float3 gs_animal_gecko_toe_pad_lamellae_gsp_lamellaColor = float3(0.84, 0.822, 0.738);
+
+static float3 gs_animal_gecko_toe_pad_lamellae_gsp_lamellaShadeColor = float3(0.37, 0.305, 0.265);
+
+static float gs_animal_gecko_toe_pad_lamellae_gsp_lamellaCount = 26.8;
+
+static float gs_animal_gecko_toe_pad_lamellae_gsp_lamellaDepth = 0.0104;
+
+static float3 gs_animal_gecko_toe_pad_lamellae_gsp_backgroundColor = float3(0.26, 0.32, 0.257);
 
 static const float gs_animal_gecko_toe_pad_lamellae_PI = 3.14159265359;
 static const float gs_animal_gecko_toe_pad_lamellae_TAU = 6.28318530718;
@@ -126,7 +143,7 @@ float3 gs_animal_gecko_toe_pad_lamellae_padData(float3 q)
     float t = gs_animal_gecko_toe_pad_lamellae_sat(q.x / 1.94);
     float w = gs_animal_gecko_toe_pad_lamellae_padRadius(t);
     float side = q.y / w;
-    float phase = (26.8 + 0.48 * sin(3.1 * q.y)) * t + 0.47 * sqrt(side * side + 0.018) + 0.13 * side + 0.14 * sin(t * 8.0);
+    float phase = (gs_animal_gecko_toe_pad_lamellae_gsp_lamellaCount + 0.48 * sin(3.1 * q.y)) * t + 0.47 * sqrt(side * side + 0.018) + 0.13 * side + 0.14 * sin(t * 8.0);
     float coverage = smoothstep(0.26, 0.45, t) * (1.0 - smoothstep(0.90, 0.982, t)) * smoothstep(-0.25, 0.18, q.z / 0.10);
     return float3(phase, coverage, w);
 }
@@ -138,7 +155,7 @@ float gs_animal_gecko_toe_pad_lamellae_toeSolid(float3 q)
     float blade = smoothstep(0.02, 0.18, frac(data.x)) * (1.0 - smoothstep(0.69, 0.99, frac(data.x)));
     float h = 0.081 + 0.051 * gs_animal_gecko_toe_pad_lamellae_gauss((t - 0.58) / 0.30) - 0.045 * smoothstep(0.88, 1.0, t);
     float3 section = float3((q.x - 1.94 * t) / 0.068, q.y / data.z, q.z / h);
-    float d = (length(section) - 1.0) * min(h, 0.065) - 0.0104 * blade * data.y;
+    float d = (length(section) - 1.0) * min(h, 0.065) - gs_animal_gecko_toe_pad_lamellae_gsp_lamellaDepth * blade * data.y;
     float3 nail = q - float3(1.93, 0, 0.006);
     d = min(d, gs_animal_gecko_toe_pad_lamellae_capsule(nail, ((float3)0), float3(0.089, 0.002, 0.061), 0.035, 0.018));
     return min(d, gs_animal_gecko_toe_pad_lamellae_capsule(nail, float3(0.089, 0.002, 0.061), float3(0.148, 0.009, 0.067), 0.018, 0.002));
@@ -165,7 +182,7 @@ float2 gs_animal_gecko_toe_pad_lamellae_field(float3 p)
 float3 gs_animal_gecko_toe_pad_lamellae_backdrop(float2 uv)
 {
     float bands = 0.5 + 0.5 * sin(2.0 * uv.x + uv.y + 2.1 * gs_animal_gecko_toe_pad_lamellae_noise2(uv * 1.5));
-    return lerp(float3(0.067, 0.099, 0.095), float3(0.26, 0.32, 0.257), bands * 0.64 + 0.30 * gs_animal_gecko_toe_pad_lamellae_noise2(uv * 2.0));
+    return lerp(float3(0.067, 0.099, 0.095), gs_animal_gecko_toe_pad_lamellae_gsp_backgroundColor, bands * 0.64 + 0.30 * gs_animal_gecko_toe_pad_lamellae_noise2(uv * 2.0));
 }
 
 float2 gs_animal_gecko_toe_pad_lamellae_skinCell(float2 p)
@@ -193,15 +210,15 @@ float3 gs_animal_gecko_toe_pad_lamellae_colorHit(float3 p, float3 n, float3 v, f
     float3 pad = gs_animal_gecko_toe_pad_lamellae_padData(q);
     float adhesive = id < 0.5 ? 0.0 : pad.y;
     float2 cells = gs_animal_gecko_toe_pad_lamellae_skinCell(float2(q.x, q.y * 0.83 + q.z * 0.64));
-    float honey = smoothstep(0.53, 0.74, gs_animal_gecko_toe_pad_lamellae_grain(p.xy * 8.0) + 0.15 * gs_animal_gecko_toe_pad_lamellae_noise2(p.xy * 24.0));
-    float3 tissue = lerp(float3(0.70, 0.687, 0.587), float3(0.80, 0.58, 0.23), honey);
+    float honey = smoothstep(gs_animal_gecko_toe_pad_lamellae_gsp_spotThreshold, 0.74, gs_animal_gecko_toe_pad_lamellae_grain(p.xy * 8.0) + 0.15 * gs_animal_gecko_toe_pad_lamellae_noise2(p.xy * 24.0));
+    float3 tissue = lerp(gs_animal_gecko_toe_pad_lamellae_gsp_skinColor, gs_animal_gecko_toe_pad_lamellae_gsp_spotColor, honey);
     float2 uv = float2(q.x, q.y * 0.83 + q.z * 0.64);
     float2 stepUV = float2(0.0015, 0.0);
     float2 emboss = float2(gs_animal_gecko_toe_pad_lamellae_skinCell(uv + stepUV).x - gs_animal_gecko_toe_pad_lamellae_skinCell(uv - stepUV).x, gs_animal_gecko_toe_pad_lamellae_skinCell(uv + stepUV.yx).x - gs_animal_gecko_toe_pad_lamellae_skinCell(uv - stepUV.yx).x);
     n = normalize(n - float3(emboss * 0.17, 0.0) * (1.0 - adhesive));
     tissue *= 0.86 + 0.14 * cells.x;
     float lip = frac(pad.x);
-    float3 blade = lerp(float3(0.37, 0.305, 0.265), float3(0.84, 0.822, 0.738), 0.24 + 0.67 * smoothstep(0.035, 0.29, lip));
+    float3 blade = lerp(gs_animal_gecko_toe_pad_lamellae_gsp_lamellaShadeColor, gs_animal_gecko_toe_pad_lamellae_gsp_lamellaColor, 0.24 + 0.67 * smoothstep(0.035, 0.29, lip));
     blade *= 0.92 + 0.08 * gs_animal_gecko_toe_pad_lamellae_grain(float2(q.x * 170.0, q.y * 340.0));
     tissue = lerp(tissue, blade, adhesive);
     if (id > 0.5 && q.x > 1.962)

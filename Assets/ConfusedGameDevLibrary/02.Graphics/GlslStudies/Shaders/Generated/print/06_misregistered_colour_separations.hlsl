@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   print/lib/06_misregistered_colour_separations.glsl
-// Source SHA-1: 8b859b14cdee0d53cc9797434efc2139b5142632
+// Source SHA-1: 5e5eb9fa77383fa7723169dd2a07964fc41ca312
 // </auto-generated>
 //
 // Misregistered colour separations
@@ -20,6 +20,21 @@ static float2 gs_print_misregistered_colour_separations_uResolution;   // upstre
 static float gs_print_misregistered_colour_separations_uOpen;   // upstream uniform 'uOpen'
 
 static float4 gs_print_misregistered_colour_separations_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_print_misregistered_colour_separations_gsp_paperColor = float3(0.94, 0.91, 0.8);
+
+static float gs_print_misregistered_colour_separations_gsp_paperRoughness = 0.48;
+
+static float3 gs_print_misregistered_colour_separations_gsp_boardColor = float3(0.374, 0.287, 0.212);
+
+static float3 gs_print_misregistered_colour_separations_gsp_boardShadeColor = float3(0.234, 0.179, 0.135);
+
+static float gs_print_misregistered_colour_separations_gsp_misregistration = 1.0;
+
+static float gs_print_misregistered_colour_separations_gsp_screenRuling = 114.0;
+
+static float gs_print_misregistered_colour_separations_gsp_halftoneAmount = 0.66;
 
 float gs_print_misregistered_colour_separations_hashCell(int2 p)
 {
@@ -112,7 +127,7 @@ float3 gs_print_misregistered_colour_separations_board(float2 p)
     float2 g = mul(p, gs_print_misregistered_colour_separations_rotate(-0.07));
     float grain = gs_print_misregistered_colour_separations_cloud(g * float2(3.5, 45.0));
     float annual = 0.5 + 0.5 * sin(g.y * 215.0 + 12.0 * grain);
-    return lerp(float3(0.234, 0.179, 0.135), float3(0.374, 0.287, 0.212), 0.66 * grain + 0.34 * annual) + 0.03 * (gs_print_misregistered_colour_separations_noise2(g * float2(30.0, 640.0)) - 0.5);
+    return lerp(gs_print_misregistered_colour_separations_gsp_boardShadeColor, gs_print_misregistered_colour_separations_gsp_boardColor, 0.66 * grain + 0.34 * annual) + 0.03 * (gs_print_misregistered_colour_separations_noise2(g * float2(30.0, 640.0)) - 0.5);
 }
 
 float gs_print_misregistered_colour_separations_square(float x)
@@ -124,7 +139,7 @@ float gs_print_misregistered_colour_separations_square(float x)
 // independent plate densities and screen angles. Registration translates every plate.
 float gs_print_misregistered_colour_separations_dotScreen(float2 p, float angle, float coverage)
 {
-    float2 grid = mul(p, gs_print_misregistered_colour_separations_rotate(angle)) * 114.0;
+    float2 grid = mul(p, gs_print_misregistered_colour_separations_rotate(angle)) * gs_print_misregistered_colour_separations_gsp_screenRuling;
     float radius = length(frac(grid) - 0.5);
     return 1.0 - smoothstep(-0.056, 0.056, radius - sqrt(max(coverage, 0.001)) * 0.643);
 }
@@ -182,7 +197,7 @@ float gs_print_misregistered_colour_separations_impression(float2 p, int plate)
     float2 k = abs(abs(p) - float2(0.487, 0.329));
     float marks = gs_print_misregistered_colour_separations_inside(min(abs(target - 0.011) - 0.0009, min(max(k.x - 0.00085, k.y - 0.018), max(k.y - 0.00085, k.x - 0.018))));
     float transfer = 0.84 + 0.15 * gs_print_misregistered_colour_separations_noise2(p * 269.0) - 0.17 * smoothstep(0.53, 0.77, gs_print_misregistered_colour_separations_pulpHeight(p));
-    return max(marks, lerp(clamp(density, 0.0, 1.0), gs_print_misregistered_colour_separations_dotScreen(p, float(plate) * 0.54 + 0.12, density), 0.66) * step(0.002, density)) * transfer;
+    return max(marks, lerp(clamp(density, 0.0, 1.0), gs_print_misregistered_colour_separations_dotScreen(p, float(plate) * 0.54 + 0.12, density), gs_print_misregistered_colour_separations_gsp_halftoneAmount) * step(0.002, density)) * transfer;
 }
 
 void gs_print_misregistered_colour_separations_main()
@@ -191,8 +206,8 @@ void gs_print_misregistered_colour_separations_main()
     float2 p = mul(w + float2(0.012, 0.01), gs_print_misregistered_colour_separations_rotate(0.083));
     float edge = max(abs(p.x) - 0.562, abs(p.y) - 0.383) + 0.002 * (gs_print_misregistered_colour_separations_noise2(p * 207.0) - 0.5);
     float3 base = gs_print_misregistered_colour_separations_board(w) * (0.52 + 0.48 * smoothstep(-0.002, 0.024, edge));
-    float3 c = gs_print_misregistered_colour_separations_stock(p, float3(0.94, 0.91, 0.80), 0.48);
-    float shift = 1.0 - clamp(gs_print_misregistered_colour_separations_uOpen, -1.0, 1.0);
+    float3 c = gs_print_misregistered_colour_separations_stock(p, gs_print_misregistered_colour_separations_gsp_paperColor, gs_print_misregistered_colour_separations_gsp_paperRoughness);
+    float shift = gs_print_misregistered_colour_separations_gsp_misregistration - clamp(gs_print_misregistered_colour_separations_uOpen, -1.0, 1.0);
     c *= exp(-gs_print_misregistered_colour_separations_impression(p - shift * float2(-0.009, 0.003), 0) * float3(0.065, 0.32, 2.30));
     c *= exp(-gs_print_misregistered_colour_separations_impression(p - shift * float2(0.008, -0.004), 1) * float3(0.13, 2.5, 1.49));
     c *= exp(-gs_print_misregistered_colour_separations_impression(p - shift * float2(0.003, 0.005), 2) * float3(2.74, 0.77, 0.67));

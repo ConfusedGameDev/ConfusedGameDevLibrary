@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/12_rust_spread.glsl
-// Source SHA-1: 927c92974fbaa28a414580edd153d0b3fc61c682
+// Source SHA-1: c629539b41402cb97e3753ff44eedcf88fc153f3
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -22,6 +22,23 @@ static float2 gs_wear_rust_spread_uResolution;   // upstream uniform 'uResolutio
 static float gs_wear_rust_spread_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_wear_rust_spread_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_rust_spread_gsp_paintColor = float3(0.39, 0.496, 0.443);
+
+static float3 gs_wear_rust_spread_gsp_paintLightColor = float3(0.49, 0.567, 0.491);
+
+static float3 gs_wear_rust_spread_gsp_rustDarkColor = float3(0.17, 0.094, 0.072);
+
+static float3 gs_wear_rust_spread_gsp_rustColor = float3(0.614, 0.315, 0.153);
+
+static float3 gs_wear_rust_spread_gsp_backgroundColor = float3(0.317, 0.416, 0.383);
+
+static float gs_wear_rust_spread_gsp_rustSpread = 0.049;
+
+static float gs_wear_rust_spread_gsp_rustEdgeRoughness = 0.38;
+
+static float gs_wear_rust_spread_gsp_pitting = 0.47;
 
 float gs_wear_rust_spread_hash(float2 v)
 {
@@ -127,12 +144,12 @@ void gs_wear_rust_spread_main()
     float barrel = gs_wear_rust_spread_box(q, float2(0.103, 0.527), 0.026);
     float contour = min(leaf, barrel);
     float2 screwPos = float2(abs(q.x) - 0.49, abs(q.y) - 0.175);
-    float roughEdge = 0.38 * (gs_wear_rust_spread_fbm(q * 4.3) - 0.49) + 0.085 * (gs_wear_rust_spread_fbm(q * 27.0) - 0.50) + 0.016 * (grit - 0.50);
+    float roughEdge = gs_wear_rust_spread_gsp_rustEdgeRoughness * (gs_wear_rust_spread_fbm(q * 4.3) - 0.49) + 0.085 * (gs_wear_rust_spread_fbm(q * 27.0) - 0.50) + 0.016 * (grit - 0.50);
     float origin = min(abs(leaf) * 0.84, length(screwPos) - 0.08);
     origin = min(origin, joint - 0.045 + 0.43 * smoothstep(0.46, 0.83, abs(q.y)));
-    float field = origin - 0.049 - spread + roughEdge;
+    float field = origin - gs_wear_rust_spread_gsp_rustSpread - spread + roughEdge;
     float substrate = gs_wear_rust_spread_fbm(p * float2(13.0, 4.0));
-    float3 col = lerp(float3(0.184, 0.283, 0.282), float3(0.317, 0.416, 0.383), substrate) * (0.93 + 0.14 * grit);
+    float3 col = lerp(float3(0.184, 0.283, 0.282), gs_wear_rust_spread_gsp_backgroundColor, substrate) * (0.93 + 0.14 * grit);
     col *= 1.0 - 0.52 * gs_wear_rust_spread_gauss(joint / 0.019);
     float trail = exp(-gs_wear_rust_spread_sq((abs(q.x) - 0.48 - 0.017 * sin(q.y * 6.0)) / 0.085)) * smoothstep(0.22, 0.70, -q.y);
     col = lerp(col, float3(0.38, 0.218, 0.126), 0.40 * trail);
@@ -140,7 +157,7 @@ void gs_wear_rust_spread_main()
     float2 shadowPos = float2(abs(q.x - 0.021) - 0.365, q.y + 0.030);
     float castEdge = gs_wear_rust_spread_box(shadowPos, float2(0.348, 0.455 - 0.16 * smoothstep(0.23, 0.72, abs(q.x))), 0.095);
     col *= 1.0 - 0.23 * exp(-max(castEdge, 0.0) * 56.0);
-    float3 enamel = lerp(float3(0.39, 0.496, 0.443), float3(0.49, 0.567, 0.491), weather);
+    float3 enamel = lerp(gs_wear_rust_spread_gsp_paintColor, gs_wear_rust_spread_gsp_paintLightColor, weather);
     float edgeLip = exp(-abs(leaf + 0.013) * 135.0);
     enamel += float3(0.15, 0.154, 0.12) * edgeLip;
     float scratch = abs(q.y + 0.24 * q.x - 0.045 + 0.003 * sin(q.x * 28.0));
@@ -148,10 +165,10 @@ void gs_wear_rust_spread_main()
     col = lerp(col, enamel, gs_wear_rust_spread_inside(leaf));
     float rust = gs_wear_rust_spread_inside(field) * lerp(0.9, 1.0, gs_wear_rust_spread_inside(leaf));
     float fissure = abs(sin(13.0 * q.x + 7.0 * q.y + 9.0 * gs_wear_rust_spread_fbm(q * 6.7)));
-    float pit = pow(clamp((0.47 - grit) * 4.7, 0.0, 1.0), 2.0);
+    float pit = pow(clamp((gs_wear_rust_spread_gsp_pitting - grit) * 4.7, 0.0, 1.0), 2.0);
     float relief = 0.008 * weather + 0.006 * grit - 0.011 * pit + 0.003 * exp(-abs(field - 0.008) * 170.0);
     float lambert = gs_wear_rust_spread_bump(relief);
-    float3 oxide = lerp(float3(0.170, 0.094, 0.072), float3(0.614, 0.315, 0.153), smoothstep(0.27, 0.68, weather + 0.28 * (grit - 0.5)));
+    float3 oxide = lerp(gs_wear_rust_spread_gsp_rustDarkColor, gs_wear_rust_spread_gsp_rustColor, smoothstep(0.27, 0.68, weather + 0.28 * (grit - 0.5)));
     oxide *= 0.65 + 0.40 * lambert + 0.1 * grit - 0.18 * pit;
     oxide *= 1.0 - 0.44 * exp(-fissure * 22.0) * smoothstep(0.02, 0.13, -field);
     float leafFace = gs_wear_rust_spread_inside(leaf);

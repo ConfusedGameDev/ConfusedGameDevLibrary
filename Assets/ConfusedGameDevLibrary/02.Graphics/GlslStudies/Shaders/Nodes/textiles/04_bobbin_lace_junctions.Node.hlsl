@@ -24,17 +24,30 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_flaxColor"><sg:DisplayName>Thread Colour</sg:DisplayName><sg:Default>0.767769, 0.614047, 0.377474</sg:Default></paramhints>
+/// <paramhints name = "p_threadThickness"><sg:DisplayName>Thread Thickness</sg:DisplayName><sg:Range>0.015, 0.06</sg:Range><sg:Default>0.034</sg:Default></paramhints>
+/// <paramhints name = "c_pillowColor"><sg:DisplayName>Pillow Colour</sg:DisplayName><sg:Default>0.0283367, 0.0747332, 0.0917802</sg:Default></paramhints>
+/// <paramhints name = "p_pillowWeaveDensity"><sg:DisplayName>Pillow Weave Density</sg:DisplayName><sg:Range>10, 70</sg:Range><sg:Default>39</sg:Default></paramhints>
+/// <paramhints name = "c_pinHeadColor"><sg:DisplayName>Pin Head Colour</sg:DisplayName><sg:Default>0.767769, 0.342392, 0.0432336</sg:Default></paramhints>
+/// <paramhints name = "p_pinHeadSize"><sg:DisplayName>Pin Head Size</sg:DisplayName><sg:Range>0.02, 0.09</sg:Range><sg:Default>0.05</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Textiles_BobbinLaceJunctions(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_flaxColor, float p_threadThickness, float3 c_pillowColor, float p_pillowWeaveDensity, float3 c_pinHeadColor, float p_pinHeadSize, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_textiles_bobbin_lace_junctions_gsp_flaxColor = GlslStudies_LinearToSRGB(c_flaxColor);
+    gs_textiles_bobbin_lace_junctions_gsp_threadThickness = p_threadThickness;
+    gs_textiles_bobbin_lace_junctions_gsp_pillowColor = GlslStudies_LinearToSRGB(c_pillowColor);
+    gs_textiles_bobbin_lace_junctions_gsp_pillowWeaveDensity = p_pillowWeaveDensity;
+    gs_textiles_bobbin_lace_junctions_gsp_pinHeadColor = GlslStudies_LinearToSRGB(c_pinHeadColor);
+    gs_textiles_bobbin_lace_junctions_gsp_pinHeadSize = p_pinHeadSize;
     float4 c;
     gs_textiles_bobbin_lace_junctions_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

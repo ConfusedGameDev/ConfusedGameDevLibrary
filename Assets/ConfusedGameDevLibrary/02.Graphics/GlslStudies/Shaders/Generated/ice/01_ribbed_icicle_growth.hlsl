@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   ice/lib/01_ribbed_icicle_growth.glsl
-// Source SHA-1: f440925464ad0f58c6a615cc3d43dfe13051375b
+// Source SHA-1: e716686338359212097c27914c8350b62430160f
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_ice_ribbed_icicle_growth_gl_FragCoord;
 static float2 gs_ice_ribbed_icicle_growth_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_ice_ribbed_icicle_growth_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_ice_ribbed_icicle_growth_gsp_iceTint = float3(0.82, 0.95, 1.0);
+
+static float gs_ice_ribbed_icicle_growth_gsp_ribFrequency = 53.0;
+
+static float gs_ice_ribbed_icicle_growth_gsp_ribDepth = 0.045;
+
+static float gs_ice_ribbed_icicle_growth_gsp_bubbleSparsity = 0.86;
+
+static float3 gs_ice_ribbed_icicle_growth_gsp_rockColor = float3(0.46, 0.44, 0.34);
+
+static float3 gs_ice_ribbed_icicle_growth_gsp_snowColor = float3(0.9, 0.92, 0.87);
+
+static float3 gs_ice_ribbed_icicle_growth_gsp_snowShadeColor = float3(0.46, 0.59, 0.6);
+
+static float3 gs_ice_ribbed_icicle_growth_gsp_forestColor = float3(0.215, 0.262, 0.209);
 
 float gs_ice_ribbed_icicle_growth_hash(float2 p)
 {
@@ -71,7 +88,7 @@ float3 gs_ice_ribbed_icicle_growth_woods(float2 p)
 {
     float3 sky = lerp(float3(0.78, 0.83, 0.79), float3(0.51, 0.65, 0.72), smoothstep(-0.3, 1.35, p.y));
     float thicket = gs_ice_ribbed_icicle_growth_fbm(p * 2.5 + 4.1) - 0.17 * p.y;
-    float3 c = lerp(sky, float3(0.215, 0.262, 0.209), smoothstep(0.32, 0.68, thicket));
+    float3 c = lerp(sky, gs_ice_ribbed_icicle_growth_gsp_forestColor, smoothstep(0.32, 0.68, thicket));
     for (int i = 0; i < 6; i++)
     {
         float k = float(i);
@@ -87,8 +104,8 @@ float3 gs_ice_ribbed_icicle_growth_woods(float2 p)
 float gs_ice_ribbed_icicle_growth_profile(float y, float top, float len, float radius, float phase)
 {
     float t = clamp((top - y) / len, 0.0, 1.0);
-    float wave = y * 53.0 + phase + 0.85 * sin(7.3 * y + phase);
-    float ribs = 0.045 * cos(wave) + 0.010 * cos(2.0 * wave + 0.8);
+    float wave = y * gs_ice_ribbed_icicle_growth_gsp_ribFrequency + phase + 0.85 * sin(7.3 * y + phase);
+    float ribs = gs_ice_ribbed_icicle_growth_gsp_ribDepth * cos(wave) + 0.010 * cos(2.0 * wave + 0.8);
     return radius * (pow(1.0 - t, 0.76) + 0.30 * exp(-12.0 * t)) * (1.0 + ribs * smoothstep(0.03, 0.25, t));
 }
 
@@ -114,11 +131,11 @@ float3 gs_ice_ribbed_icicle_growth_icicle(float3 bg, float2 p, float x, float to
     float3 bend = refract(float3(0, 0, -1), n, 0.763);
     float3 reflected = reflect(float3(0, 0, -1), n);
     float3 behind = gs_ice_ribbed_icicle_growth_woods(p + 2.0 * bend.xy + float2(0.18 * sin(phase), 0));
-    float3 ice = behind * float3(0.82, 0.95, 1.0) + float3(0.016, 0.047, 0.054) * z;
+    float3 ice = behind * gs_ice_ribbed_icicle_growth_gsp_iceTint + float3(0.016, 0.047, 0.054) * z;
     float2 grains = float2(u * 19.0, t * 141.0) + phase;
     float2 cell = floor(grains);
     float2 q = frac(grains) - 0.22 - 0.55 * float2(gs_ice_ribbed_icicle_growth_hash(cell), gs_ice_ribbed_icicle_growth_hash(cell + 2.4));
-    float bubble = exp(-13.0 * dot(q, q)) * step(0.86, gs_ice_ribbed_icicle_growth_hash(cell + 5.7));
+    float bubble = exp(-13.0 * dot(q, q)) * step(gs_ice_ribbed_icicle_growth_gsp_bubbleSparsity, gs_ice_ribbed_icicle_growth_hash(cell + 5.7));
     ice += bubble * 0.14 * z + 0.035 * (gs_ice_ribbed_icicle_growth_fbm(float2(u * 12.0, t * 4.0)) - 0.5);
     float rim = 0.025 + 0.78 * pow(1.0 - z, 3.0);
     float3 sky = gs_ice_ribbed_icicle_growth_woods(reflected.xy * 1.9 + float2(0, 0.71)) + 0.14;
@@ -142,9 +159,9 @@ void gs_ice_ribbed_icicle_growth_main()
     c = gs_ice_ribbed_icicle_growth_icicle(c, p, 1.17, 1.03, 1.56, 0.18, 3.5, aa);
     float underside = 0.78 + 0.085 * sin(2.7 * p.x) + 0.17 * (gs_ice_ribbed_icicle_growth_fbm(float2(p.x * 8.0, 2.3)) - 0.5);
     float snowline = underside + 0.074 + 0.05 * gs_ice_ribbed_icicle_growth_noise2(float2(p.x * 12.0, 3));
-    float3 rock = lerp(float3(0.20, 0.22, 0.19), float3(0.46, 0.44, 0.34), gs_ice_ribbed_icicle_growth_fbm(p * 37.0));
+    float3 rock = lerp(float3(0.20, 0.22, 0.19), gs_ice_ribbed_icicle_growth_gsp_rockColor, gs_ice_ribbed_icicle_growth_fbm(p * 37.0));
     c = lerp(c, rock, 1.0 - gs_ice_ribbed_icicle_growth_edgeMask(p.y - underside, aa));
-    float3 snow = lerp(float3(0.46, 0.59, 0.60), float3(0.90, 0.92, 0.87), smoothstep(-0.006, 0.075, p.y - snowline));
+    float3 snow = lerp(gs_ice_ribbed_icicle_growth_gsp_snowShadeColor, gs_ice_ribbed_icicle_growth_gsp_snowColor, smoothstep(-0.006, 0.075, p.y - snowline));
     c = lerp(c, snow + 0.035 * (gs_ice_ribbed_icicle_growth_noise2(p * 118.0) - 0.5), 1.0 - gs_ice_ribbed_icicle_growth_edgeMask(p.y - snowline, aa));
     gs_ice_ribbed_icicle_growth_fragColor = float4(c, 1);
 }

@@ -24,17 +24,34 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_clothColor"><sg:DisplayName>Cloth Colour</sg:DisplayName><sg:Default>0.0425091, 0.0767529, 0.0884278</sg:Default></paramhints>
+/// <paramhints name = "c_clothWarpColor"><sg:DisplayName>Cloth Warp Colour</sg:DisplayName><sg:Default>0.00911677, 0.0321777, 0.0570892</sg:Default></paramhints>
+/// <paramhints name = "c_stitchColor"><sg:DisplayName>Stitch Colour</sg:DisplayName><sg:Default>0.587016, 0.25295, 0.056662</sg:Default></paramhints>
+/// <paramhints name = "c_lintColor"><sg:DisplayName>Lint Colour</sg:DisplayName><sg:Default>0.710566, 0.64179, 0.447988</sg:Default></paramhints>
+/// <paramhints name = "c_lintShadeColor"><sg:DisplayName>Lint Shade Colour</sg:DisplayName><sg:Default>0.073239, 0.121264, 0.12733</sg:Default></paramhints>
+/// <paramhints name = "p_clumpSize"><sg:DisplayName>Lint Clump Size</sg:DisplayName><sg:Range>0, 0.2</sg:Range><sg:Default>0.067</sg:Default></paramhints>
+/// <paramhints name = "p_fibreLength"><sg:DisplayName>Fibre Length</sg:DisplayName><sg:Range>0, 3</sg:Range><sg:Default>1.34</sg:Default></paramhints>
+/// <paramhints name = "p_fibreCurl"><sg:DisplayName>Fibre Curl</sg:DisplayName><sg:Range>0, 1</sg:Range><sg:Default>0.25</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Wear_LintTrappedAlongASeam(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_clothColor, float3 c_clothWarpColor, float3 c_stitchColor, float3 c_lintColor, float3 c_lintShadeColor, float p_clumpSize, float p_fibreLength, float p_fibreCurl, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_wear_lint_trapped_along_a_seam_gsp_clothColor = GlslStudies_LinearToSRGB(c_clothColor);
+    gs_wear_lint_trapped_along_a_seam_gsp_clothWarpColor = GlslStudies_LinearToSRGB(c_clothWarpColor);
+    gs_wear_lint_trapped_along_a_seam_gsp_stitchColor = GlslStudies_LinearToSRGB(c_stitchColor);
+    gs_wear_lint_trapped_along_a_seam_gsp_lintColor = GlslStudies_LinearToSRGB(c_lintColor);
+    gs_wear_lint_trapped_along_a_seam_gsp_lintShadeColor = GlslStudies_LinearToSRGB(c_lintShadeColor);
+    gs_wear_lint_trapped_along_a_seam_gsp_clumpSize = p_clumpSize;
+    gs_wear_lint_trapped_along_a_seam_gsp_fibreLength = p_fibreLength;
+    gs_wear_lint_trapped_along_a_seam_gsp_fibreCurl = p_fibreCurl;
     float4 c;
     gs_wear_lint_trapped_along_a_seam_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

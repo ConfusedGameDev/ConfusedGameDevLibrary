@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/07_recurved_stem_prickles.glsl
-// Source SHA-1: 20d25d3ca0fb98c7a78dd847fe9319b75a57d36c
+// Source SHA-1: 8a7a9d31149ed74fa943ac3143bc9c432f591b29
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_plants_recurved_stem_prickles_gl_FragCoord;
 static float2 gs_plants_recurved_stem_prickles_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_recurved_stem_prickles_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_recurved_stem_prickles_gsp_prickleColor = float3(0.63, 0.337, 0.218);
+
+static float3 gs_plants_recurved_stem_prickles_gsp_prickleShadeColor = float3(0.39, 0.178, 0.126);
+
+static float3 gs_plants_recurved_stem_prickles_gsp_prickleTipColor = float3(0.37, 0.238, 0.153);
+
+static float gs_plants_recurved_stem_prickles_gsp_prickleSize = 0.72;
+
+static float3 gs_plants_recurved_stem_prickles_gsp_stemColor = float3(0.58, 0.585, 0.274);
+
+static float3 gs_plants_recurved_stem_prickles_gsp_blushColor = float3(0.55, 0.263, 0.179);
+
+static float gs_plants_recurved_stem_prickles_gsp_blushAmount = 0.72;
+
+static float3 gs_plants_recurved_stem_prickles_gsp_backgroundColor = float3(0.65, 0.618, 0.441);
 
 static const float gs_plants_recurved_stem_prickles_PI = 3.14159265;
 
@@ -263,7 +280,7 @@ gs_plants_recurved_stem_prickles_Hit gs_plants_recurved_stem_prickles_rose(float
         float j = float(i);
         float y = -1.04 + 0.294 * j + 0.075 * sin(4.7 * j);
         float a = 1.38 + 2.40 * j;
-        float size = 0.72 + 0.53 * gs_plants_recurved_stem_prickles_hash(float2(j, 17.0));
+        float size = gs_plants_recurved_stem_prickles_gsp_prickleSize + 0.53 * gs_plants_recurved_stem_prickles_hash(float2(j, 17.0));
         float3 base = gs_plants_recurved_stem_prickles_axis(y) + float3(sin(a), 0, cos(a)) * (gs_plants_recurved_stem_prickles_radius(y) - 0.044);
         if (abs(p.y - y) > 0.25 * size || abs(p.x - base.x) > 0.42 * size)
         {
@@ -303,7 +320,7 @@ float3 gs_plants_recurved_stem_prickles_leaflet(float3 bg, float2 p, float2 base
 
 float3 gs_plants_recurved_stem_prickles_roseColor(float2 p)
 {
-    float3 bg = gs_plants_recurved_stem_prickles_backdrop(p, float3(0.142, 0.166, 0.119), float3(0.65, 0.618, 0.441), 28.0);
+    float3 bg = gs_plants_recurved_stem_prickles_backdrop(p, float3(0.142, 0.166, 0.119), gs_plants_recurved_stem_prickles_gsp_backgroundColor, 28.0);
     bg = gs_plants_recurved_stem_prickles_leaflet(bg, p, float2(0.40, 0.74), -0.03, 0.36);
     bg = gs_plants_recurved_stem_prickles_leaflet(bg, p, float2(0.43, 0.75), 1.99, 0.34);
     bg = gs_plants_recurved_stem_prickles_leaflet(bg, p, float2(0.55, 0.80), 1.22, 0.44);
@@ -316,20 +333,20 @@ float3 gs_plants_recurved_stem_prickles_roseColor(float2 p)
     {
         float fiber = gs_plants_recurved_stem_prickles_fbm(float2(h.uv.y * 21.0, p.y * 9.0));
         float blush = gs_plants_recurved_stem_prickles_fbm(p * 6.0) + 0.19 * h.normal.x;
-        float3 green = lerp(float3(0.30, 0.379, 0.159), float3(0.58, 0.585, 0.274), fiber);
-        green = lerp(green, float3(0.55, 0.263, 0.179), smoothstep(0.49, 0.78, blush) * 0.72);
+        float3 green = lerp(float3(0.30, 0.379, 0.159), gs_plants_recurved_stem_prickles_gsp_stemColor, fiber);
+        green = lerp(green, gs_plants_recurved_stem_prickles_gsp_blushColor, smoothstep(0.49, 0.78, blush) * gs_plants_recurved_stem_prickles_gsp_blushAmount);
         return gs_plants_recurved_stem_prickles_lit(green, h.normal, 0.14, 33.0);
     }
     float t = h.uv.x;
     float a = h.uv.y;
     float fiber = gs_plants_recurved_stem_prickles_fbm(float2(a * 9.0 + 0.44 * sin(t * 9.0), t * 11.0) + h.seed * 21.0);
-    float3 base = lerp(float3(0.39, 0.178, 0.126), float3(0.63, 0.337, 0.218), fiber);
-    base = lerp(base, float3(0.37, 0.238, 0.153), smoothstep(0.70, 0.99, t));
+    float3 base = lerp(gs_plants_recurved_stem_prickles_gsp_prickleShadeColor, gs_plants_recurved_stem_prickles_gsp_prickleColor, fiber);
+    base = lerp(base, gs_plants_recurved_stem_prickles_gsp_prickleTipColor, smoothstep(0.70, 0.99, t));
     base = lerp(float3(0.39, 0.349, 0.163), base, smoothstep(0.0, 0.19, t) * 0.78 + 0.22);
     float j = h.seed;
     float y = -1.04 + 0.294 * j + 0.075 * sin(4.7 * j);
     float az = 1.38 + 2.40 * j;
-    float size = 0.72 + 0.53 * gs_plants_recurved_stem_prickles_hash(float2(j, 17.0));
+    float size = gs_plants_recurved_stem_prickles_gsp_prickleSize + 0.53 * gs_plants_recurved_stem_prickles_hash(float2(j, 17.0));
     float3 origin = gs_plants_recurved_stem_prickles_axis(y) + float3(sin(az), 0, cos(az)) * (gs_plants_recurved_stem_prickles_radius(y) - 0.044);
     float3 da = gs_plants_recurved_stem_prickles_horn(origin, az, t, a + 0.003, size).pos - gs_plants_recurved_stem_prickles_horn(origin, az, t, a - 0.003, size).pos;
     float3 dt = gs_plants_recurved_stem_prickles_horn(origin, az, min(0.9999, t + 0.003), a, size).pos - gs_plants_recurved_stem_prickles_horn(origin, az, max(0.0, t - 0.003), a, size).pos;

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/13_fish_scales.glsl
-// Source SHA-1: 319a252e5ba7c71a0c4652aed1b606f5f5aabc9e
+// Source SHA-1: 7b1c4c097268e6eb20afd514784f0d96015974a5
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-animal-lib-13-fish-scales
@@ -20,6 +20,23 @@ static float2 gs_animal_fish_scales_uResolution;   // upstream uniform 'uResolut
 static float gs_animal_fish_scales_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_animal_fish_scales_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_fish_scales_gsp_backColor = float3(0.12, 0.234, 0.198);
+
+static float3 gs_animal_fish_scales_gsp_bellyColor = float3(0.68, 0.71, 0.65);
+
+static float3 gs_animal_fish_scales_gsp_lateralStripeColor = float3(0.102, 0.151, 0.142);
+
+static float3 gs_animal_fish_scales_gsp_iridescenceCoolColor = float3(0.41, 0.82, 0.86);
+
+static float3 gs_animal_fish_scales_gsp_iridescenceWarmColor = float3(0.98, 0.71, 0.39);
+
+static float gs_animal_fish_scales_gsp_scaleRows = 5.25;
+
+static float3 gs_animal_fish_scales_gsp_finColor = float3(0.32, 0.29, 0.208);
+
+static float3 gs_animal_fish_scales_gsp_backgroundColor = float3(0.33, 0.41, 0.347);
 
 static const float gs_animal_fish_scales_TAU = 6.28318530718;
 
@@ -78,18 +95,18 @@ float3 gs_animal_fish_scales_study(float2 p)
     float v = (body.y - mid) / radius;
     float curve = asin(clamp(v, -0.996, 0.996));
     float z = sqrt(max(0.006, 1.0 - v * v));
-    float3 backdrop = lerp(float3(0.096, 0.176, 0.173), float3(0.33, 0.41, 0.347), 0.69 * gs_animal_fish_scales_stone(p * 2.0) + 0.18 * (1.0 - p.y));
+    float3 backdrop = lerp(float3(0.096, 0.176, 0.173), gs_animal_fish_scales_gsp_backgroundColor, 0.69 * gs_animal_fish_scales_stone(p * 2.0) + 0.18 * (1.0 - p.y));
     if (abs(v) > 1.0)
     {
         return backdrop;
     }
     float2 q = float2(body.x + 0.06 * curve * curve, curve);
-    q = float2(q.y * 5.25, q.x * 5.2 + 0.23 * cos(q.y * 2.4));
+    q = float2(q.y * gs_animal_fish_scales_gsp_scaleRows, q.x * 5.2 + 0.23 * cos(q.y * 2.4));
     float view = sin(0.83 * gs_animal_fish_scales_uTime);
     float freckle = gs_animal_fish_scales_stone(p * 109.0);
     float pigment = gs_animal_fish_scales_stone(body * float2(3.8, 12.0));
-    float3 skin = lerp(float3(0.68, 0.71, 0.65), float3(0.12, 0.234, 0.198), smoothstep(-0.55, 0.88, v));
-    skin = lerp(skin, float3(0.102, 0.151, 0.142), 0.48 * exp(-pow(abs((curve - 0.12 - 0.044 * sin(body.x * 3.0)) * 8.0), 2.0)) * (0.48 + 0.72 * pigment));
+    float3 skin = lerp(gs_animal_fish_scales_gsp_bellyColor, gs_animal_fish_scales_gsp_backColor, smoothstep(-0.55, 0.88, v));
+    skin = lerp(skin, gs_animal_fish_scales_gsp_lateralStripeColor, 0.48 * exp(-pow(abs((curve - 0.12 - 0.044 * sin(body.x * 3.0)) * 8.0), 2.0)) * (0.48 + 0.72 * pigment));
     float3 surf = skin * 0.64;
     for (int j = -1; j <= 2; j++)
     {
@@ -115,7 +132,7 @@ float3 gs_animal_fish_scales_study(float2 p)
             float pearl = pow(max(0.0, dot(n, h)), 23.0);
             float flash = exp(-pow(abs(curve + 0.22 + 0.17 * view + 0.14 * e.y + 0.19 * e.x + 0.06 * k) * 4.5, 2.0));
             float streak = exp(-pow(abs((dot(n, normalize(float3(-0.27, 0.51, 0.85))) - 0.957) * 32.0), 2.0));
-            float3 nacre = lerp(float3(0.41, 0.82, 0.86), float3(0.98, 0.71, 0.39), 0.5 + 0.5 * cos(4.1 * curve + 0.82 * e.x + 0.48 * k + view));
+            float3 nacre = lerp(gs_animal_fish_scales_gsp_iridescenceCoolColor, gs_animal_fish_scales_gsp_iridescenceWarmColor, 0.5 + 0.5 * cos(4.1 * curve + 0.82 * e.x + 0.48 * k + view));
             float3 bed = skin * (0.63 + 0.33 * z + 0.11 * k + 0.11 * freckle);
             bed *= 1.0 - 0.4 * smoothstep(0.54, 0.83, gs_animal_fish_scales_field(18.0 * e + id)) * smoothstep(-0.32, 0.61, v);
             float3 plate = bed + nacre * (pearl * (0.19 + 0.39 * k) + 0.24 * flash + 0.10 * streak);
@@ -152,7 +169,7 @@ float3 gs_animal_fish_scales_study(float2 p)
     float ribs = (fan * 0.5 + 0.5) * 14.0 + 0.29 * t * t;
     float rib = exp(-pow(abs(frac(ribs) - 0.50) * 9.0, 2.0));
     float splitRib = exp(-pow(abs(frac(2.0 * ribs + 0.17) - 0.5) * 10.0, 2.0)) * smoothstep(0.44, 0.92, t);
-    float3 membrane = lerp(surf, float3(0.32, 0.29, 0.208), 0.27 + 0.23 * (1.0 - clamp(t, 0.0, 1.0)));
+    float3 membrane = lerp(surf, gs_animal_fish_scales_gsp_finColor, 0.27 + 0.23 * (1.0 - clamp(t, 0.0, 1.0)));
     membrane += float3(0.176, 0.148, 0.098) * (rib + 0.39 * splitRib) * (0.78 + 0.22 * cos(t * 112.0));
     surf = lerp(surf, membrane, gs_animal_fish_scales_inside(silhouette, gs_animal_fish_scales_pixel() / 0.22));
     return lerp(backdrop, surf, gs_animal_fish_scales_inside(abs(v) - 1.0, gs_animal_fish_scales_pixel()));

@@ -24,17 +24,28 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_velvetColor"><sg:DisplayName>Velvet Colour</sg:DisplayName><sg:Default>0.0529008, 0.0040265, 0.0113095</sg:Default></paramhints>
+/// <paramhints name = "c_sheenColor"><sg:DisplayName>Sheen Colour</sg:DisplayName><sg:Default>0.284647, 0.0294883, 0.0562366</sg:Default></paramhints>
+/// <paramhints name = "c_foldHighlightColor"><sg:DisplayName>Fold Highlight Colour</sg:DisplayName><sg:Default>0.0272118, 0.00669338, 0.0116454</sg:Default></paramhints>
+/// <paramhints name = "p_brushMarkStrength"><sg:DisplayName>Brush Mark Strength</sg:DisplayName><sg:Range>0, 4</sg:Range><sg:Default>2.05</sg:Default></paramhints>
+/// <paramhints name = "p_fibreLength"><sg:DisplayName>Fibre Length</sg:DisplayName><sg:Range>0.2, 1</sg:Range><sg:Default>0.62</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Textiles_Velvet(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_velvetColor, float3 c_sheenColor, float3 c_foldHighlightColor, float p_brushMarkStrength, float p_fibreLength, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_textiles_velvet_gsp_velvetColor = GlslStudies_LinearToSRGB(c_velvetColor);
+    gs_textiles_velvet_gsp_sheenColor = GlslStudies_LinearToSRGB(c_sheenColor);
+    gs_textiles_velvet_gsp_foldHighlightColor = GlslStudies_LinearToSRGB(c_foldHighlightColor);
+    gs_textiles_velvet_gsp_brushMarkStrength = p_brushMarkStrength;
+    gs_textiles_velvet_gsp_fibreLength = p_fibreLength;
     float4 c;
     gs_textiles_velvet_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

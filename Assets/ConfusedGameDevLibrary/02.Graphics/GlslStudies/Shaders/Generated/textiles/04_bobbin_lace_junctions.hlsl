@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/04_bobbin_lace_junctions.glsl
-// Source SHA-1: 12c5077a6539fea943d128dc7ee157c23f13505b
+// Source SHA-1: fca99d1d1de0fb5d9561bbf8ce334ec41d8e4c75
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-textiles-lib-04-bobbin-lace-junctions
@@ -19,6 +19,19 @@ static float4 gs_textiles_bobbin_lace_junctions_gl_FragCoord;
 static float2 gs_textiles_bobbin_lace_junctions_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_bobbin_lace_junctions_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_bobbin_lace_junctions_gsp_flaxColor = float3(0.89, 0.806, 0.648);
+
+static float gs_textiles_bobbin_lace_junctions_gsp_threadThickness = 0.034;
+
+static float3 gs_textiles_bobbin_lace_junctions_gsp_pillowColor = float3(0.184, 0.303, 0.335);
+
+static float gs_textiles_bobbin_lace_junctions_gsp_pillowWeaveDensity = 39.0;
+
+static float3 gs_textiles_bobbin_lace_junctions_gsp_pinHeadColor = float3(0.89, 0.62, 0.23);
+
+static float gs_textiles_bobbin_lace_junctions_gsp_pinHeadSize = 0.05;
 
 static const float gs_textiles_bobbin_lace_junctions_PI = 3.14159265;
 
@@ -324,8 +337,8 @@ void gs_textiles_bobbin_lace_junctions_main()
     float2 p = mul(uv, gs_textiles_bobbin_lace_junctions_rot(-0.20)) * 4.6;
     p.y -= 0.97;
     gs_textiles_bobbin_lace_junctions_setup(p, 4.6 / max(1.0, min(gs_textiles_bobbin_lace_junctions_uResolution.x, gs_textiles_bobbin_lace_junctions_uResolution.y)));
-    float3 base = gs_textiles_bobbin_lace_junctions_cloth(p, float3(0.184, 0.303, 0.335), 39.0);
-    float3 flax = float3(0.89, 0.806, 0.648);
+    float3 base = gs_textiles_bobbin_lace_junctions_cloth(p, gs_textiles_bobbin_lace_junctions_gsp_pillowColor, gs_textiles_bobbin_lace_junctions_gsp_pillowWeaveDensity);
+    float3 flax = gs_textiles_bobbin_lace_junctions_gsp_flaxColor;
     float j = floor(p.y / gs_textiles_bobbin_lace_junctions_pitch + 0.5);
     for (int jj = -1; jj <= 1; jj++)
     {
@@ -351,7 +364,7 @@ void gs_textiles_bobbin_lace_junctions_main()
                 {
                     float y = gs_textiles_bobbin_lace_junctions_pitch * (float(m) / 32.0 - 0.5);
                     float3 now = gs_textiles_bobbin_lace_junctions_bobbin(y, k) + float3(origin, 0);
-                    gs_textiles_bobbin_lace_junctions_tube(prev, now, 0.034, run, flax * (0.93 + 0.025 * float(k)), 0.0);
+                    gs_textiles_bobbin_lace_junctions_tube(prev, now, gs_textiles_bobbin_lace_junctions_gsp_threadThickness, run, flax * (0.93 + 0.025 * float(k)), 0.0);
                     run += length(now - prev);
                     prev = now;
                 }
@@ -387,7 +400,7 @@ void gs_textiles_bobbin_lace_junctions_main()
     if (length(p - pin) < 0.28)
     {
         gs_textiles_bobbin_lace_junctions_tube(float3(pin, -0.07), float3(tail, 0.17), 0.014, 0.0, float3(0.70, 0.67, 0.53), 2.0);
-        gs_textiles_bobbin_lace_junctions_tube(float3(tail, 0.17), float3(tail + float2(0.001, 0), 0.171), 0.050, 0.0, float3(0.89, 0.62, 0.23), 3.0);
+        gs_textiles_bobbin_lace_junctions_tube(float3(tail, 0.17), float3(tail + float2(0.001, 0), 0.171), gs_textiles_bobbin_lace_junctions_gsp_pinHeadSize, 0.0, gs_textiles_bobbin_lace_junctions_gsp_pinHeadColor, 3.0);
     }
     gs_textiles_bobbin_lace_junctions_fragColor = float4(gs_textiles_bobbin_lace_junctions_finish(gs_textiles_bobbin_lace_junctions_yarnColor(base, -0.12), uv), 1);
 }

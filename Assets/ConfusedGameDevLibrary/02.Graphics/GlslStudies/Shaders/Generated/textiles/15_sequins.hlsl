@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/15_sequins.glsl
-// Source SHA-1: 027bd262570f845805929561a82dae05edcc4776
+// Source SHA-1: b8d349c3a8685dd7e9e581f5d488fd76f6b5328f
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-textiles-lib-15-sequins
@@ -19,6 +19,19 @@ static float4 gs_textiles_sequins_gl_FragCoord;
 static float2 gs_textiles_sequins_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_sequins_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_sequins_gsp_silkColor = float3(0.13, 0.035, 0.057);
+
+static float3 gs_textiles_sequins_gsp_copperSequinColor = float3(0.7, 0.33, 0.25);
+
+static float3 gs_textiles_sequins_gsp_champagneSequinColor = float3(0.88, 0.71, 0.47);
+
+static float3 gs_textiles_sequins_gsp_threadColor = float3(0.36, 0.19, 0.128);
+
+static float gs_textiles_sequins_gsp_sequinRoughness = 0.035;
+
+static float gs_textiles_sequins_gsp_facetStrength = 0.42;
 
 float gs_textiles_sequins_hash(float2 p)
 {
@@ -86,7 +99,7 @@ float3 gs_textiles_sequins_study(float2 p)
     float fold = sin(3.9 * t.y + 0.52 * sin(2.6 * t.x));
     float2 g = float2(t.x + 0.11 * sin(2.5 * t.y), t.y + 0.105 * sin(2.7 * t.x)) * float2(4.05, 5.15);
     float weave = 0.5 + 0.5 * sin(285.0 * t.x + 2.0 * sin(235.0 * t.y));
-    float3 silk = float3(0.13, 0.035, 0.057) * (0.65 + 0.30 * fold + 0.42 * weave) + 0.014 * gs_textiles_sequins_fbm(t * 120.0);
+    float3 silk = gs_textiles_sequins_gsp_silkColor * (0.65 + 0.30 * fold + 0.42 * weave) + 0.014 * gs_textiles_sequins_fbm(t * 120.0);
     float3 col = silk;
     for (int j = -1; j <= 1; j++)
     {
@@ -110,11 +123,11 @@ float3 gs_textiles_sequins_study(float2 p)
             col *= 1.0 - 0.49 * shadow;
             float facet = floor((angle + 3.14159) * 1.27324);
             float direction = (facet + 0.5) * 0.785398 - 3.14159;
-            float2 slope = 0.42 * float2(cos(direction), sin(direction)) * smoothstep(0.46, 0.69, r);
+            float2 slope = gs_textiles_sequins_gsp_facetStrength * float2(cos(direction), sin(direction)) * smoothstep(0.46, 0.69, r);
             slope += 0.29 * q + float2(0.54 * (lean - 0.5) + 0.24 * cos(2.5 * t.y), 0.22 + 0.32 * fold + 0.49 * (seed - 0.5));
-            float3 reflection = gs_textiles_sequins_studio(normalize(float3(slope, 1.0)), 0.035);
+            float3 reflection = gs_textiles_sequins_studio(normalize(float3(slope, 1.0)), gs_textiles_sequins_gsp_sequinRoughness);
             float champagne = smoothstep(-0.56, -0.31, sin(id.x * 0.42 + id.y * 0.59) + 0.07 * seed);
-            float3 foil = lerp(float3(0.70, 0.33, 0.25), float3(0.88, 0.71, 0.47), champagne);
+            float3 foil = lerp(gs_textiles_sequins_gsp_copperSequinColor, gs_textiles_sequins_gsp_champagneSequinColor, champagne);
             float burnish = 0.5 + 0.5 * cos(54.0 * r + 0.12 * angle);
             float3 metal = foil * (reflection * 0.84 + 0.09 + 0.028 * burnish) + 0.014 * gs_textiles_sequins_noise(q * 120.0);
             metal *= 0.96 + 0.07 * cos(angle - 0.9) * r;
@@ -125,7 +138,7 @@ float3 gs_textiles_sequins_study(float2 p)
             float2 end = float2(0.09 * (lean - 0.45), 0.99);
             float thread = gs_textiles_sequins_capsule(q, float2(0.0, 0.06), end);
             float yarn = 1.0 - smoothstep(0.019 - w, 0.019 + w, thread);
-            metal = lerp(metal, float3(0.36, 0.19, 0.128) + 0.19 * gs_textiles_sequins_gauss(thread / 0.014) * (0.65 + 0.35 * cos(83.0 * q.y + 10.0 * q.x)), yarn);
+            metal = lerp(metal, gs_textiles_sequins_gsp_threadColor + 0.19 * gs_textiles_sequins_gauss(thread / 0.014) * (0.65 + 0.35 * cos(83.0 * q.y + 10.0 * q.x)), yarn);
             col = lerp(col, metal, 1.0 - smoothstep(1.0 - w, 1.0 + w, r));
         }
     }

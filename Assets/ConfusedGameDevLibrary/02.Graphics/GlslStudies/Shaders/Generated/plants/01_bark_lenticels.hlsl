@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/01_bark_lenticels.glsl
-// Source SHA-1: 51a1c5d317c9c040e276251865c60a16347a03de
+// Source SHA-1: 356b07c584b8517071dbbd195d1ddce28963830d
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_plants_bark_lenticels_gl_FragCoord;
 static float2 gs_plants_bark_lenticels_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_bark_lenticels_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_bark_lenticels_gsp_barkColor = float3(0.56, 0.337, 0.245);
+
+static float3 gs_plants_bark_lenticels_gsp_barkShadeColor = float3(0.27, 0.135, 0.1);
+
+static float3 gs_plants_bark_lenticels_gsp_corkColor = float3(0.76, 0.57, 0.4);
+
+static float gs_plants_bark_lenticels_gsp_lenticelRows = 5.7;
+
+static float gs_plants_bark_lenticels_gsp_lenticelLength = 0.62;
+
+static float gs_plants_bark_lenticels_gsp_lenticelOpening = 0.086;
+
+static float3 gs_plants_bark_lenticels_gsp_backgroundColor = float3(0.63, 0.68, 0.59);
 
 static const float gs_plants_bark_lenticels_PI = 3.14159265;
 
@@ -134,10 +149,10 @@ float4 gs_plants_bark_lenticels_periderm(float2 uv)
     float stripes = gs_plants_bark_lenticels_fbm(uv * float2(8.0, 45.0));
     float fibers = gs_plants_bark_lenticels_fbm(uv * float2(35.0, 112.0));
     float axial = gs_plants_bark_lenticels_fbm(uv * float2(14.0, 2.7));
-    float3 skin = lerp(float3(0.27, 0.135, 0.10), float3(0.56, 0.337, 0.245), 0.60 * stripes + 0.40 * axial);
+    float3 skin = lerp(gs_plants_bark_lenticels_gsp_barkShadeColor, gs_plants_bark_lenticels_gsp_barkColor, 0.60 * stripes + 0.40 * axial);
     skin += float3(0.11, 0.086, 0.068) * smoothstep(0.47, 0.71, fibers);
     float height = 0.0017 * stripes + 0.0007 * fibers;
-    float2 field = uv * float2(2.6, 5.7);
+    float2 field = uv * float2(2.6, gs_plants_bark_lenticels_gsp_lenticelRows);
     float2 cell = floor(field);
     for (int y = -1; y <= 1; y++)
     {
@@ -146,11 +161,11 @@ float4 gs_plants_bark_lenticels_periderm(float2 uv)
             float2 id = cell + float2(x, y);
             float seed = gs_plants_bark_lenticels_hash(id + 9.3);
             float2 q = field - id - 0.20 - 0.60 * float2(gs_plants_bark_lenticels_hash(id + 3.0), gs_plants_bark_lenticels_hash(id + 8.0));
-            float width = 0.11 + 0.62 * pow(seed, 1.7);
+            float width = 0.11 + gs_plants_bark_lenticels_gsp_lenticelLength * pow(seed, 1.7);
             q.y += 0.047 * sin(6.0 * q.x + seed * 15.0) + 0.039 * q.x + 0.025 * (gs_plants_bark_lenticels_noise2(uv * 97.0) - 0.5);
             float s = q.x / width;
             float taper = pow(max(0.0, 1.0 - s * s), 0.72);
-            float aperture = (0.029 + 0.086 * seed) * taper;
+            float aperture = (0.029 + gs_plants_bark_lenticels_gsp_lenticelOpening * seed) * taper;
             float exposed = (abs(q.y) - aperture) / 5.7;
             float ends = max(abs(s) - 1.0, 0.0) * 0.10;
             float boundary = max(exposed, ends - 0.028);
@@ -158,7 +173,7 @@ float4 gs_plants_bark_lenticels_periderm(float2 uv)
             float lip = gs_plants_bark_lenticels_gauss((abs(q.y) - aperture - 0.033) / 0.035) * smoothstep(0.0, 0.30, taper);
             float lower = 1.0 - smoothstep(-0.013, 0.011, q.y);
             float debris = gs_plants_bark_lenticels_fbm(float2(q.x * 96.0, q.y * 38.0) + seed);
-            float3 cork = lerp(float3(0.31, 0.211, 0.156), float3(0.76, 0.57, 0.40), smoothstep(0.25, 0.75, debris));
+            float3 cork = lerp(float3(0.31, 0.211, 0.156), gs_plants_bark_lenticels_gsp_corkColor, smoothstep(0.25, 0.75, debris));
             skin = lerp(skin, cork, mouth);
             skin = lerp(skin, float3(0.77, 0.57, 0.40), lip * (0.39 + 0.31 * lower));
             height += 0.0025 * lip - 0.0019 * mouth + 0.001 * (debris - 0.5) * mouth;
@@ -182,7 +197,7 @@ void gs_plants_bark_lenticels_main()
     float3 normal = normalize(float3(sx - slope.x, z * 0.21 - slope.y, z));
     float3 skin = gs_plants_bark_lenticels_lit(bark.rgb, normal, 0.11, 23.0);
     skin += 0.072 * gs_plants_bark_lenticels_gauss((sx + 0.40) / 0.20) * gs_plants_bark_lenticels_fbm(uv * float2(8.0, 74.0));
-    float3 sky = gs_plants_bark_lenticels_backdrop(p, float3(0.135, 0.19, 0.19), float3(0.63, 0.68, 0.59), 13.0);
+    float3 sky = gs_plants_bark_lenticels_backdrop(p, float3(0.135, 0.19, 0.19), gs_plants_bark_lenticels_gsp_backgroundColor, 13.0);
     float coverage = gs_plants_bark_lenticels_cover(abs(p.x - axis) - radius);
     gs_plants_bark_lenticels_fragColor = float4(lerp(sky, skin, coverage), 1.0);
 }

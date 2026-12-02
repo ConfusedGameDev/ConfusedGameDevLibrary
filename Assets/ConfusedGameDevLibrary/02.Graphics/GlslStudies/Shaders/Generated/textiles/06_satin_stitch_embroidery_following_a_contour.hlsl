@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/06_satin_stitch_embroidery_following_a_contour.glsl
-// Source SHA-1: 44b0bc21f54dad794d65609abbc8494af22d78b8
+// Source SHA-1: 81ae9577cbae7a74028c297aaf336c0c5acc6e34
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_textiles_satin_stitch_embroidery_following_a_contour_gl_FragCoo
 static float2 gs_textiles_satin_stitch_embroidery_following_a_contour_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_satin_stitch_embroidery_following_a_contour_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_leafOneColor = float3(0.64, 0.24, 0.15);
+
+static float3 gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_leafTwoColor = float3(0.78, 0.42, 0.21);
+
+static float3 gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_leafThreeColor = float3(0.62, 0.31, 0.17);
+
+static float3 gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_sheenColor = float3(0.32, 0.26, 0.17);
+
+static float3 gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_stemColor = float3(0.39, 0.46, 0.28);
+
+static float3 gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_clothColor = float3(0.57, 0.58, 0.48);
+
+static float gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_stitchDensity = 33.0;
+
+static float gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_leafWidth = 0.25;
 
 static const float gs_textiles_satin_stitch_embroidery_following_a_contour_PI = 3.14159265359;
 
@@ -96,12 +113,12 @@ void gs_textiles_satin_stitch_embroidery_following_a_contour_leaf(inout float3 c
     float fp = gs_textiles_satin_stitch_embroidery_following_a_contour_pixel() / size;
     float t = clamp(q.y, 0.0, 1.0);
     float mid = 0.11 * sin(gs_textiles_satin_stitch_embroidery_following_a_contour_PI * t) - 0.065 * t;
-    float width = 0.25 * pow(max(0.0, sin(gs_textiles_satin_stitch_embroidery_following_a_contour_PI * t)), 0.83) * (0.82 + 0.30 * t);
+    float width = gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_leafWidth * pow(max(0.0, sin(gs_textiles_satin_stitch_embroidery_following_a_contour_PI * t)), 0.83) * (0.82 + 0.30 * t);
     float x = q.x - mid;
     float along = q.y - (0.49 - 0.36 * t + 0.19 * sin(gs_textiles_satin_stitch_embroidery_following_a_contour_PI * t)) * x;
-    float index = floor(along * 33.0 + 0.5);
+    float index = floor(along * gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_stitchDensity + 0.5);
     float r = gs_textiles_satin_stitch_embroidery_following_a_contour_hash(float2(index, angle));
-    float off = frac(along * 33.0 + 0.5) - 0.5;
+    float off = frac(along * gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_stitchDensity + 0.5) - 0.5;
     float endD = max(abs(x) - width - (r - 0.5) * 0.006, max(-q.y, q.y - 1.0));
     float arc = sqrt(max(0.0, 1.0 - gs_textiles_satin_stitch_embroidery_following_a_contour_sq(clamp(off / 0.509, -1.0, 1.0))));
     float span = clamp(x / max(0.001, width), -1.0, 1.0);
@@ -111,7 +128,7 @@ void gs_textiles_satin_stitch_embroidery_following_a_contour_leaf(inout float3 c
     float filament = 0.5 + 0.5 * gs_textiles_satin_stitch_embroidery_following_a_contour_band(floss * 1.8 + 0.7 * sin(16.0 * x), gs_textiles_satin_stitch_embroidery_following_a_contour_TAU * 175.0 * fp);
     float reflection = exp(-gs_textiles_satin_stitch_embroidery_following_a_contour_sq((span + 0.30 + 0.13 * sin(8.0 * q.y) + 0.16 * (r - 0.5)) * 2.8));
     float light = 0.50 + 0.34 * arc + 0.18 * top - 0.16 * span;
-    float3 color = silk * light * (0.87 + 0.13 * r + 0.11 * twist) + float3(0.32, 0.26, 0.17) * reflection * (0.18 + 0.55 * arc + 0.32 * filament);
+    float3 color = silk * light * (0.87 + 0.13 * r + 0.11 * twist) + gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_sheenColor * reflection * (0.18 + 0.55 * arc + 0.32 * filament);
     float rim = 1.0 - smoothstep(0.0, 0.019, -endD);
     float eye = exp(-gs_textiles_satin_stitch_embroidery_following_a_contour_sq((endD + 0.002) * 121.0)) * exp(-gs_textiles_satin_stitch_embroidery_following_a_contour_sq(off * 2.7));
     color *= 1.0 - 0.29 * rim - 0.17 * eye;
@@ -124,13 +141,13 @@ void gs_textiles_satin_stitch_embroidery_following_a_contour_main()
 {
     float2 p = mul(gs_textiles_satin_stitch_embroidery_following_a_contour_field(), gs_textiles_satin_stitch_embroidery_following_a_contour_turn(-0.28));
     float cloth = gs_textiles_satin_stitch_embroidery_following_a_contour_weave((p + 0.005 * sin(13.0 * p.yx)) * 68.0, gs_textiles_satin_stitch_embroidery_following_a_contour_pixel() * 68.0);
-    float3 c = float3(0.57, 0.58, 0.48) * cloth * (0.87 + 0.13 * gs_textiles_satin_stitch_embroidery_following_a_contour_noise(p * 5.0));
+    float3 c = gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_clothColor * cloth * (0.87 + 0.13 * gs_textiles_satin_stitch_embroidery_following_a_contour_noise(p * 5.0));
     float stemX = 0.07 + 0.22 * p.y - 0.18 * p.y * p.y;
     float stem = max(abs(p.x - stemX) - 0.011, max(-0.98 - p.y, p.y - 0.74));
-    c = lerp(c, float3(0.39, 0.46, 0.28) * (0.78 + 0.17 * gs_textiles_satin_stitch_embroidery_following_a_contour_band(p.y * 260.0 + (p.x - stemX) * 170.0, gs_textiles_satin_stitch_embroidery_following_a_contour_pixel() * 305.0)), gs_textiles_satin_stitch_embroidery_following_a_contour_aa(stem, gs_textiles_satin_stitch_embroidery_following_a_contour_pixel()));
-    gs_textiles_satin_stitch_embroidery_following_a_contour_leaf(c, p, float2(-0.035, -0.48), -0.89, 0.88, float3(0.64, 0.24, 0.15));
-    gs_textiles_satin_stitch_embroidery_following_a_contour_leaf(c, p, float2(0.058, -0.055), 0.94, 1.01, float3(0.78, 0.42, 0.21));
-    gs_textiles_satin_stitch_embroidery_following_a_contour_leaf(c, p, float2(0.112, 0.29), -0.53, 0.74, float3(0.62, 0.31, 0.17));
+    c = lerp(c, gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_stemColor * (0.78 + 0.17 * gs_textiles_satin_stitch_embroidery_following_a_contour_band(p.y * 260.0 + (p.x - stemX) * 170.0, gs_textiles_satin_stitch_embroidery_following_a_contour_pixel() * 305.0)), gs_textiles_satin_stitch_embroidery_following_a_contour_aa(stem, gs_textiles_satin_stitch_embroidery_following_a_contour_pixel()));
+    gs_textiles_satin_stitch_embroidery_following_a_contour_leaf(c, p, float2(-0.035, -0.48), -0.89, 0.88, gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_leafOneColor);
+    gs_textiles_satin_stitch_embroidery_following_a_contour_leaf(c, p, float2(0.058, -0.055), 0.94, 1.01, gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_leafTwoColor);
+    gs_textiles_satin_stitch_embroidery_following_a_contour_leaf(c, p, float2(0.112, 0.29), -0.53, 0.74, gs_textiles_satin_stitch_embroidery_following_a_contour_gsp_leafThreeColor);
     gs_textiles_satin_stitch_embroidery_following_a_contour_fragColor = float4(c, 1.0);
 }
 

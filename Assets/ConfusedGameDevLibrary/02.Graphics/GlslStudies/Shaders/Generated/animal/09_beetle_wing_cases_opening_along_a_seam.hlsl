@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/09_beetle_wing_cases_opening_along_a_seam.glsl
-// Source SHA-1: bf76e8d66a8c9b95ef07102cd8963a72c3e626da
+// Source SHA-1: 377cb1f76f5f4f5e373832f715f4cda5bc3415aa
 // </auto-generated>
 //
 // Beetle wing cases opening along a seam
@@ -22,6 +22,23 @@ static float gs_animal_beetle_wing_cases_opening_along_a_seam_uOpen;   // upstre
 static float gs_animal_beetle_wing_cases_opening_along_a_seam_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_animal_beetle_wing_cases_opening_along_a_seam_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_wingCaseColor = float3(0.73, 0.214, 0.068);
+
+static float3 gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_spotColor = float3(0.047, 0.043, 0.037);
+
+static float gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_spotEdgeRoughness = 0.034;
+
+static float3 gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_abdomenColor = float3(0.26, 0.148, 0.071);
+
+static float3 gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_thoraxMarkingColor = float3(0.85, 0.81, 0.64);
+
+static float3 gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_hindWingColor = float3(0.5, 0.484, 0.309);
+
+static float3 gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_wingVeinColor = float3(0.22, 0.183, 0.105);
+
+static float3 gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_leafColor = float3(0.36, 0.432, 0.195);
 
 static const float gs_animal_beetle_wing_cases_opening_along_a_seam_PI = 3.14159265359;
 static const float gs_animal_beetle_wing_cases_opening_along_a_seam_TAU = 6.28318530718;
@@ -237,7 +254,7 @@ float3 gs_animal_beetle_wing_cases_opening_along_a_seam_colorHit(float3 p, float
         float branch = abs(frac((f.y - 0.54 * abs(f.x)) / 0.55 + 0.5) - 0.5);
         float ribs = gs_animal_beetle_wing_cases_opening_along_a_seam_gauss(f.x / 0.019) + 0.54 * gs_animal_beetle_wing_cases_opening_along_a_seam_gauss(branch / 0.023);
         float fibers = gs_animal_beetle_wing_cases_opening_along_a_seam_noise2(float2(f.x * 90.0, (f.y - 0.56 * abs(f.x)) * 150.0));
-        float3 leafColor = lerp(float3(0.175, 0.273, 0.114), float3(0.36, 0.432, 0.195), gs_animal_beetle_wing_cases_opening_along_a_seam_grain(f * 4.0));
+        float3 leafColor = lerp(float3(0.175, 0.273, 0.114), gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_leafColor, gs_animal_beetle_wing_cases_opening_along_a_seam_grain(f * 4.0));
         return gs_animal_beetle_wing_cases_opening_along_a_seam_softLight(leafColor * (0.96 + 0.09 * fibers) + float3(0.061, 0.052, 0.024) * ribs, n, v, l, 0.036, 28.0, sh);
     }
     float speck = gs_animal_beetle_wing_cases_opening_along_a_seam_grain(p.xy * 102.0);
@@ -246,7 +263,7 @@ float3 gs_animal_beetle_wing_cases_opening_along_a_seam_colorHit(float3 p, float
     if (id < 1.5)
     {
         float ring = frac((p.y + 0.9) * 9.0 + 0.17 * gs_animal_beetle_wing_cases_opening_along_a_seam_sq(p.x / 0.37));
-        c = lerp(float3(0.102, 0.071, 0.046), float3(0.26, 0.148, 0.071), 0.34 + 0.24 * speck + 0.26 * smoothstep(0.04, 0.26, ring));
+        c = lerp(float3(0.102, 0.071, 0.046), gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_abdomenColor, 0.34 + 0.24 * speck + 0.26 * smoothstep(0.04, 0.26, ring));
         c *= 0.69 + 0.31 * smoothstep(0.02, 0.16, ring);
     }
     else
@@ -257,8 +274,8 @@ float3 gs_animal_beetle_wing_cases_opening_along_a_seam_colorHit(float3 p, float
             float2 s = e.xy;
             float marks = min(gs_animal_beetle_wing_cases_opening_along_a_seam_spot(s, float2(0.245, 0.006), float2(0.093, 0.11)), gs_animal_beetle_wing_cases_opening_along_a_seam_spot(s, float2(0.23, -0.49), float2(0.092, 0.10)));
             marks = min(marks, min(gs_animal_beetle_wing_cases_opening_along_a_seam_spot(s, float2(0.42, -0.232), float2(0.073, 0.097)), gs_animal_beetle_wing_cases_opening_along_a_seam_spot(s, float2(0, 0.252), float2(0.068, 0.08))));
-            marks += 0.034 * sin(44.0 * s.y + 53.0 * s.x) + 0.018 * sin(81.0 * s.x);
-            c = lerp(float3(0.73, 0.214, 0.068), float3(0.047, 0.043, 0.037), 1.0 - smoothstep(0.95, 1.04, marks));
+            marks += gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_spotEdgeRoughness * sin(44.0 * s.y + 53.0 * s.x) + 0.018 * sin(81.0 * s.x);
+            c = lerp(gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_wingCaseColor, gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_spotColor, 1.0 - smoothstep(0.95, 1.04, marks));
             float finePits = pow(gs_animal_beetle_wing_cases_opening_along_a_seam_noise2(s * 164.0), 6.0);
             c *= 1.0 - 0.20 * finePits;
             c *= 0.85 + 0.19 * speck + 0.07 * smoothstep(-0.65, 0.10, s.y);
@@ -275,7 +292,7 @@ float3 gs_animal_beetle_wing_cases_opening_along_a_seam_colorHit(float3 p, float
                 float fan = atan2(w.x + 0.045, max(0.025, t));
                 float vein = pow(0.5 + 0.5 * cos(39.0 * fan + 5.0 * t * t), 28.0);
                 float crossbar = gs_animal_beetle_wing_cases_opening_along_a_seam_gauss((t - 0.63 - 0.28 * w.x) / 0.009) + gs_animal_beetle_wing_cases_opening_along_a_seam_gauss((t - 0.84 + 0.47 * w.x) / 0.007);
-                c = lerp(float3(0.50, 0.484, 0.309), float3(0.22, 0.183, 0.105), gs_animal_beetle_wing_cases_opening_along_a_seam_sat(0.82 * vein + 0.60 * crossbar));
+                c = lerp(gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_hindWingColor, gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_wingVeinColor, gs_animal_beetle_wing_cases_opening_along_a_seam_sat(0.82 * vein + 0.60 * crossbar));
                 c += 0.07 * float3(0.6, 0.8, 1.0) * (0.5 + 0.5 * cos(6.0 * t + 20.0 * w.x));
                 gloss = 0.22;
             }
@@ -285,7 +302,7 @@ float3 gs_animal_beetle_wing_cases_opening_along_a_seam_colorHit(float3 p, float
                 {
                     float side = abs(p.x);
                     float ivory = smoothstep(0.194, 0.245, side + 0.25 * (p.y - 0.39) + 0.013 * sin(p.y * 24.0)) * smoothstep(0.315, 0.42, p.y);
-                    c = lerp(float3(0.068, 0.067, 0.054), float3(0.85, 0.81, 0.64), ivory);
+                    c = lerp(float3(0.068, 0.067, 0.054), gs_animal_beetle_wing_cases_opening_along_a_seam_gsp_thoraxMarkingColor, ivory);
                     c *= 0.90 + 0.13 * speck;
                     gloss = 0.23;
                 }

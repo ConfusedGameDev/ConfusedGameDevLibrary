@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/08_greasy_fingerprint_ridges.glsl
-// Source SHA-1: e74138632286075f7f450c462b24eb4aac357dcf
+// Source SHA-1: 870ce6f2b1abdb58c591ad9c0418871189c98aea
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-wear-lib-08-greasy-fingerprint-ridges
@@ -19,6 +19,23 @@ static float4 gs_wear_greasy_fingerprint_ridges_gl_FragCoord;
 static float2 gs_wear_greasy_fingerprint_ridges_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_wear_greasy_fingerprint_ridges_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_greasy_fingerprint_ridges_gsp_glassColor = float3(0.039, 0.071, 0.099);
+
+static float3 gs_wear_greasy_fingerprint_ridges_gsp_oilColor = float3(0.35, 0.43, 0.46);
+
+static float3 gs_wear_greasy_fingerprint_ridges_gsp_oilHighlightColor = float3(0.8, 0.73, 0.55);
+
+static float gs_wear_greasy_fingerprint_ridges_gsp_ridgeWidth = -0.24;
+
+static float gs_wear_greasy_fingerprint_ridges_gsp_oilCoverageThreshold = 0.12;
+
+static float gs_wear_greasy_fingerprint_ridges_gsp_poreBreaks = 0.82;
+
+static float gs_wear_greasy_fingerprint_ridges_gsp_smearAmount = 0.08;
+
+static float gs_wear_greasy_fingerprint_ridges_gsp_secondPrintStrength = 0.43;
 
 float gs_wear_greasy_fingerprint_ridges_hash(float2 p)
 {
@@ -64,7 +81,7 @@ float3 gs_wear_greasy_fingerprint_ridges_glass(float2 p)
 {
     float2 q = mul(p, gs_wear_greasy_fingerprint_ridges_rotate(-0.34));
     float softbox = gs_wear_greasy_fingerprint_ridges_gauss((q.x + 0.40) / 0.38) + 0.38 * gs_wear_greasy_fingerprint_ridges_gauss((q.x - 0.68) / 0.12);
-    return float3(0.039, 0.071, 0.099) + float3(0.072, 0.094, 0.116) * softbox + 0.012 * (gs_wear_greasy_fingerprint_ridges_noise(p * 310.0) - 0.5);
+    return gs_wear_greasy_fingerprint_ridges_gsp_glassColor + float3(0.072, 0.094, 0.116) * softbox + 0.012 * (gs_wear_greasy_fingerprint_ridges_noise(p * 310.0) - 0.5);
 }
 
 float gs_wear_greasy_fingerprint_ridges_dislocation(float2 q, float2 start, float2 stop)
@@ -89,21 +106,21 @@ float3 gs_wear_greasy_fingerprint_ridges_printOn(float3 col, float2 q, float exp
     phase += gs_wear_greasy_fingerprint_ridges_dislocation(q, float2(0.34, -0.18), float2(0.41, -0.33));
     phase += gs_wear_greasy_fingerprint_ridges_dislocation(q, float2(-0.02, 0.51), float2(0.16, 0.57));
     float aa = clamp(117.0 * fwidth(field), 0.0, 3.2);
-    float ridge = lerp(smoothstep(-0.24 - 0.15 * aa, 0.52 + 0.10 * aa, cos(phase)), 0.45, smoothstep(1.9, 3.2, aa));
+    float ridge = lerp(smoothstep(gs_wear_greasy_fingerprint_ridges_gsp_ridgeWidth - 0.15 * aa, 0.52 + 0.10 * aa, cos(phase)), 0.45, smoothstep(1.9, 3.2, aa));
     float pores = gs_wear_greasy_fingerprint_ridges_noise(float2(q.x * 125.0 + 2.4 * sin(17.0 * q.y), q.y * 139.0));
     float breaks = smoothstep(0.68, 0.83, pores);
-    float transfer = smoothstep(0.12, 0.65, gs_wear_greasy_fingerprint_ridges_fbm(q * 13.0) + 0.12 * gs_wear_greasy_fingerprint_ridges_noise(q * 83.0));
-    float oil = pressure * transfer * ridge * (1.0 - 0.82 * breaks);
-    float drag = pressure * 0.080 * smoothstep(0.31, 0.67, gs_wear_greasy_fingerprint_ridges_noise(float2(q.x * 47.0, q.y * 4.0)));
+    float transfer = smoothstep(gs_wear_greasy_fingerprint_ridges_gsp_oilCoverageThreshold, 0.65, gs_wear_greasy_fingerprint_ridges_fbm(q * 13.0) + 0.12 * gs_wear_greasy_fingerprint_ridges_noise(q * 83.0));
+    float oil = pressure * transfer * ridge * (1.0 - gs_wear_greasy_fingerprint_ridges_gsp_poreBreaks * breaks);
+    float drag = pressure * gs_wear_greasy_fingerprint_ridges_gsp_smearAmount * smoothstep(0.31, 0.67, gs_wear_greasy_fingerprint_ridges_noise(float2(q.x * 47.0, q.y * 4.0)));
     float lamp = gs_wear_greasy_fingerprint_ridges_gauss((q.x - 0.42 * q.y + 0.20) / 0.54);
-    float3 reflectance = lerp(float3(0.35, 0.43, 0.46), float3(0.80, 0.73, 0.55), lamp);
+    float3 reflectance = lerp(gs_wear_greasy_fingerprint_ridges_gsp_oilColor, gs_wear_greasy_fingerprint_ridges_gsp_oilHighlightColor, lamp);
     return lerp(col, reflectance, exposure * (oil * (0.72 + 0.20 * lamp) + drag));
 }
 
 float3 gs_wear_greasy_fingerprint_ridges_study(float2 p)
 {
     float3 col = gs_wear_greasy_fingerprint_ridges_glass(p);
-    col = gs_wear_greasy_fingerprint_ridges_printOn(col, mul(p - float2(1.02, 0.80), gs_wear_greasy_fingerprint_ridges_rotate(0.38)) * 1.86, 0.43);
+    col = gs_wear_greasy_fingerprint_ridges_printOn(col, mul(p - float2(1.02, 0.80), gs_wear_greasy_fingerprint_ridges_rotate(0.38)) * 1.86, gs_wear_greasy_fingerprint_ridges_gsp_secondPrintStrength);
     return gs_wear_greasy_fingerprint_ridges_printOn(col, mul(p - float2(-0.16, 0.03), gs_wear_greasy_fingerprint_ridges_rotate(-0.34)) * 1.23, 1.0);
 }
 

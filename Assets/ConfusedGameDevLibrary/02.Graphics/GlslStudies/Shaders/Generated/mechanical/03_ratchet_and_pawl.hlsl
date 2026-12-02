@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   mechanical/lib/03_ratchet_and_pawl.glsl
-// Source SHA-1: 7a7217ae63bec7e1cee5f5f3cc64642011f9324b
+// Source SHA-1: 71d9f0a7b46d183d3318d72159990fae8b30fe4e
 // </auto-generated>
 //
 // Filmic curve by Krzysztof Narkowicz. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_mechanical_ratchet_and_pawl_gl_FragCoord;
 static float2 gs_mechanical_ratchet_and_pawl_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_mechanical_ratchet_and_pawl_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_mechanical_ratchet_and_pawl_gsp_wheelColor = float3(0.76, 0.365, 0.116);
+
+static float gs_mechanical_ratchet_and_pawl_gsp_wheelRoughness = 0.24;
+
+static float3 gs_mechanical_ratchet_and_pawl_gsp_plateColor = float3(0.044, 0.146, 0.14);
+
+static float3 gs_mechanical_ratchet_and_pawl_gsp_pawlColor = float3(0.56, 0.61, 0.65);
+
+static float3 gs_mechanical_ratchet_and_pawl_gsp_hubColor = float3(0.09, 0.119, 0.139);
+
+static float gs_mechanical_ratchet_and_pawl_gsp_toothHeight = 1.084;
+
+static float gs_mechanical_ratchet_and_pawl_gsp_windowSize = 0.173;
 
 static const float gs_mechanical_ratchet_and_pawl_PI = 3.14159265;
 static const float gs_mechanical_ratchet_and_pawl_TAU = 6.28318531;
@@ -132,7 +147,7 @@ float2 gs_mechanical_ratchet_and_pawl_scene(float3 p)
     float t = frac((a - 0.774) * teeth / gs_mechanical_ratchet_and_pawl_TAU);
     float2 folded = r * float2(cos(t * gs_mechanical_ratchet_and_pawl_TAU / teeth), sin(t * gs_mechanical_ratchet_and_pawl_TAU / teeth));
     float2 root = float2(0.91, 0);
-    float2 peak = 1.084 * float2(cos(0.84 * gs_mechanical_ratchet_and_pawl_TAU / teeth), sin(0.84 * gs_mechanical_ratchet_and_pawl_TAU / teeth));
+    float2 peak = gs_mechanical_ratchet_and_pawl_gsp_toothHeight * float2(cos(0.84 * gs_mechanical_ratchet_and_pawl_TAU / teeth), sin(0.84 * gs_mechanical_ratchet_and_pawl_TAU / teeth));
     float2 nextRoot = mul(root, gs_mechanical_ratchet_and_pawl_turn(gs_mechanical_ratchet_and_pawl_TAU / teeth));
     float edge = min(gs_mechanical_ratchet_and_pawl_segment(folded, root, peak), gs_mechanical_ratchet_and_pawl_segment(folded, peak, nextRoot));
     edge = min(edge, gs_mechanical_ratchet_and_pawl_segment(folded, mul(peak, gs_mechanical_ratchet_and_pawl_turn(-gs_mechanical_ratchet_and_pawl_TAU / teeth)), root));
@@ -141,7 +156,7 @@ float2 gs_mechanical_ratchet_and_pawl_scene(float3 p)
     float inside = v.x * offset.y - v.y * offset.x;
     float rim = inside > 0.0 ? -edge : edge;
     float2 sector = gs_mechanical_ratchet_and_pawl_foldSector(mul(q, gs_mechanical_ratchet_and_pawl_turn(0.14)), 5.0);
-    rim = max(rim, 0.173 - length(sector - float2(0.604, 0)));
+    rim = max(rim, gs_mechanical_ratchet_and_pawl_gsp_windowSize - length(sector - float2(0.604, 0)));
     float wheel = gs_mechanical_ratchet_and_pawl_extrude(rim + 0.012, abs(p.z - 0.326) - 0.132) - 0.012;
     float faceRelief = gs_mechanical_ratchet_and_pawl_extrude(r - 0.766, 0.438 - p.z) - 0.004;
     wheel = max(wheel, -faceRelief);
@@ -304,17 +319,17 @@ float3 gs_mechanical_ratchet_and_pawl_render(float2 samplePos)
         float tooth = frac(52.9829189 * frac(dot(samplePos, float2(0.06711056, 0.00583715))));
         return gs_mechanical_ratchet_and_pawl_exposure(gs_mechanical_ratchet_and_pawl_FLOOR_TINT * (0.44 + 0.61 * falloff) * (0.29 + 0.71 * shadow) * ao * (0.985 + 0.030 * tooth));
     }
-    float3 tint = float3(0.56, 0.61, 0.65);
+    float3 tint = gs_mechanical_ratchet_and_pawl_gsp_pawlColor;
     float rough = 0.20;
     float metal = 0.94;
     if (hit.y == gs_mechanical_ratchet_and_pawl_BRASS)
     {
-        tint = float3(0.76, 0.365, 0.116);
-        rough = 0.24;
+        tint = gs_mechanical_ratchet_and_pawl_gsp_wheelColor;
+        rough = gs_mechanical_ratchet_and_pawl_gsp_wheelRoughness;
     }
     if (hit.y == gs_mechanical_ratchet_and_pawl_OXIDE)
     {
-        tint = float3(0.090, 0.119, 0.139);
+        tint = gs_mechanical_ratchet_and_pawl_gsp_hubColor;
         rough = 0.32;
     }
     if (hit.y == gs_mechanical_ratchet_and_pawl_ALLOY)
@@ -330,7 +345,7 @@ float3 gs_mechanical_ratchet_and_pawl_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_ratchet_and_pawl_ENAMEL)
     {
-        tint = float3(0.044, 0.146, 0.14);
+        tint = gs_mechanical_ratchet_and_pawl_gsp_plateColor;
         rough = 0.40;
         metal = 0.2;
     }

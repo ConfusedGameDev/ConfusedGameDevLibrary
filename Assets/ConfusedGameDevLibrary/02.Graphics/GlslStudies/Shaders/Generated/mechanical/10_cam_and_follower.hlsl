@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   mechanical/lib/10_cam_and_follower.glsl
-// Source SHA-1: aa92cdf46be3c714ac6a1d03a864f50057a77af5
+// Source SHA-1: 002b7aeee0a4af1b758cb17fed122a0c50218104
 // </auto-generated>
 //
 // Filmic curve by Krzysztof Narkowicz. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_mechanical_cam_and_follower_gl_FragCoord;
 static float2 gs_mechanical_cam_and_follower_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_mechanical_cam_and_follower_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_mechanical_cam_and_follower_gsp_camColor = float3(0.56, 0.61, 0.65);
+
+static float gs_mechanical_cam_and_follower_gsp_camRoughness = 0.2;
+
+static float3 gs_mechanical_cam_and_follower_gsp_polishedColor = float3(0.69, 0.73, 0.76);
+
+static float3 gs_mechanical_cam_and_follower_gsp_baseColor = float3(0.044, 0.146, 0.14);
+
+static float gs_mechanical_cam_and_follower_gsp_baseRoughness = 0.4;
+
+static float3 gs_mechanical_cam_and_follower_gsp_hubColor = float3(0.09, 0.119, 0.139);
+
+static float gs_mechanical_cam_and_follower_gsp_holeSize = 0.112;
+
+static float gs_mechanical_cam_and_follower_gsp_springPitch = 0.068;
 
 static const float gs_mechanical_cam_and_follower_PI = 3.14159265;
 static const float gs_mechanical_cam_and_follower_TAU = 6.28318531;
@@ -145,7 +162,7 @@ float2 gs_mechanical_cam_and_follower_scene(float3 p)
     float profile = gs_mechanical_cam_and_follower_camOutline(p.xy);
     float cam = gs_mechanical_cam_and_follower_extrude(profile + 0.015, abs(p.z - 0.406) - 0.128) - 0.015;
     float2 sector = gs_mechanical_cam_and_follower_foldSector(mul(q, gs_mechanical_cam_and_follower_turn(0.21)), 3.0);
-    float holes = length(sector - float2(0.482, 0.0)) - 0.112;
+    float holes = length(sector - float2(0.482, 0.0)) - gs_mechanical_cam_and_follower_gsp_holeSize;
     cam = max(cam, -holes);
     float track = max(abs(p.z - 0.406) - 0.121, abs(profile + 0.020) - 0.022);
     float relief = max(profile + 0.103, 0.511 - p.z);
@@ -166,7 +183,7 @@ float2 gs_mechanical_cam_and_follower_scene(float3 p)
     float collar = gs_mechanical_cam_and_follower_roundDisk(float3(lateral, p.y - 0.953), 0.148, 0.036, 0.009);
     part = gs_mechanical_cam_and_follower_unite(part, float2(collar, gs_mechanical_cam_and_follower_OXIDE));
     float angle = gs_mechanical_cam_and_follower_azimuth(lateral);
-    float pitch = 0.068;
+    float pitch = gs_mechanical_cam_and_follower_gsp_springPitch;
     float helix = length(float2(length(lateral) - 0.102, glsl_mod(p.y - 0.980 - angle * pitch / gs_mechanical_cam_and_follower_TAU + 0.5 * pitch, pitch) - 0.5 * pitch)) - 0.014;
     part = gs_mechanical_cam_and_follower_unite(part, float2(max(helix, abs(p.y - 1.12) - 0.150), gs_mechanical_cam_and_follower_STEEL));
     float guide = gs_mechanical_cam_and_follower_roundDisk(float3(lateral, p.y - 1.41), 0.20, 0.147, 0.019);
@@ -319,8 +336,8 @@ float3 gs_mechanical_cam_and_follower_render(float2 samplePos)
         float tooth = frac(52.9829189 * frac(dot(samplePos, float2(0.06711056, 0.00583715))));
         return gs_mechanical_cam_and_follower_exposure(gs_mechanical_cam_and_follower_FLOOR_TINT * (0.44 + 0.61 * falloff) * (0.29 + 0.71 * shadow) * ao * (0.985 + 0.030 * tooth));
     }
-    float3 tint = float3(0.56, 0.61, 0.65);
-    float rough = 0.20;
+    float3 tint = gs_mechanical_cam_and_follower_gsp_camColor;
+    float rough = gs_mechanical_cam_and_follower_gsp_camRoughness;
     float metal = 0.94;
     if (hit.y == gs_mechanical_cam_and_follower_BRASS)
     {
@@ -329,7 +346,7 @@ float3 gs_mechanical_cam_and_follower_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_cam_and_follower_OXIDE)
     {
-        tint = float3(0.090, 0.119, 0.139);
+        tint = gs_mechanical_cam_and_follower_gsp_hubColor;
         rough = 0.32;
     }
     if (hit.y == gs_mechanical_cam_and_follower_ALLOY)
@@ -345,8 +362,8 @@ float3 gs_mechanical_cam_and_follower_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_cam_and_follower_ENAMEL)
     {
-        tint = float3(0.044, 0.146, 0.14);
-        rough = 0.40;
+        tint = gs_mechanical_cam_and_follower_gsp_baseColor;
+        rough = gs_mechanical_cam_and_follower_gsp_baseRoughness;
         metal = 0.2;
     }
     if (hit.y == gs_mechanical_cam_and_follower_GROUND)
@@ -356,7 +373,7 @@ float3 gs_mechanical_cam_and_follower_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_cam_and_follower_POLISHED)
     {
-        tint = float3(0.69, 0.73, 0.76);
+        tint = gs_mechanical_cam_and_follower_gsp_polishedColor;
         rough = 0.065;
     }
     float lay = gs_mechanical_cam_and_follower_toolPhase(p, hit.y);

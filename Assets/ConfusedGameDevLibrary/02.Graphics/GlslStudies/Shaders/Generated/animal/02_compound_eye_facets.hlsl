@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/02_compound_eye_facets.glsl
-// Source SHA-1: 98087a23f912546a96716e60d12639dffd7f0e47
+// Source SHA-1: e8b939488e960a4efc4c0402257096fd09bf3cf4
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -19,6 +19,23 @@ static float4 gs_animal_compound_eye_facets_gl_FragCoord;
 static float2 gs_animal_compound_eye_facets_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_animal_compound_eye_facets_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_compound_eye_facets_gsp_facetColor = float3(0.73, 0.225, 0.12);
+
+static float3 gs_animal_compound_eye_facets_gsp_facetShadeColor = float3(0.285, 0.061, 0.047);
+
+static float gs_animal_compound_eye_facets_gsp_facetDensity = 24.0;
+
+static float gs_animal_compound_eye_facets_gsp_seamBrightness = 0.6;
+
+static float3 gs_animal_compound_eye_facets_gsp_headColor = float3(0.48, 0.47, 0.32);
+
+static float3 gs_animal_compound_eye_facets_gsp_antennaColor = float3(0.49, 0.32, 0.176);
+
+static float3 gs_animal_compound_eye_facets_gsp_bristleColor = float3(0.115, 0.084, 0.06);
+
+static float3 gs_animal_compound_eye_facets_gsp_backgroundColor = float3(0.47, 0.46, 0.345);
 
 float gs_animal_compound_eye_facets_pixel()
 {
@@ -81,13 +98,13 @@ float3 gs_animal_compound_eye_facets_bristle(float3 col, float2 p, float2 base, 
     float2 ray = tip - base;
     float t = gs_animal_compound_eye_facets_sat(dot(p - base, ray) / dot(ray, ray));
     float2 bend = base + t * ray + 0.012 * sin(3.1416 * t) * normalize(float2(-ray.y, ray.x));
-    return lerp(col, float3(0.115, 0.084, 0.060), gs_animal_compound_eye_facets_cover(length(p - bend) - width * (1.0 - 0.90 * t)));
+    return lerp(col, gs_animal_compound_eye_facets_gsp_bristleColor, gs_animal_compound_eye_facets_cover(length(p - bend) - width * (1.0 - 0.90 * t)));
 }
 
 void gs_animal_compound_eye_facets_main()
 {
     float2 p = gs_animal_compound_eye_facets_screen();
-    float3 bg = lerp(float3(0.20, 0.227, 0.187), float3(0.47, 0.46, 0.345), 0.38 + 0.46 * gs_animal_compound_eye_facets_fbm(p * 2.2));
+    float3 bg = lerp(float3(0.20, 0.227, 0.187), gs_animal_compound_eye_facets_gsp_backgroundColor, 0.38 + 0.46 * gs_animal_compound_eye_facets_fbm(p * 2.2));
     float2 cheek = p - float2(0.19, -0.08);
     cheek.x += 0.11 * cheek.y * cheek.y;
     float2 head = mul(cheek, gs_animal_compound_eye_facets_turn(-0.20)) / float2(0.855, 0.91);
@@ -95,7 +112,7 @@ void gs_animal_compound_eye_facets_main()
     float hz = sqrt(max(0.0001, 1.0 - hr));
     float3 hn = normalize(float3(head, hz));
     float fuzz = gs_animal_compound_eye_facets_fbm(p * float2(113.0, 51.0));
-    float3 chitin = lerp(float3(0.18, 0.185, 0.126), float3(0.48, 0.47, 0.32), fuzz);
+    float3 chitin = lerp(float3(0.18, 0.185, 0.126), gs_animal_compound_eye_facets_gsp_headColor, fuzz);
     chitin *= 0.49 + 0.58 * max(dot(hn, normalize(float3(-0.43, 0.65, 0.62))), 0.0);
     float scute = abs(head.x - 0.79 + 0.21 * head.y + 0.10 * sin(4.0 * head.y));
     chitin *= 1.0 - 0.32 * exp(-43.0 * scute);
@@ -103,7 +120,7 @@ void gs_animal_compound_eye_facets_main()
     float2 antenna = mul(p - float2(0.762, 0.38), gs_animal_compound_eye_facets_turn(-0.46)) / float2(0.097, 0.161);
     float ar = dot(antenna, antenna);
     float3 an = normalize(float3(antenna, sqrt(max(0.001, 1.0 - ar))));
-    float3 auburn = float3(0.49, 0.32, 0.176) * (0.48 + 0.52 * max(dot(an, normalize(float3(-0.52, 0.62, 0.58))), 0.0));
+    float3 auburn = gs_animal_compound_eye_facets_gsp_antennaColor * (0.48 + 0.52 * max(dot(an, normalize(float3(-0.52, 0.62, 0.58))), 0.0));
     auburn *= 0.88 + 0.20 * gs_animal_compound_eye_facets_fbm(p * 120.0);
     col = lerp(col, auburn, gs_animal_compound_eye_facets_cover(ar - 1.0));
     float2 root = float2(0.790, 0.443);
@@ -123,7 +140,7 @@ void gs_animal_compound_eye_facets_main()
     float band = abs(r - 1.016);
     float3 rim = lerp(float3(0.115, 0.092, 0.069), float3(0.49, 0.417, 0.252), gs_animal_compound_eye_facets_sat(0.42 + 0.45 * eye.y + 0.23 * fuzz));
     col = lerp(col, rim, gs_animal_compound_eye_facets_cover(band - 0.033));
-    float density = 24.0;
+    float density = gs_animal_compound_eye_facets_gsp_facetDensity;
     float2 chart = eye / (1.0 + z) * density;
     float2 cell = float2(1.0, gs_animal_compound_eye_facets_root3);
     float2 a = glsl_mod(chart + 0.5 * cell, cell) - 0.5 * cell;
@@ -147,13 +164,13 @@ void gs_animal_compound_eye_facets_main()
     float pigment = gs_animal_compound_eye_facets_fbm(center * 8.0 + 11.0);
     float3 L = normalize(float3(-0.47, 0.56, 0.69));
     float3 H = normalize(L + float3(0, 0, 1));
-    float3 shell = lerp(float3(0.285, 0.061, 0.047), float3(0.73, 0.225, 0.120), 0.40 * variation + 0.6 * pigment);
+    float3 shell = lerp(gs_animal_compound_eye_facets_gsp_facetShadeColor, gs_animal_compound_eye_facets_gsp_facetColor, 0.40 * variation + 0.6 * pigment);
     float absorption = exp(-18.0 * dot(axis.xy - float2(0.13, -0.12), axis.xy - float2(0.13, -0.12)));
     shell *= 1.0 - 0.51 * absorption;
     shell *= 0.52 + 0.60 * max(dot(lens, L), 0.0);
     shell += float3(0.32, 0.29, 0.217) * pow(max(dot(lens, H), 0.0), 12.0);
     shell += float3(0.73, 0.71, 0.56) * pow(max(dot(lens, H), 0.0), 125.0);
-    shell *= lerp(0.60, 1.0, lerp(0.81, seam, resolve));
+    shell *= lerp(gs_animal_compound_eye_facets_gsp_seamBrightness, 1.0, lerp(0.81, seam, resolve));
     float socket = length(local - float2(0.0, 0.47));
     shell *= 1.0 - 0.41 * exp(-80.0 * socket * socket) * smoothstep(0.60, 0.75, variation) * resolve;
     float2 hair = local - float2(0.015, 0.43);

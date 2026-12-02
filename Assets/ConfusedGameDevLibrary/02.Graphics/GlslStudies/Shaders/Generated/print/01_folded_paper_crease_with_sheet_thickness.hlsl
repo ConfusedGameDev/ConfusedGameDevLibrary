@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   print/lib/01_folded_paper_crease_with_sheet_thickness.glsl
-// Source SHA-1: a4ea3a2b9554bce58319310528194977130881bf
+// Source SHA-1: 506317a7cc1cfe3d6cd785d6e330935969e06d03
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-print-lib-01-folded-paper-crease-with-sheet-thickness
@@ -22,6 +22,21 @@ static float gs_print_folded_paper_crease_with_sheet_thickness_uTime;   // upstr
 static float gs_print_folded_paper_crease_with_sheet_thickness_uOpen;   // upstream uniform 'uOpen'
 
 static float4 gs_print_folded_paper_crease_with_sheet_thickness_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_print_folded_paper_crease_with_sheet_thickness_gsp_paperColor = float3(0.81, 0.735, 0.578);
+
+static float3 gs_print_folded_paper_crease_with_sheet_thickness_gsp_coatingColor = float3(0.069, 0.15, 0.245);
+
+static float3 gs_print_folded_paper_crease_with_sheet_thickness_gsp_edgeColor = float3(0.81, 0.73, 0.55);
+
+static float3 gs_print_folded_paper_crease_with_sheet_thickness_gsp_coreColor = float3(0.46, 0.385, 0.275);
+
+static float3 gs_print_folded_paper_crease_with_sheet_thickness_gsp_backgroundColor = float3(0.205, 0.184, 0.157);
+
+static float gs_print_folded_paper_crease_with_sheet_thickness_gsp_crazeStrength = 0.42;
+
+static float gs_print_folded_paper_crease_with_sheet_thickness_gsp_sheetThickness = 0.0105;
 
 float gs_print_folded_paper_crease_with_sheet_thickness_hash2(float2 cell)
 {
@@ -126,7 +141,7 @@ float gs_print_folded_paper_crease_with_sheet_thickness_sheet(float3 p)
 {
     float3 hit = gs_print_folded_paper_crease_with_sheet_thickness_section(p);
     float side = 0.68 + 0.014 * sin(p.x * 7.0) + 0.0027 * (gs_print_folded_paper_crease_with_sheet_thickness_noise2(float2(p.x * 190.0, 3.0)) - 0.5);
-    float thickness = 0.0105 + 0.0037 * exp(-pow(abs((hit.y - 0.17) / 0.16), 2.0));
+    float thickness = gs_print_folded_paper_crease_with_sheet_thickness_gsp_sheetThickness + 0.0037 * exp(-pow(abs((hit.y - 0.17) / 0.16), 2.0));
     return max(hit.x - thickness, abs(p.z) - side);
 }
 
@@ -158,7 +173,7 @@ float3 gs_print_folded_paper_crease_with_sheet_thickness_renderPaper(float2 scre
     float3 light = normalize(float3(-0.83, 1.35, -0.30));
     bool isPaper = t < floorT;
     float3 n = float3(0, 1, 0);
-    float3 base = float3(0.205, 0.184, 0.157);
+    float3 base = gs_print_folded_paper_crease_with_sheet_thickness_gsp_backgroundColor;
     if (isPaper)
     {
         float e = 0.0009;
@@ -173,13 +188,13 @@ float3 gs_print_folded_paper_crease_with_sheet_thickness_renderPaper(float2 scre
         float2 radial = normalize(p.xy - float2(-0.75, rad + 0.008));
         float exterior = sec.z == 0.0 ? dot(n.xy, radial) : sec.z == 1.0 ? dot(n.xy, float2(-sin(angle), cos(angle))) : -n.y;
         float coating = smoothstep(0.40, 0.78, exterior);
-        float3 indigo = float3(0.069, 0.15, 0.245) * (0.80 + 0.21 * gs_print_folded_paper_crease_with_sheet_thickness_cloud(uv * 8.0));
-        base = lerp(float3(0.81, 0.735, 0.578), indigo, coating) * (0.96 + 0.055 * gs_print_folded_paper_crease_with_sheet_thickness_cloud(uv * 10.0) + 0.040 * pulp.x - 0.035 * pulp.y);
+        float3 indigo = gs_print_folded_paper_crease_with_sheet_thickness_gsp_coatingColor * (0.80 + 0.21 * gs_print_folded_paper_crease_with_sheet_thickness_cloud(uv * 8.0));
+        base = lerp(gs_print_folded_paper_crease_with_sheet_thickness_gsp_paperColor, indigo, coating) * (0.96 + 0.055 * gs_print_folded_paper_crease_with_sheet_thickness_cloud(uv * 10.0) + 0.040 * pulp.x - 0.035 * pulp.y);
         if (abs(n.z) > 0.72)
         {
             float fiber = gs_print_folded_paper_crease_with_sheet_thickness_pulpMat(float2(sec.y, p.y * 1.4)).x;
             float middle = exp(-pow(sec.x / 0.0047, 2.0));
-            base = lerp(float3(0.81, 0.73, 0.55), float3(0.46, 0.385, 0.275), 0.45 * middle + 0.25 * fiber);
+            base = lerp(gs_print_folded_paper_crease_with_sheet_thickness_gsp_edgeColor, gs_print_folded_paper_crease_with_sheet_thickness_gsp_coreColor, 0.45 * middle + 0.25 * fiber);
         }
         else
         {
@@ -189,7 +204,7 @@ float3 gs_print_folded_paper_crease_with_sheet_thickness_renderPaper(float2 scre
             n = normalize(n - 0.14 * (grad.x * tangent + grad.y * float3(0, 0, 1)) * (1.0 - 0.50 * stress));
             float craze = gs_print_folded_paper_crease_with_sheet_thickness_noise2(float2(sec.y * 270.0, p.z * 15.0)) * 0.68 + 0.32 * flake;
             float broken = stress * smoothstep(0.57, 0.82, craze);
-            base = lerp(base, float3(0.75, 0.68, 0.52), broken * coating * 0.42);
+            base = lerp(base, float3(0.75, 0.68, 0.52), broken * coating * gs_print_folded_paper_crease_with_sheet_thickness_gsp_crazeStrength);
             base *= 0.94 + 0.16 * pulp.x - 0.095 * pulp.y;
         }
     }

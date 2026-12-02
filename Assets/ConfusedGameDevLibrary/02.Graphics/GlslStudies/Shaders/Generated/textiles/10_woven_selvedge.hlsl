@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/10_woven_selvedge.glsl
-// Source SHA-1: f4193d46c07b9dbde7fd584f927c6f37778a84f5
+// Source SHA-1: 38e2fa62d4d1a7f98c00a3391a6cfc60679c7058
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_textiles_woven_selvedge_gl_FragCoord;
 static float2 gs_textiles_woven_selvedge_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_woven_selvedge_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_woven_selvedge_gsp_indigoColor = float3(0.138, 0.228, 0.283);
+
+static float3 gs_textiles_woven_selvedge_gsp_indigoLightColor = float3(0.29, 0.4, 0.43);
+
+static float3 gs_textiles_woven_selvedge_gsp_selvedgeWarpColor = float3(0.83, 0.79, 0.64);
+
+static float3 gs_textiles_woven_selvedge_gsp_accentStripeColor = float3(0.66, 0.204, 0.154);
+
+static float3 gs_textiles_woven_selvedge_gsp_weftColor = float3(0.4, 0.48, 0.48);
+
+static float3 gs_textiles_woven_selvedge_gsp_backgroundColor = float3(0.45, 0.375, 0.3);
+
+static float gs_textiles_woven_selvedge_gsp_warpWidth = 0.43;
 
 static const float gs_textiles_woven_selvedge_PI = 3.14159265359;
 
@@ -91,7 +106,7 @@ void gs_textiles_woven_selvedge_main()
     float edge = 0.38 + 0.098 * sin(2.3 * p.y) + 0.021 * sin(7.0 * p.y);
     float2 g = float2((p.x - edge) * 17.0, p.y * 20.0);
     float fp = gs_textiles_woven_selvedge_pixel() * 20.0;
-    float3 c = gs_textiles_woven_selvedge_backdrop(p, float3(0.45, 0.375, 0.30));
+    float3 c = gs_textiles_woven_selvedge_backdrop(p, gs_textiles_woven_selvedge_gsp_backgroundColor);
     c *= 1.0 - 0.45 * exp(-max(g.x - 0.95, 0.0) * 0.98);
     float ix = floor(g.x + 0.5);
     float iy = floor(g.y + 0.5);
@@ -102,17 +117,17 @@ void gs_textiles_woven_selvedge_main()
     float parity = 1.0 - 2.0 * glsl_mod(ix + iy, 2.0);
     float zw = 0.29 * parity * cos(gs_textiles_woven_selvedge_PI * y);
     float zf = -0.29 * parity * cos(gs_textiles_woven_selvedge_PI * x);
-    float width = lerp(0.43, 0.38, gs_textiles_woven_selvedge_hash(float2(ix, 5.0)));
+    float width = lerp(gs_textiles_woven_selvedge_gsp_warpWidth, 0.38, gs_textiles_woven_selvedge_hash(float2(ix, 5.0)));
     float warpMask = gs_textiles_woven_selvedge_aa(abs(x) - width, fp) * step(ix, 0.1);
     float weftMask = gs_textiles_woven_selvedge_aa(abs(y) - 0.389, fp);
-    float3 indigo = lerp(float3(0.138, 0.228, 0.283), float3(0.29, 0.40, 0.43), gs_textiles_woven_selvedge_hash(float2(ix, 3.0)) * 0.75);
-    float3 dye = ix < -6.5 ? indigo : float3(0.83, 0.79, 0.64);
+    float3 indigo = lerp(gs_textiles_woven_selvedge_gsp_indigoColor, gs_textiles_woven_selvedge_gsp_indigoLightColor, gs_textiles_woven_selvedge_hash(float2(ix, 3.0)) * 0.75);
+    float3 dye = ix < -6.5 ? indigo : gs_textiles_woven_selvedge_gsp_selvedgeWarpColor;
     if (ix == -3.0 || ix == -4.0)
     {
-        dye = float3(0.66, 0.204, 0.154);
+        dye = gs_textiles_woven_selvedge_gsp_accentStripeColor;
     }
     float3 warp = gs_textiles_woven_selvedge_spun(dye, x / width, g.y * 9.0 + ix, fp);
-    float3 pick = lerp(float3(0.40, 0.48, 0.48), float3(0.76, 0.73, 0.61), smoothstep(-7.0, -5.5, g.x));
+    float3 pick = lerp(gs_textiles_woven_selvedge_gsp_weftColor, float3(0.76, 0.73, 0.61), smoothstep(-7.0, -5.5, g.x));
     float3 weft = gs_textiles_woven_selvedge_spun(pick, y / 0.389, g.x * 9.0 + iy, fp);
     if (g.x > 0.0)
     {

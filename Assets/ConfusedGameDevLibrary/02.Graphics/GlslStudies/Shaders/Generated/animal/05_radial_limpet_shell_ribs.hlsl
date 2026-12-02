@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/05_radial_limpet_shell_ribs.glsl
-// Source SHA-1: 75338dadf99de74e2a155911a313598dd3dc0ef5
+// Source SHA-1: 0c36bb05da5d1c8f379bde8aab8868fba8791372
 // </auto-generated>
 //
 // Radial limpet-shell ribs
@@ -18,6 +18,23 @@ static float4 gs_animal_radial_limpet_shell_ribs_gl_FragCoord;
 static float2 gs_animal_radial_limpet_shell_ribs_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_animal_radial_limpet_shell_ribs_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_radial_limpet_shell_ribs_gsp_shellColor = float3(0.72, 0.65, 0.48);
+
+static float3 gs_animal_radial_limpet_shell_ribs_gsp_shellShadeColor = float3(0.286, 0.229, 0.15);
+
+static float3 gs_animal_radial_limpet_shell_ribs_gsp_bleachedColor = float3(0.85, 0.81, 0.67);
+
+static float gs_animal_radial_limpet_shell_ribs_gsp_bleachAmount = 0.78;
+
+static float gs_animal_radial_limpet_shell_ribs_gsp_ribHeight = 0.062;
+
+static float gs_animal_radial_limpet_shell_ribs_gsp_growthLineDepth = 0.0043;
+
+static float gs_animal_radial_limpet_shell_ribs_gsp_shellHeight = 0.6;
+
+static float3 gs_animal_radial_limpet_shell_ribs_gsp_rockColor = float3(0.315, 0.32, 0.27);
 
 static const float gs_animal_radial_limpet_shell_ribs_PI = 3.14159265359;
 static const float gs_animal_radial_limpet_shell_ribs_TAU = 6.28318530718;
@@ -109,8 +126,8 @@ float gs_animal_radial_limpet_shell_ribs_shellHeight(float3 q)
     float worn = smoothstep(0.07, 0.28, r);
     float rim = 1.0 + 0.023 * cos(7.0 * a);
     float rounded = sqrt(r * r + 0.011) - 0.105;
-    float cone = 0.075 + 0.60 * (1.0 - min(rounded / (rim - 0.10), 1.2));
-    return cone + (0.062 * rib + 0.019 * secondary) * r * worn + 0.0043 * sin(132.0 * r + 1.3 * sin(5.0 * a)) * worn;
+    float cone = 0.075 + gs_animal_radial_limpet_shell_ribs_gsp_shellHeight * (1.0 - min(rounded / (rim - 0.10), 1.2));
+    return cone + (gs_animal_radial_limpet_shell_ribs_gsp_ribHeight * rib + 0.019 * secondary) * r * worn + gs_animal_radial_limpet_shell_ribs_gsp_growthLineDepth * sin(132.0 * r + 1.3 * sin(5.0 * a)) * worn;
 }
 
 float gs_animal_radial_limpet_shell_ribs_limitRad(float3 q)
@@ -148,7 +165,7 @@ float3 gs_animal_radial_limpet_shell_ribs_colorHit(float3 p, float3 n, float3 v,
     {
         float mott = gs_animal_radial_limpet_shell_ribs_grain(p.xy * 12.0);
         float mica = pow(gs_animal_radial_limpet_shell_ribs_noise2(p.xy * 180.0), 8.0);
-        float3 slate = lerp(float3(0.145, 0.165, 0.154), float3(0.315, 0.32, 0.27), mott) + 0.15 * mica;
+        float3 slate = lerp(float3(0.145, 0.165, 0.154), gs_animal_radial_limpet_shell_ribs_gsp_rockColor, mott) + 0.15 * mica;
         float seam = gs_animal_radial_limpet_shell_ribs_bedding(p.xy) - 0.62;
         slate *= 1.0 - 0.32 * gs_animal_radial_limpet_shell_ribs_gauss(seam / 0.012);
         slate += float3(0.041, 0.030, 0.025) * gs_animal_radial_limpet_shell_ribs_gauss((seam - 0.020) / 0.009);
@@ -160,8 +177,8 @@ float3 gs_animal_radial_limpet_shell_ribs_colorHit(float3 p, float3 n, float3 v,
     float bleaching = smoothstep(0.38, 0.8, gs_animal_radial_limpet_shell_ribs_grain(p.xy * 11.0) + 0.38 * gs_animal_radial_limpet_shell_ribs_gauss(r / 0.20));
     float ray = 0.5 + 0.5 * cos(13.0 * a + 1.3 * sin(4.0 * a) + 0.55 * sin(11.0 * r));
     float layers = 0.5 + 0.5 * sin(98.0 * r + 1.3 * sin(a * 4.0) + 3.0 * gs_animal_radial_limpet_shell_ribs_noise2(p.xy * 7.0));
-    float3 mineral = lerp(float3(0.286, 0.229, 0.15), float3(0.72, 0.65, 0.48), 0.57 * ray + 0.26 * layers + 0.17 * gs_animal_radial_limpet_shell_ribs_grain(p.xy * 110.0));
-    mineral = lerp(mineral, float3(0.85, 0.81, 0.67), 0.78 * bleaching);
+    float3 mineral = lerp(gs_animal_radial_limpet_shell_ribs_gsp_shellShadeColor, gs_animal_radial_limpet_shell_ribs_gsp_shellColor, 0.57 * ray + 0.26 * layers + 0.17 * gs_animal_radial_limpet_shell_ribs_grain(p.xy * 110.0));
+    mineral = lerp(mineral, gs_animal_radial_limpet_shell_ribs_gsp_bleachedColor, gs_animal_radial_limpet_shell_ribs_gsp_bleachAmount * bleaching);
     mineral = lerp(float3(0.29, 0.303, 0.235), mineral, smoothstep(0.045, 0.141, p.z));
     return gs_animal_radial_limpet_shell_ribs_softLight(mineral, n, v, l, 0.055, 22.0, sh);
 }

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/15_strawberry.glsl
-// Source SHA-1: 2b3612d8b00949303596149f069e79e905429546
+// Source SHA-1: 653f996c3086c70daca8c9e89e794c1b1dcea9ce
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -19,6 +19,23 @@ static float4 gs_plants_strawberry_gl_FragCoord;
 static float2 gs_plants_strawberry_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_strawberry_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_strawberry_gsp_skinColor = float3(0.93, 0.13, 0.074);
+
+static float3 gs_plants_strawberry_gsp_skinShadeColor = float3(0.6, 0.019, 0.028);
+
+static float3 gs_plants_strawberry_gsp_seedColor = float3(0.97, 0.74, 0.35);
+
+static float gs_plants_strawberry_gsp_seedRows = 5.25;
+
+static float gs_plants_strawberry_gsp_seedsPerRow = 26.0;
+
+static float gs_plants_strawberry_gsp_pitDepth = 0.012;
+
+static float3 gs_plants_strawberry_gsp_leafColor = float3(0.37, 0.455, 0.12);
+
+static float3 gs_plants_strawberry_gsp_backgroundColor = float3(0.39, 0.305, 0.25);
 
 float gs_plants_strawberry_pixel()
 {
@@ -97,7 +114,7 @@ float3 gs_plants_strawberry_calyx(float3 col, float2 p, float front)
         float d = max(abs(s) - w, max(-dot(q, ray), dot(q - ray, ray)));
         float fold = s / max(w, 0.002);
         float venation = exp(-170.0 * abs(s)) + 0.25 * pow(0.5 + 0.5 * cos(62.0 * t + 9.0 * abs(fold)), 7.0);
-        float3 leaf = lerp(float3(0.14, 0.235, 0.059), float3(0.37, 0.455, 0.12), 0.47 + 0.25 * sin(a) + 0.18 * fold);
+        float3 leaf = lerp(float3(0.14, 0.235, 0.059), gs_plants_strawberry_gsp_leafColor, 0.47 + 0.25 * sin(a) + 0.18 * fold);
         leaf += float3(0.10, 0.091, 0.027) * venation;
         col = lerp(col, leaf, gs_plants_strawberry_cover(d));
     }
@@ -116,24 +133,24 @@ void gs_plants_strawberry_main()
     float2 e = float2(x, y + topIndent);
     float r2 = dot(e, e);
     float z = sqrt(max(0.0001, 1.0 - r2));
-    float3 bg = lerp(float3(0.19, 0.145, 0.140), float3(0.39, 0.305, 0.25), 0.54 + 0.2 * gs_plants_strawberry_fbm(p * 5.0) - 0.09 * dot(p, p));
+    float3 bg = lerp(float3(0.19, 0.145, 0.140), gs_plants_strawberry_gsp_backgroundColor, 0.54 + 0.2 * gs_plants_strawberry_fbm(p * 5.0) - 0.09 * dot(p, p));
     float2 shadow = (q - float2(0.09, -0.25)) * float2(1.58, 1.15);
     bg *= 1.0 - 0.5 * exp(-2.7 * dot(shadow, shadow));
     float3 col = bg;
     float lat = asin(clamp(e.y, -1.0, 1.0));
     float lon = atan2(e.x, z);
-    float row = round(lat * 5.25);
+    float row = round(lat * gs_plants_strawberry_gsp_seedRows);
     float best = 99.0;
     float chosen = 0.0;
     float2 cell = ((float2)0);
     for (int j = -1; j <= 1; j++)
     {
         float band = row + float(j);
-        float count = max(5.0, round(26.0 * cos(band / 5.25) * (0.92 + 0.13 * sin(band / 5.25))));
+        float count = max(5.0, round(gs_plants_strawberry_gsp_seedsPerRow * cos(band / gs_plants_strawberry_gsp_seedRows) * (0.92 + 0.13 * sin(band / gs_plants_strawberry_gsp_seedRows))));
         float phase = lon * count / 6.2831853 + 0.5 * glsl_mod(band, 2.0) + 0.13 * sin(1.8 * band);
         float id = round(phase);
         float seed = gs_plants_strawberry_hash(float2(id, band));
-        float2 v = float2(phase - id + 0.13 * (seed - 0.5), lat * 5.25 - band + 0.18 * (gs_plants_strawberry_hash(float2(id, band + 20.0)) - 0.5));
+        float2 v = float2(phase - id + 0.13 * (seed - 0.5), lat * gs_plants_strawberry_gsp_seedRows - band + 0.18 * (gs_plants_strawberry_hash(float2(id, band + 20.0)) - 0.5));
         v = mul(v, gs_plants_strawberry_turn(0.23 * (seed - 0.5))) / float2(0.25, 0.34);
         float d = dot(v, v);
         if (d < best)
@@ -145,7 +162,7 @@ void gs_plants_strawberry_main()
     }
     float radius = sqrt(best);
     float pore = 0.00085 * gs_plants_strawberry_fbm(q * 180.0);
-    float pocket = -0.012 * exp(-1.9 * best) + 0.005 * exp(-15.0 * pow(abs(radius - 0.85), 2.0));
+    float pocket = -gs_plants_strawberry_gsp_pitDepth * exp(-1.9 * best) + 0.005 * exp(-15.0 * pow(abs(radius - 0.85), 2.0));
     float height = 0.54 * z + pocket + pore;
     float3 n = gs_plants_strawberry_bump(height);
     float3 L = normalize(float3(-0.52, 0.61, 0.60));
@@ -153,7 +170,7 @@ void gs_plants_strawberry_main()
     float lit_g = max(dot(n, L), 0.0);
     float gloss = pow(max(dot(n, H), 0.0), 24.0);
     float speckle = gs_plants_strawberry_fbm(q * 29.0);
-    float3 skin = lerp(float3(0.60, 0.019, 0.028), float3(0.93, 0.13, 0.074), 0.26 + 0.45 * speckle + 0.20 * t);
+    float3 skin = lerp(gs_plants_strawberry_gsp_skinShadeColor, gs_plants_strawberry_gsp_skinColor, 0.26 + 0.45 * speckle + 0.20 * t);
     skin *= 0.45 + 0.66 * lit_g;
     skin += float3(0.28, 0.18, 0.13) * gloss;
     float3 reflected = reflect(float3(0, 0, -1), n);
@@ -165,7 +182,7 @@ void gs_plants_strawberry_main()
     float rr = dot(pit, pit);
     float kernelDome = sqrt(max(0.001, 1.0 - rr));
     float3 sn = normalize(0.70 * n + float3(mul(pit, 0.55 * gs_plants_strawberry_turn(0.24)), 0.42 * kernelDome));
-    float3 kernel = lerp(float3(0.64, 0.37, 0.095), float3(0.97, 0.74, 0.35), chosen);
+    float3 kernel = lerp(float3(0.64, 0.37, 0.095), gs_plants_strawberry_gsp_seedColor, chosen);
     kernel *= 0.55 + 0.45 * max(0.0, dot(sn, L));
     kernel += float3(0.21, 0.16, 0.08) * pow(max(dot(sn, H), 0.0), 19.0);
     skin = lerp(skin, kernel, gs_plants_strawberry_cover(rr - 1.0));

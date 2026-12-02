@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/14_rose_petals.glsl
-// Source SHA-1: 4fd3be0ec3c3d34df2b8037664a7be84a3d85978
+// Source SHA-1: fb61273293e5a1f7f40d37c13a47a86c71bb5535
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -19,6 +19,21 @@ static float4 gs_plants_rose_petals_gl_FragCoord;
 static float2 gs_plants_rose_petals_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_rose_petals_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_rose_petals_gsp_petalColor = float3(0.98, 0.42, 0.44);
+
+static float3 gs_plants_rose_petals_gsp_petalShadeColor = float3(0.43, 0.03, 0.084);
+
+static float3 gs_plants_rose_petals_gsp_rolledEdgeColor = float3(0.19, 0.12, 0.095);
+
+static float gs_plants_rose_petals_gsp_veinStrength = 0.17;
+
+static float gs_plants_rose_petals_gsp_petalShrink = 0.077;
+
+static float gs_plants_rose_petals_gsp_marginWaviness = 0.059;
+
+static float3 gs_plants_rose_petals_gsp_backgroundColor = float3(0.254, 0.265, 0.174);
 
 float gs_plants_rose_petals_pixel()
 {
@@ -85,7 +100,7 @@ gs_plants_rose_petals_Surface gs_plants_rose_petals_surface(float2 p, float i)
 {
     float seed = gs_plants_rose_petals_hash(float2(i, 5.0));
     float a = i * 2.40 + 0.32 * sin(1.65 * i);
-    float size = 0.85 * exp(-0.077 * i) * (1.0 + 0.11 * sin(1.84 * i));
+    float size = 0.85 * exp(-gs_plants_rose_petals_gsp_petalShrink * i) * (1.0 + 0.11 * sin(1.84 * i));
     float lift = 0.18 * (1.0 - size / 0.85);
     float2 q = mul(float2(p.x + 0.30 * lift, (p.y - lift) / 0.88), gs_plants_rose_petals_turn(-a)) / size;
     float x = q.y + 0.12 * q.x * q.x * (0.4 + seed);
@@ -94,7 +109,7 @@ gs_plants_rose_petals_Surface gs_plants_rose_petals_surface(float2 p, float i)
     float2 e = float2(x / breadth, (y - 0.40) / (0.57 + 0.035 * sin(2.0 * i)));
     float angle = atan2(e.y, e.x + 0.00001);
     float cusp = 0.055 * exp(-4.0 * abs(e.x - 0.28 * sin(i))) * smoothstep(0.36, 0.9, e.y);
-    float contour = length(e) - 1.0 - cusp + 0.059 * cos(3.0 * angle + i) + 0.025 * sin(5.0 * angle + 1.7 * i);
+    float contour = length(e) - 1.0 - cusp + gs_plants_rose_petals_gsp_marginWaviness * cos(3.0 * angle + i) + 0.025 * sin(5.0 * angle + 1.7 * i);
     float tip = smoothstep(-0.12, 0.84, e.y);
     float width = 0.06 + 0.13 * smoothstep(-0.57, 0.91, sin(angle + 0.75 * i));
     float v = -contour / width;
@@ -106,7 +121,7 @@ gs_plants_rose_petals_Surface gs_plants_rose_petals_surface(float2 p, float i)
 void gs_plants_rose_petals_main()
 {
     float2 p = gs_plants_rose_petals_screen() - float2(0.01, -0.045);
-    float3 col = lerp(float3(0.083, 0.125, 0.107), float3(0.254, 0.265, 0.174), 0.66 * gs_plants_rose_petals_fbm(p * 2.0) + 0.12);
+    float3 col = lerp(float3(0.083, 0.125, 0.107), gs_plants_rose_petals_gsp_backgroundColor, 0.66 * gs_plants_rose_petals_fbm(p * 2.0) + 0.12);
     for (int j = 0; j < 34; j++)
     {
         float i = float(j);
@@ -123,10 +138,10 @@ void gs_plants_rose_petals_main()
         float velvet = 0.48 + 0.51 * illuminated;
         float branching = s.uv.x / (0.92 + 0.22 * clamp(s.uv.y, -1.0, 1.0));
         float veins = gs_plants_rose_petals_fbm(float2(39.0 * branching, 5.0 * s.uv.y) + i);
-        float3 pigment = lerp(float3(0.43, 0.030, 0.084), float3(0.98, 0.42, 0.44), gs_plants_rose_petals_sat(0.13 + 0.43 * lobe + 0.21 * seed + 0.17 * veins + 0.13 * illuminated));
+        float3 pigment = lerp(gs_plants_rose_petals_gsp_petalShadeColor, gs_plants_rose_petals_gsp_petalColor, gs_plants_rose_petals_sat(0.13 + 0.43 * lobe + 0.21 * seed + gs_plants_rose_petals_gsp_veinStrength * veins + 0.13 * illuminated));
         float3 flesh = pigment * velvet * (0.76 + 0.26 * lobe - 0.28 * under);
         float rolled = exp(-13.0 * abs(s.d + s.width * 0.61)) * s.tip;
-        flesh += float3(0.19, 0.12, 0.095) * rolled * (0.45 + 0.55 * illuminated);
+        flesh += gs_plants_rose_petals_gsp_rolledEdgeColor * rolled * (0.45 + 0.55 * illuminated);
         flesh += float3(0.085, 0.055, 0.052) * pow(1.0 - max(n.z, 0.0), 2.0);
         float foot = s.d + 0.019 - 0.027 * s.uv.x + 0.015 * s.uv.y;
         float shadow = exp(-max(0.0, foot) * 15.0) * (0.37 + 0.22 * seed);

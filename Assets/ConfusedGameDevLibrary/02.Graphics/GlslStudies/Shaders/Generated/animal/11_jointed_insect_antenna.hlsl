@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/11_jointed_insect_antenna.glsl
-// Source SHA-1: c903a2c6751ef6270caaa1236f40c55c82954f1d
+// Source SHA-1: aacc020de92af097a8ac7dc801468d83f77b7f38
 // </auto-generated>
 //
 // Jointed insect antenna
@@ -20,6 +20,23 @@ static float2 gs_animal_jointed_insect_antenna_uResolution;   // upstream unifor
 static float gs_animal_jointed_insect_antenna_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_animal_jointed_insect_antenna_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_jointed_insect_antenna_gsp_segmentColor = float3(0.55, 0.325, 0.137);
+
+static float3 gs_animal_jointed_insect_antenna_gsp_segmentShadeColor = float3(0.15, 0.083, 0.053);
+
+static float3 gs_animal_jointed_insect_antenna_gsp_jointBandColor = float3(0.72, 0.52, 0.29);
+
+static float gs_animal_jointed_insect_antenna_gsp_jointBandAmount = 0.76;
+
+static float gs_animal_jointed_insect_antenna_gsp_antennaThickness = 0.045;
+
+static float3 gs_animal_jointed_insect_antenna_gsp_headColor = float3(0.55, 0.332, 0.137);
+
+static float3 gs_animal_jointed_insect_antenna_gsp_hairColor = float3(0.36, 0.251, 0.132);
+
+static float3 gs_animal_jointed_insect_antenna_gsp_backgroundColor = float3(0.58, 0.57, 0.415);
 
 static const float gs_animal_jointed_insect_antenna_PI = 3.14159265359;
 static const float gs_animal_jointed_insect_antenna_TAU = 6.28318530718;
@@ -148,7 +165,7 @@ float2 gs_animal_jointed_insect_antenna_field(float3 p)
         float3 b = gs_animal_jointed_insect_antenna_joint(j + 1.0);
         float3 axis = b - a;
         float u = gs_animal_jointed_insect_antenna_sat(dot(p - a, axis) / dot(axis, axis));
-        float radius = i == 0 ? 0.069 : i == 1 ? 0.071 : lerp(0.045, 0.012, t);
+        float radius = i == 0 ? 0.069 : i == 1 ? 0.071 : lerp(gs_animal_jointed_insect_antenna_gsp_antennaThickness, 0.012, t);
         float sheath = radius * (0.65 + 0.28 * u + 0.18 * gs_animal_jointed_insect_antenna_gauss((u - 0.76) / 0.17));
         float d = length(p - lerp(a, b, u)) - sheath;
         if (d < hit.x)
@@ -179,7 +196,7 @@ float2 gs_animal_jointed_insect_antenna_field(float3 p)
 float3 gs_animal_jointed_insect_antenna_backdrop(float2 uv)
 {
     float fold = 0.5 + 0.5 * sin(0.7 * uv.x + 1.2 * uv.y + 2.0 * gs_animal_jointed_insect_antenna_noise2(uv));
-    return lerp(float3(0.19, 0.184, 0.113), float3(0.58, 0.57, 0.415), 0.22 + 0.68 * fold);
+    return lerp(float3(0.19, 0.184, 0.113), gs_animal_jointed_insect_antenna_gsp_backgroundColor, 0.22 + 0.68 * fold);
 }
 
 float gs_animal_jointed_insect_antenna_headSuture(float3 p)
@@ -193,7 +210,7 @@ float3 gs_animal_jointed_insect_antenna_colorHit(float3 p, float3 n, float3 v, f
     if (id < 0.5)
     {
         float cuticle = gs_animal_jointed_insect_antenna_grain(float2(p.x * 61.0, (p.y + p.z * 0.31) * 120.0));
-        float3 paint = lerp(float3(0.27, 0.142, 0.073), float3(0.55, 0.332, 0.137), 0.55 * gr + 0.45 * cuticle);
+        float3 paint = lerp(float3(0.27, 0.142, 0.073), gs_animal_jointed_insect_antenna_gsp_headColor, 0.55 * gr + 0.45 * cuticle);
         float suture = abs(gs_animal_jointed_insect_antenna_headSuture(p));
         paint *= 1.0 - 0.32 * gs_animal_jointed_insect_antenna_gauss(suture / 0.012);
         return gs_animal_jointed_insect_antenna_softLight(paint, n, v, l, 0.20, 46.0, sh);
@@ -211,15 +228,15 @@ float3 gs_animal_jointed_insect_antenna_colorHit(float3 p, float3 n, float3 v, f
     }
     if (id > 31.0)
     {
-        return gs_animal_jointed_insect_antenna_softLight(float3(0.36, 0.251, 0.132), n, v, l, 0.07, 45.0, sh);
+        return gs_animal_jointed_insect_antenna_softLight(gs_animal_jointed_insect_antenna_gsp_hairColor, n, v, l, 0.07, 45.0, sh);
     }
     float j = id - 3.0;
     float3 a = gs_animal_jointed_insect_antenna_joint(j);
     float3 axis = gs_animal_jointed_insect_antenna_joint(j + 1.0) - a;
     float u = gs_animal_jointed_insect_antenna_sat(dot(p - a, axis) / dot(axis, axis));
     float fiber = gs_animal_jointed_insect_antenna_noise2(float2(atan2(n.y, n.z) * 81.0, u * 3.0 + j));
-    float3 paint = lerp(float3(0.15, 0.083, 0.053), float3(0.55, 0.325, 0.137), 0.16 + 0.32 * fiber + 0.26 * gr + 0.16 * u);
-    paint = lerp(paint, float3(0.72, 0.52, 0.29), 0.76 * gs_animal_jointed_insect_antenna_gauss((u - 0.82) / 0.093));
+    float3 paint = lerp(gs_animal_jointed_insect_antenna_gsp_segmentShadeColor, gs_animal_jointed_insect_antenna_gsp_segmentColor, 0.16 + 0.32 * fiber + 0.26 * gr + 0.16 * u);
+    paint = lerp(paint, gs_animal_jointed_insect_antenna_gsp_jointBandColor, gs_animal_jointed_insect_antenna_gsp_jointBandAmount * gs_animal_jointed_insect_antenna_gauss((u - 0.82) / 0.093));
     paint *= 0.70 + 0.30 * smoothstep(0.01, 0.19, u);
     return gs_animal_jointed_insect_antenna_softLight(paint, n, v, l, 0.16, 48.0, sh);
 }

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   print/lib/02_corrugated_cardboard_cutaway.glsl
-// Source SHA-1: adcb54fc63f7052575f78403435f05e5443573c2
+// Source SHA-1: 3387768c63985be4829c21ab336a8b8bcd6753a5
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-print-lib-02-corrugated-cardboard-cutaway
@@ -18,6 +18,23 @@ static float4 gs_print_corrugated_cardboard_cutaway_gl_FragCoord;
 static float2 gs_print_corrugated_cardboard_cutaway_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_print_corrugated_cardboard_cutaway_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_print_corrugated_cardboard_cutaway_gsp_boardColor = float3(0.66, 0.44, 0.25);
+
+static float3 gs_print_corrugated_cardboard_cutaway_gsp_boardShadeColor = float3(0.34, 0.205, 0.106);
+
+static float3 gs_print_corrugated_cardboard_cutaway_gsp_cutEdgeColor = float3(0.79, 0.58, 0.34);
+
+static float3 gs_print_corrugated_cardboard_cutaway_gsp_tornFibreColor = float3(0.79, 0.61, 0.4);
+
+static float gs_print_corrugated_cardboard_cutaway_gsp_tearExposure = 0.81;
+
+static float3 gs_print_corrugated_cardboard_cutaway_gsp_backgroundColor = float3(0.106, 0.135, 0.142);
+
+static float gs_print_corrugated_cardboard_cutaway_gsp_fluteFrequency = 15.4;
+
+static float gs_print_corrugated_cardboard_cutaway_gsp_glueStrength = 0.38;
 
 float gs_print_corrugated_cardboard_cutaway_hash2(float2 cell)
 {
@@ -86,7 +103,7 @@ float gs_print_corrugated_cardboard_cutaway_rupture(float x)
 float gs_print_corrugated_cardboard_cutaway_flute(float2 p)
 {
     float drift = 0.29 * sin(2.4 * p.x + 1.1 * p.y) + 0.12 * sin(5.8 * p.x - 0.9 * p.y) + 0.039 * sin(11.0 * p.y + 2.0 * p.x);
-    float angle = 15.4 * p.x + drift;
+    float angle = gs_print_corrugated_cardboard_cutaway_gsp_fluteFrequency * p.x + drift;
     float crush = 1.0 - 0.32 * exp(-pow(abs((p.x - 0.67 + 0.090 * p.y) / 0.19), 2.0));
     return 0.181 * crush * (1.11 * cos(angle) - 0.11 * (cos(angle) * cos(angle) * cos(angle))) - 0.18 * (1.0 - crush);
 }
@@ -102,7 +119,7 @@ float gs_print_corrugated_cardboard_cutaway_field(float3 p, out int part)
     float delta = tear - p.z;
     float lift = 0.12 * exp(-max(0.0, delta) * 7.2) * (0.40 + 0.56 * smoothstep(-0.70, 0.45, p.x));
     float crush = 0.115 * exp(-pow(abs((p.x - 0.67 + 0.09 * p.z) / 0.19), 2.0));
-    float faceY = 0.198 + lift - crush + 0.003 * cos(p.x * 15.4);
+    float faceY = 0.198 + lift - crush + 0.003 * cos(p.x * gs_print_corrugated_cardboard_cutaway_gsp_fluteFrequency);
     float id = floor(p.x * 165.0);
     float strand = 1.0 - abs(frac(p.x * 165.0) - 0.5) * 2.0;
     float fray = 0.050 * strand * strand * gs_print_corrugated_cardboard_cutaway_hash2(float2(id, 12.0)) + 0.009 * (gs_print_corrugated_cardboard_cutaway_noise2(p.xz * 155.0) - 0.5);
@@ -145,7 +162,7 @@ float3 gs_print_corrugated_cardboard_cutaway_photo(float2 uv)
     if (t >= ground)
     {
         float2 m = max(abs(p.xz - float2(0.035, -0.015)) - float2(1.22, 0.77), 0.0);
-        return float3(0.106, 0.135, 0.142) * (0.87 + 0.18 * gs_print_corrugated_cardboard_cutaway_cloud(p.xz * 3.0)) * (0.45 + 0.55 * smoothstep(0.0, 0.18, length(m)));
+        return gs_print_corrugated_cardboard_cutaway_gsp_backgroundColor * (0.87 + 0.18 * gs_print_corrugated_cardboard_cutaway_cloud(p.xz * 3.0)) * (0.45 + 0.55 * smoothstep(0.0, 0.18, length(m)));
     }
     float e = 0.0011;
     int ignore = (int)0;
@@ -153,7 +170,7 @@ float3 gs_print_corrugated_cardboard_cutaway_photo(float2 uv)
     float2 coord = float2(p.x + 0.48 * p.y, p.z + 0.31 * p.y);
     float2 pulp = gs_print_corrugated_cardboard_cutaway_pulpMat(coord);
     float grade = 0.32 + 0.27 * gs_print_corrugated_cardboard_cutaway_cloud(coord * 8.0) + 0.40 * (pulp.x - pulp.y);
-    float3 base = lerp(float3(0.34, 0.205, 0.106), float3(0.66, 0.44, 0.25), clamp(grade, 0.0, 1.0));
+    float3 base = lerp(gs_print_corrugated_cardboard_cutaway_gsp_boardShadeColor, gs_print_corrugated_cardboard_cutaway_gsp_boardColor, clamp(grade, 0.0, 1.0));
     if (part == 2)
     {
         base *= float3(0.87, 0.82, 0.78);
@@ -166,12 +183,12 @@ float3 gs_print_corrugated_cardboard_cutaway_photo(float2 uv)
     {
         float walls = part == 2 ? abs(p.y - gs_print_corrugated_cardboard_cutaway_flute(p.xz)) : abs(p.y + (part == 3 ? 0.196 : -0.198));
         float fibres = gs_print_corrugated_cardboard_cutaway_noise2(float2(p.x * 215.0 + p.y * 61.0, p.y * 350.0));
-        base = lerp(base, float3(0.79, 0.58, 0.34) * (0.68 + 0.36 * fibres - 0.09 * exp(-walls * 270.0)), cut);
+        base = lerp(base, gs_print_corrugated_cardboard_cutaway_gsp_cutEdgeColor * (0.68 + 0.36 * fibres - 0.09 * exp(-walls * 270.0)), cut);
     }
     float torn = smoothstep(-0.04, 0.025, p.z - gs_print_corrugated_cardboard_cutaway_rupture(p.x)) * float(part == 1);
-    base = lerp(base, float3(0.79, 0.61, 0.40) * (0.88 + 0.21 * pulp.x), torn * 0.81);
+    base = lerp(base, gs_print_corrugated_cardboard_cutaway_gsp_tornFibreColor * (0.88 + 0.21 * pulp.x), torn * gs_print_corrugated_cardboard_cutaway_gsp_tearExposure);
     float glue = part == 2 ? exp(-abs(abs(p.y) - 0.174) * 105.0) * (0.43 + 0.54 * gs_print_corrugated_cardboard_cutaway_noise2(p.xz * 37.0)) : 0.0;
-    base = lerp(base, float3(0.44, 0.265, 0.128), 0.38 * glue);
+    base = lerp(base, float3(0.44, 0.265, 0.128), gs_print_corrugated_cardboard_cutaway_gsp_glueStrength * glue);
     float vis = 0.0;
     for (int i = 0; i < 5; i++)
     {

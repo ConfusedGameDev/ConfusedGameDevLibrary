@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   mechanical/lib/07_caged_ball_bearing.glsl
-// Source SHA-1: 84e5d2d978b1c49df9c2e7cd3b486078f26a9286
+// Source SHA-1: f2c99a96fa7263d722ab4a408670c7ae0e473179
 // </auto-generated>
 //
 // Filmic curve by Krzysztof Narkowicz. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_mechanical_caged_ball_bearing_gl_FragCoord;
 static float2 gs_mechanical_caged_ball_bearing_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_mechanical_caged_ball_bearing_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_mechanical_caged_ball_bearing_gsp_raceColor = float3(0.56, 0.61, 0.65);
+
+static float gs_mechanical_caged_ball_bearing_gsp_raceRoughness = 0.2;
+
+static float3 gs_mechanical_caged_ball_bearing_gsp_ballColor = float3(0.69, 0.73, 0.76);
+
+static float gs_mechanical_caged_ball_bearing_gsp_ballRoughness = 0.065;
+
+static float3 gs_mechanical_caged_ball_bearing_gsp_cageColor = float3(0.76, 0.365, 0.116);
+
+static float3 gs_mechanical_caged_ball_bearing_gsp_cutFaceColor = float3(0.72, 0.75, 0.76);
+
+static float gs_mechanical_caged_ball_bearing_gsp_cageWindowLength = 0.21;
+
+static float gs_mechanical_caged_ball_bearing_gsp_cutawayAngle = 0.2;
 
 static const float gs_mechanical_caged_ball_bearing_PI = 3.14159265;
 static const float gs_mechanical_caged_ball_bearing_TAU = 6.28318531;
@@ -105,7 +122,7 @@ float2 gs_mechanical_caged_ball_bearing_scene(float3 p)
     outer = max(outer, -outerGroove);
     inner = max(inner, -innerGroove);
     float2 cut = mul(p.xy, gs_mechanical_caged_ball_bearing_turn(0.36));
-    float wedge = min(cut.x, -cut.y - 0.20 * cut.x);
+    float wedge = min(cut.x, -cut.y - gs_mechanical_caged_ball_bearing_gsp_cutawayAngle * cut.x);
     float outerCut = max(max(outer, wedge), 0.7071 * (outer + wedge + 0.014));
     float2 rings = gs_mechanical_caged_ball_bearing_unite(float2(outerCut, wedge > outer - 0.002 ? gs_mechanical_caged_ball_bearing_ALLOY : gs_mechanical_caged_ball_bearing_STEEL), float2(inner, gs_mechanical_caged_ball_bearing_STEEL));
     float2 nearestBall = gs_mechanical_caged_ball_bearing_foldSector(mul(p.xy, gs_mechanical_caged_ball_bearing_turn(0.10)), 10.0) - float2(gs_mechanical_caged_ball_bearing_orbit, 0.0);
@@ -115,7 +132,7 @@ float2 gs_mechanical_caged_ball_bearing_scene(float3 p)
     float outerStamp = min(ballDistance - 0.284, abs(z) - 0.092);
     float innerDie = min(ballDistance - 0.266, abs(z) - 0.067);
     float cage = max(abs(r - gs_mechanical_caged_ball_bearing_orbit) - 0.139, max(outerStamp, -innerDie));
-    float window = (length(nearestBall / float2(0.108, 0.210)) - 1.0) * 0.108;
+    float window = (length(nearestBall / float2(0.108, gs_mechanical_caged_ball_bearing_gsp_cageWindowLength)) - 1.0) * 0.108;
     cage = max(cage, -window);
     float rivet = gs_mechanical_caged_ball_bearing_roundDisk(float3(mid, abs(z) - 0.097), 0.049, 0.023, 0.012);
     float cup = length(float3(mid, (abs(z) - 0.112) * 2.2)) - 0.041;
@@ -264,12 +281,12 @@ float3 gs_mechanical_caged_ball_bearing_render(float2 samplePos)
         float tooth = frac(52.9829189 * frac(dot(samplePos, float2(0.06711056, 0.00583715))));
         return gs_mechanical_caged_ball_bearing_exposure(gs_mechanical_caged_ball_bearing_FLOOR_TINT * (0.44 + 0.61 * falloff) * (0.29 + 0.71 * shadow) * ao * (0.985 + 0.030 * tooth));
     }
-    float3 tint = float3(0.56, 0.61, 0.65);
-    float rough = 0.20;
+    float3 tint = gs_mechanical_caged_ball_bearing_gsp_raceColor;
+    float rough = gs_mechanical_caged_ball_bearing_gsp_raceRoughness;
     float metal = 0.94;
     if (hit.y == gs_mechanical_caged_ball_bearing_BRASS)
     {
-        tint = float3(0.76, 0.365, 0.116);
+        tint = gs_mechanical_caged_ball_bearing_gsp_cageColor;
         rough = 0.24;
     }
     if (hit.y == gs_mechanical_caged_ball_bearing_OXIDE)
@@ -279,7 +296,7 @@ float3 gs_mechanical_caged_ball_bearing_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_caged_ball_bearing_ALLOY)
     {
-        tint = float3(0.72, 0.75, 0.76);
+        tint = gs_mechanical_caged_ball_bearing_gsp_cutFaceColor;
         rough = 0.29;
     }
     if (hit.y == gs_mechanical_caged_ball_bearing_RUBBER)
@@ -301,8 +318,8 @@ float3 gs_mechanical_caged_ball_bearing_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_caged_ball_bearing_POLISHED)
     {
-        tint = float3(0.69, 0.73, 0.76);
-        rough = 0.065;
+        tint = gs_mechanical_caged_ball_bearing_gsp_ballColor;
+        rough = gs_mechanical_caged_ball_bearing_gsp_ballRoughness;
     }
     float lay = gs_mechanical_caged_ball_bearing_toolPhase(p, hit.y);
     float filtering = 1.0 - smoothstep(0.7, 2.8, gs_mechanical_caged_ball_bearing_pixel * 215.0);

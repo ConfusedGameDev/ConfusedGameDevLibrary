@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/03_crochet_chain.glsl
-// Source SHA-1: 80b9cb573524dff17ec03103936d6af9259987aa
+// Source SHA-1: dbca62fe718b7f8e40352827f7fc049c8bab4ce1
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-textiles-lib-03-crochet-chain
@@ -19,6 +19,21 @@ static float4 gs_textiles_crochet_chain_gl_FragCoord;
 static float2 gs_textiles_crochet_chain_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_crochet_chain_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_crochet_chain_gsp_cottonColor = float3(0.13, 0.39, 0.415);
+
+static float gs_textiles_crochet_chain_gsp_chainThickness = 0.099;
+
+static float gs_textiles_crochet_chain_gsp_chainMeander = 0.51;
+
+static float3 gs_textiles_crochet_chain_gsp_hookColor = float3(0.79, 0.554, 0.252);
+
+static float3 gs_textiles_crochet_chain_gsp_hookTipColor = float3(0.83, 0.6, 0.29);
+
+static float3 gs_textiles_crochet_chain_gsp_clothColor = float3(0.7, 0.635, 0.53);
+
+static float gs_textiles_crochet_chain_gsp_clothWeaveDensity = 31.0;
 
 static const float gs_textiles_crochet_chain_PI = 3.14159265;
 
@@ -276,7 +291,7 @@ static const float3 gs_textiles_crochet_chain_chain[10] = { float3(-0.015, -0.29
 
 float gs_textiles_crochet_chain_spine(float y)
 {
-    return 0.51 * sin(y * 1.13) - 0.14 * y;
+    return gs_textiles_crochet_chain_gsp_chainMeander * sin(y * 1.13) - 0.14 * y;
 }
 
 float3 gs_textiles_crochet_chain_chainKnot(int i, float row)
@@ -300,8 +315,8 @@ void gs_textiles_crochet_chain_main()
     float2 p = mul(uv, gs_textiles_crochet_chain_rot(0.42)) * 4.1;
     p.y -= 0.92;
     gs_textiles_crochet_chain_setup(p, 4.1 / max(1.0, min(gs_textiles_crochet_chain_uResolution.x, gs_textiles_crochet_chain_uResolution.y)));
-    float3 base = gs_textiles_crochet_chain_cloth(p, float3(0.70, 0.635, 0.53), 31.0);
-    float3 cotton = float3(0.13, 0.39, 0.415);
+    float3 base = gs_textiles_crochet_chain_cloth(p, gs_textiles_crochet_chain_gsp_clothColor, gs_textiles_crochet_chain_gsp_clothWeaveDensity);
+    float3 cotton = gs_textiles_crochet_chain_gsp_cottonColor;
     float row = floor(p.y / 0.58 + 0.5);
     for (int j = -1; j <= 1; j++)
     {
@@ -323,7 +338,7 @@ void gs_textiles_crochet_chain_main()
             for (int m = 1; m <= 4; m++)
             {
                 float3 now = gs_textiles_crochet_chain_cubic(gs_textiles_crochet_chain_chainKnot(k - 1, id), a, b, gs_textiles_crochet_chain_chainKnot(k + 2, id), float(m) / 4.0);
-                gs_textiles_crochet_chain_tube(prev, now, 0.099, run, cotton, 0.0);
+                gs_textiles_crochet_chain_tube(prev, now, gs_textiles_crochet_chain_gsp_chainThickness, run, cotton, 0.0);
                 run += length(now - prev);
                 prev = now;
             }
@@ -350,7 +365,7 @@ void gs_textiles_crochet_chain_main()
         float u = lerp(-3.9, 0.27, t);
         float3 now = neck + float3(dir * u, 0.0);
         float r = 0.067 + 0.042 * (1.0 - smoothstep(-0.86, -0.25, u));
-        gs_textiles_crochet_chain_tube(prev, now, r, u + 4.0, float3(0.79, 0.554, 0.252), 2.0);
+        gs_textiles_crochet_chain_tube(prev, now, r, u + 4.0, gs_textiles_crochet_chain_gsp_hookColor, 2.0);
         prev = now;
     }
     for (int k = 1; k <= 16; k++)
@@ -358,7 +373,7 @@ void gs_textiles_crochet_chain_main()
         float t = float(k) / 16.0;
         float2 q = dir * (0.27 + 0.16 * sin(t * gs_textiles_crochet_chain_PI * 0.96)) + across * (0.122 * (1.0 - cos(gs_textiles_crochet_chain_PI * t)));
         float3 now = neck + float3(q, 0.025 * t);
-        gs_textiles_crochet_chain_tube(prev, now, lerp(0.070, 0.025, t), 4.3 + t * 0.4, float3(0.83, 0.60, 0.29), 2.0);
+        gs_textiles_crochet_chain_tube(prev, now, lerp(0.070, 0.025, t), 4.3 + t * 0.4, gs_textiles_crochet_chain_gsp_hookTipColor, 2.0);
         prev = now;
     }
     gs_textiles_crochet_chain_fragColor = float4(gs_textiles_crochet_chain_finish(gs_textiles_crochet_chain_yarnColor(base, -0.28), uv), 1);

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/12_velvet.glsl
-// Source SHA-1: 923bb2cd2c71533126e0018f0c7ab8022b493953
+// Source SHA-1: 4c56b5df5f6e94a1d3a28eb2734c82d567457951
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,17 @@ static float4 gs_textiles_velvet_gl_FragCoord;
 static float2 gs_textiles_velvet_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_velvet_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_velvet_gsp_velvetColor = float3(0.255, 0.051, 0.108);
+
+static float3 gs_textiles_velvet_gsp_sheenColor = float3(0.57, 0.188, 0.263);
+
+static float3 gs_textiles_velvet_gsp_foldHighlightColor = float3(0.18, 0.076, 0.11);
+
+static float gs_textiles_velvet_gsp_brushMarkStrength = 2.05;
+
+static float gs_textiles_velvet_gsp_fibreLength = 0.62;
 
 static const float gs_textiles_velvet_PI = 3.14159265359;
 
@@ -88,13 +99,13 @@ float3 gs_textiles_velvet_pile(float2 p, float face, float fp)
     float3 n = normalize(float3(-deriv, 1.0));
     float trail = p.y + 0.36 * sin(2.1 * p.x) - 0.17 * p.x;
     float brush = exp(-gs_textiles_velvet_sq((trail - 0.09) * 3.9)) * (0.79 + 0.21 * gs_textiles_velvet_noise(p * 4.0));
-    float lay = 1.03 + face * 1.82 + 2.05 * brush + 0.58 * deriv.x + 0.32 * (gs_textiles_velvet_noise(p * 6.0) - 0.5);
+    float lay = 1.03 + face * 1.82 + gs_textiles_velvet_gsp_brushMarkStrength * brush + 0.58 * deriv.x + 0.32 * (gs_textiles_velvet_noise(p * 6.0) - 0.5);
     float2 axis = float2(cos(lay), sin(lay));
     float nap = dot(axis, normalize(float2(-0.75, 0.53)));
     float3 light = normalize(float3(-0.77, 0.48, 0.39));
     float rake = gs_textiles_velvet_sat(0.45 + 0.80 * dot(n, light));
     float sheen = pow(rake, 1.9) * (0.49 + 0.49 * nap);
-    float3 c = float3(0.255, 0.051, 0.108) * (0.63 + 0.53 * rake) + float3(0.57, 0.188, 0.263) * sheen;
+    float3 c = gs_textiles_velvet_gsp_velvetColor * (0.63 + 0.53 * rake) + gs_textiles_velvet_gsp_sheenColor * sheen;
     float2 g = p * 117.0;
     float2 cell = floor(g);
     float footprint = fp * 117.0;
@@ -107,7 +118,7 @@ float3 gs_textiles_velvet_pile(float2 p, float face, float fp)
             float seed = gs_textiles_velvet_hash(id);
             float2 start = id + float2(gs_textiles_velvet_hash(id + 7.0), seed);
             float2 direction = mul(axis, gs_textiles_velvet_turn((seed - 0.5) * 0.88));
-            float len = 0.62 + 0.70 * gs_textiles_velvet_hash(id + 13.0);
+            float len = gs_textiles_velvet_gsp_fibreLength + 0.70 * gs_textiles_velvet_hash(id + 13.0);
             float2 rel = g - start;
             float t = gs_textiles_velvet_sat(dot(rel, direction) / len);
             float dist = length(rel - direction * len * t);
@@ -132,7 +143,7 @@ void gs_textiles_velvet_main()
     float nap = 0.009 * gs_textiles_velvet_noise(float2(p.x * 278.0, 3.0)) + 0.006 * gs_textiles_velvet_noise(float2(p.x * 88.0, 6.0));
     float2 folded = float2(p.x + 0.18, crest * 0.82 - 0.32);
     float3 face = gs_textiles_velvet_pile(folded, 1.0, fp);
-    face += float3(0.18, 0.076, 0.11) * exp(-gs_textiles_velvet_sq((crest + 0.055) * 11.0));
+    face += gs_textiles_velvet_gsp_foldHighlightColor * exp(-gs_textiles_velvet_sq((crest + 0.055) * 11.0));
     face *= 0.86 + 0.14 * smoothstep(-0.12, 0.0, crest);
     c = lerp(c, face, gs_textiles_velvet_aa(crest - nap, fp));
     float tips = exp(-gs_textiles_velvet_sq((crest - nap) * 170.0));

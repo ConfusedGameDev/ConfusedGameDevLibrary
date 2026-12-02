@@ -26,20 +26,38 @@
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
 /// <paramhints name = "time"><sg:DisplayName>Time</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
 /// <paramhints name = "open"><sg:DisplayName>Open</sg:DisplayName><sg:Range>-1, 1</sg:Range><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_armColor"><sg:DisplayName>Arm Colour</sg:DisplayName><sg:Default>0.655931, 0.223414, 0.113443</sg:Default></paramhints>
+/// <paramhints name = "c_armShadeColor"><sg:DisplayName>Arm Shade Colour</sg:DisplayName><sg:Default>0.223414, 0.0309655, 0.0189251</sg:Default></paramhints>
+/// <paramhints name = "c_spotColor"><sg:DisplayName>Spot Colour</sg:DisplayName><sg:Default>0.106539, 0.0106548, 0.00719441</sg:Default></paramhints>
+/// <paramhints name = "p_spotStrength"><sg:DisplayName>Spot Strength</sg:DisplayName><sg:Range>0, 1</sg:Range><sg:Default>0.7</sg:Default></paramhints>
+/// <paramhints name = "p_spotDensity"><sg:DisplayName>Spot Density</sg:DisplayName><sg:Range>20, 150</sg:Range><sg:Default>70</sg:Default></paramhints>
+/// <paramhints name = "c_liningColor"><sg:DisplayName>Cup Lining Colour</sg:DisplayName><sg:Default>0.655931, 0.284647, 0.178868</sg:Default></paramhints>
+/// <paramhints name = "c_rimColor"><sg:DisplayName>Rim Colour</sg:DisplayName><sg:Default>0.748414, 0.546195, 0.387865</sg:Default></paramhints>
+/// <paramhints name = "c_backgroundColor"><sg:DisplayName>Background Colour</sg:DisplayName><sg:Default>0.0173891, 0.0592535, 0.0537236</sg:Default></paramhints>
+/// <paramhints name = "timeSpeed"><sg:DisplayName>Time Speed</sg:DisplayName><sg:Range>0, 4</sg:Range><sg:Default>0</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Animal_SuctionCupWithADeformableSealingRim(
-    float2 uv, float scale, float resolution, float time, float open, float normalStrength,
+    float2 uv, float scale, float resolution, float time, float open, float3 c_armColor, float3 c_armShadeColor, float3 c_spotColor, float p_spotStrength, float p_spotDensity, float3 c_liningColor, float3 c_rimColor, float3 c_backgroundColor, float timeSpeed, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_armColor = GlslStudies_LinearToSRGB(c_armColor);
+    gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_armShadeColor = GlslStudies_LinearToSRGB(c_armShadeColor);
+    gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_spotColor = GlslStudies_LinearToSRGB(c_spotColor);
+    gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_spotStrength = p_spotStrength;
+    gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_spotDensity = p_spotDensity;
+    gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_liningColor = GlslStudies_LinearToSRGB(c_liningColor);
+    gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_rimColor = GlslStudies_LinearToSRGB(c_rimColor);
+    gs_animal_suction_cup_with_a_deformable_sealing_rim_gsp_backgroundColor = GlslStudies_LinearToSRGB(c_backgroundColor);
     gs_animal_suction_cup_with_a_deformable_sealing_rim_uOpen = clamp(open, -1.0, 1.0);   // Shader Graph does not enforce slider ranges
     float4 c;
-    gs_animal_suction_cup_with_a_deformable_sealing_rim_mainImage(fragCoord, float2(res, res), time, c);
+    gs_animal_suction_cup_with_a_deformable_sealing_rim_mainImage(fragCoord, float2(res, res), time + timeSpeed * _TimeParameters.x, c);
     color = GlslStudies_SRGBToLinear(c.rgb);
     height = GlslStudies_Luminance(saturate(c.rgb));
     normalTS = GlslStudies_NormalFromScreenHeight(uv, height, normalStrength);

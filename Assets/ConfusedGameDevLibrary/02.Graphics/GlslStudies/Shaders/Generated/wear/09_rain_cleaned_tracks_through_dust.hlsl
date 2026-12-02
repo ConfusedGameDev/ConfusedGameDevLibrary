@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/09_rain_cleaned_tracks_through_dust.glsl
-// Source SHA-1: c4e6738f622928a83132c91a929ffd29cbff38d7
+// Source SHA-1: d528fd308027f788ddad2ed784ee048ac15bcbfe
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-wear-lib-09-rain-cleaned-tracks-through-dust
@@ -19,6 +19,21 @@ static float4 gs_wear_rain_cleaned_tracks_through_dust_gl_FragCoord;
 static float2 gs_wear_rain_cleaned_tracks_through_dust_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_wear_rain_cleaned_tracks_through_dust_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_rain_cleaned_tracks_through_dust_gsp_dustColor = float3(0.74, 0.66, 0.51);
+
+static float3 gs_wear_rain_cleaned_tracks_through_dust_gsp_dustShadeColor = float3(0.38, 0.32, 0.24);
+
+static float gs_wear_rain_cleaned_tracks_through_dust_gsp_dustTranslucency = 0.14;
+
+static float gs_wear_rain_cleaned_tracks_through_dust_gsp_trackWidth = 0.03;
+
+static float gs_wear_rain_cleaned_tracks_through_dust_gsp_trackMeander = 0.055;
+
+static float gs_wear_rain_cleaned_tracks_through_dust_gsp_sedimentStrength = 0.91;
+
+static float gs_wear_rain_cleaned_tracks_through_dust_gsp_beadRarity = 0.64;
 
 float gs_wear_rain_cleaned_tracks_through_dust_hash(float2 p)
 {
@@ -81,7 +96,7 @@ float3 gs_wear_rain_cleaned_tracks_through_dust_courtyard(float2 p)
 
 float gs_wear_rain_cleaned_tracks_through_dust_channel(float y, float center, float seed)
 {
-    return center + 0.055 * sin(3.3 * y + seed) + 0.025 * sin(7.7 * y + 0.4 * seed) + 0.018 * sin(12.2 * y + seed);
+    return center + gs_wear_rain_cleaned_tracks_through_dust_gsp_trackMeander * sin(3.3 * y + seed) + 0.025 * sin(7.7 * y + 0.4 * seed) + 0.018 * sin(12.2 * y + seed);
 }
 
 float3 gs_wear_rain_cleaned_tracks_through_dust_study(float2 p)
@@ -90,10 +105,10 @@ float3 gs_wear_rain_cleaned_tracks_through_dust_study(float2 p)
     float grit = gs_wear_rain_cleaned_tracks_through_dust_noise(p * 330.0);
     float haze = gs_wear_rain_cleaned_tracks_through_dust_fbm(p * float2(3.3, 1.4));
     float clumps = smoothstep(0.56, 0.79, gs_wear_rain_cleaned_tracks_through_dust_noise(p * 118.0)) * (0.22 + 0.78 * coarse);
-    float3 dust = lerp(float3(0.38, 0.32, 0.24), float3(0.74, 0.66, 0.51), 0.42 * coarse + 0.36 * haze + 0.22 * grit);
+    float3 dust = lerp(gs_wear_rain_cleaned_tracks_through_dust_gsp_dustShadeColor, gs_wear_rain_cleaned_tracks_through_dust_gsp_dustColor, 0.42 * coarse + 0.36 * haze + 0.22 * grit);
     dust += 0.067 * (clumps - 0.19);
     float3 behind = gs_wear_rain_cleaned_tracks_through_dust_courtyard(p);
-    dust = lerp(dust, behind, 0.14 + 0.14 * (1.0 - haze));
+    dust = lerp(dust, behind, gs_wear_rain_cleaned_tracks_through_dust_gsp_dustTranslucency + 0.14 * (1.0 - haze));
     float clear = 0.0;
     float sediment = 0.0;
     float wetEdge = 0.0;
@@ -112,7 +127,7 @@ float3 gs_wear_rain_cleaned_tracks_through_dust_study(float2 p)
         float branch = (0.11 + 0.22 * gs_wear_rain_cleaned_tracks_through_dust_hash(id + 31.0)) * (gs_wear_rain_cleaned_tracks_through_dust_hash(id + 2.0) > 0.48 ? 1.0 : -1.0);
         float fork = line_g + branch * smoothstep(junction - 0.02, junction + 0.72, y);
         float tributary = step(0.30, gs_wear_rain_cleaned_tracks_through_dust_hash(id + 26.0));
-        float trunk = 0.022 + 0.030 * gs_wear_rain_cleaned_tracks_through_dust_hash(id + 18.0) + 0.021 * tributary * (1.0 - smoothstep(junction - 0.1, junction + 0.1, y));
+        float trunk = 0.022 + gs_wear_rain_cleaned_tracks_through_dust_gsp_trackWidth * gs_wear_rain_cleaned_tracks_through_dust_hash(id + 18.0) + 0.021 * tributary * (1.0 - smoothstep(junction - 0.1, junction + 0.1, y));
         float width = trunk * (0.88 + 0.19 * gs_wear_rain_cleaned_tracks_through_dust_noise(float2(y * 9.0, seed)));
         float branchWidth = width * (0.19 + 0.40 * gs_wear_rain_cleaned_tracks_through_dust_hash(id + 33.0));
         float d = abs(p.x - line_g) - width;
@@ -134,12 +149,12 @@ float3 gs_wear_rain_cleaned_tracks_through_dust_study(float2 p)
         }
     }
     float3 col = lerp(dust, behind + 0.025 * (grit - 0.5), clear * 0.96);
-    col = lerp(col, dust * (0.55 + 0.43 * clumps), sediment * 0.91 * (1.0 - clear));
+    col = lerp(col, dust * (0.55 + 0.43 * clumps), sediment * gs_wear_rain_cleaned_tracks_through_dust_gsp_sedimentStrength * (1.0 - clear));
     float2 cell = floor(p * 12.0);
     float2 f = frac(p * 12.0) - 0.5;
     f -= 0.55 * (float2(gs_wear_rain_cleaned_tracks_through_dust_hash(cell + 3.0), gs_wear_rain_cleaned_tracks_through_dust_hash(cell + 9.0)) - 0.5);
     float bead = length(f) / (0.024 + 0.16 * gs_wear_rain_cleaned_tracks_through_dust_sq(gs_wear_rain_cleaned_tracks_through_dust_hash(cell + 20.0)));
-    float pinned = (1.0 - smoothstep(0.76, 1.08, bead)) * smoothstep(0.64, 0.85, gs_wear_rain_cleaned_tracks_through_dust_hash(cell + 11.0)) * (1.0 - clear);
+    float pinned = (1.0 - smoothstep(0.76, 1.08, bead)) * smoothstep(gs_wear_rain_cleaned_tracks_through_dust_gsp_beadRarity, 0.85, gs_wear_rain_cleaned_tracks_through_dust_hash(cell + 11.0)) * (1.0 - clear);
     col = lerp(col, behind * 0.88 + ((float3)0.26) * gs_wear_rain_cleaned_tracks_through_dust_gauss(length(f - float2(-0.026, 0.037)) / 0.041), pinned * 0.79);
     col += wetEdge * float3(0.055, 0.067, 0.062);
     float r = closestDrop;

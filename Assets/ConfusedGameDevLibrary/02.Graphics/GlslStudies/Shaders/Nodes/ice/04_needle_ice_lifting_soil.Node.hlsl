@@ -24,17 +24,34 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_iceColor"><sg:DisplayName>Ice Colour</sg:DisplayName><sg:Default>0.868899, 0.911408, 0.767769</sg:Default></paramhints>
+/// <paramhints name = "c_iceShadeColor"><sg:DisplayName>Ice Shade Colour</sg:DisplayName><sg:Default>0.0331048, 0.0592535, 0.0549717</sg:Default></paramhints>
+/// <paramhints name = "c_soilColor"><sg:DisplayName>Soil Colour</sg:DisplayName><sg:Default>0.170645, 0.0788041, 0.0346841</sg:Default></paramhints>
+/// <paramhints name = "c_soilShadeColor"><sg:DisplayName>Soil Shade Colour</sg:DisplayName><sg:Default>0.010336, 0.00633137, 0.00411827</sg:Default></paramhints>
+/// <paramhints name = "c_pebbleColor"><sg:DisplayName>Pebble Colour</sg:DisplayName><sg:Default>0.342392, 0.223414, 0.11928</sg:Default></paramhints>
+/// <paramhints name = "p_needleThickness"><sg:DisplayName>Needle Thickness</sg:DisplayName><sg:Range>0.001, 0.02</sg:Range><sg:Default>0.0078</sg:Default></paramhints>
+/// <paramhints name = "p_ribbonBend"><sg:DisplayName>Ribbon Bend</sg:DisplayName><sg:Range>0, 0.4</sg:Range><sg:Default>0.125</sg:Default></paramhints>
+/// <paramhints name = "p_liftHeight"><sg:DisplayName>Lift Height</sg:DisplayName><sg:Range>0, 0.5</sg:Range><sg:Default>0.23</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Ice_NeedleIceLiftingSoil(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_iceColor, float3 c_iceShadeColor, float3 c_soilColor, float3 c_soilShadeColor, float3 c_pebbleColor, float p_needleThickness, float p_ribbonBend, float p_liftHeight, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_ice_needle_ice_lifting_soil_gsp_iceColor = GlslStudies_LinearToSRGB(c_iceColor);
+    gs_ice_needle_ice_lifting_soil_gsp_iceShadeColor = GlslStudies_LinearToSRGB(c_iceShadeColor);
+    gs_ice_needle_ice_lifting_soil_gsp_soilColor = GlslStudies_LinearToSRGB(c_soilColor);
+    gs_ice_needle_ice_lifting_soil_gsp_soilShadeColor = GlslStudies_LinearToSRGB(c_soilShadeColor);
+    gs_ice_needle_ice_lifting_soil_gsp_pebbleColor = GlslStudies_LinearToSRGB(c_pebbleColor);
+    gs_ice_needle_ice_lifting_soil_gsp_needleThickness = p_needleThickness;
+    gs_ice_needle_ice_lifting_soil_gsp_ribbonBend = p_ribbonBend;
+    gs_ice_needle_ice_lifting_soil_gsp_liftHeight = p_liftHeight;
     float4 c;
     gs_ice_needle_ice_lifting_soil_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

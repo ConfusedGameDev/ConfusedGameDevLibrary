@@ -24,17 +24,32 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_dustColor"><sg:DisplayName>Dust Colour</sg:DisplayName><sg:Default>0.507079, 0.393123, 0.223414</sg:Default></paramhints>
+/// <paramhints name = "c_dustShadeColor"><sg:DisplayName>Dust Shade Colour</sg:DisplayName><sg:Default>0.11928, 0.0835351, 0.0469642</sg:Default></paramhints>
+/// <paramhints name = "p_dustTranslucency"><sg:DisplayName>Dust Translucency</sg:DisplayName><sg:Range>0, 0.8</sg:Range><sg:Default>0.14</sg:Default></paramhints>
+/// <paramhints name = "p_trackWidth"><sg:DisplayName>Track Width</sg:DisplayName><sg:Range>0, 0.1</sg:Range><sg:Default>0.03</sg:Default></paramhints>
+/// <paramhints name = "p_trackMeander"><sg:DisplayName>Track Meander</sg:DisplayName><sg:Range>0, 0.2</sg:Range><sg:Default>0.055</sg:Default></paramhints>
+/// <paramhints name = "p_sedimentStrength"><sg:DisplayName>Sediment Edge Strength</sg:DisplayName><sg:Range>0, 1</sg:Range><sg:Default>0.91</sg:Default></paramhints>
+/// <paramhints name = "p_beadRarity"><sg:DisplayName>Bead Rarity</sg:DisplayName><sg:Range>0, 0.84</sg:Range><sg:Default>0.64</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Wear_RainCleanedTracksThroughDust(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_dustColor, float3 c_dustShadeColor, float p_dustTranslucency, float p_trackWidth, float p_trackMeander, float p_sedimentStrength, float p_beadRarity, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_wear_rain_cleaned_tracks_through_dust_gsp_dustColor = GlslStudies_LinearToSRGB(c_dustColor);
+    gs_wear_rain_cleaned_tracks_through_dust_gsp_dustShadeColor = GlslStudies_LinearToSRGB(c_dustShadeColor);
+    gs_wear_rain_cleaned_tracks_through_dust_gsp_dustTranslucency = p_dustTranslucency;
+    gs_wear_rain_cleaned_tracks_through_dust_gsp_trackWidth = p_trackWidth;
+    gs_wear_rain_cleaned_tracks_through_dust_gsp_trackMeander = p_trackMeander;
+    gs_wear_rain_cleaned_tracks_through_dust_gsp_sedimentStrength = p_sedimentStrength;
+    gs_wear_rain_cleaned_tracks_through_dust_gsp_beadRarity = p_beadRarity;
     float4 c;
     gs_wear_rain_cleaned_tracks_through_dust_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

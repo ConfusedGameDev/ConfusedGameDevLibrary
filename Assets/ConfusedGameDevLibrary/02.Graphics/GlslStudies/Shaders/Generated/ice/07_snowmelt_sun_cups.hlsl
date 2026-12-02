@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   ice/lib/07_snowmelt_sun_cups.glsl
-// Source SHA-1: 82bb460a561ec32ce2bea9f845869d81c245e48f
+// Source SHA-1: 3ef4203a0c9e3bb3316963e17a1f47745471d41c
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_ice_snowmelt_sun_cups_gl_FragCoord;
 static float2 gs_ice_snowmelt_sun_cups_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_ice_snowmelt_sun_cups_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_ice_snowmelt_sun_cups_gsp_snowColor = float3(0.61, 0.72, 0.79);
+
+static float3 gs_ice_snowmelt_sun_cups_gsp_snowShadeColor = float3(0.47, 0.61, 0.73);
+
+static float gs_ice_snowmelt_sun_cups_gsp_cupDensity = 2.8;
+
+static float gs_ice_snowmelt_sun_cups_gsp_cupDepth = 0.183;
+
+static float gs_ice_snowmelt_sun_cups_gsp_rimSoftness = 0.0275;
+
+static float gs_ice_snowmelt_sun_cups_gsp_dirtStrength = 0.33;
+
+static float gs_ice_snowmelt_sun_cups_gsp_grainContrast = 0.051;
 
 float gs_ice_snowmelt_sun_cups_hash(float2 p)
 {
@@ -57,7 +72,7 @@ float gs_ice_snowmelt_sun_cups_fbm(float2 p)
 
 float gs_ice_snowmelt_sun_cups_terrain(float2 p)
 {
-    float2 q = p * 2.8;
+    float2 q = p * gs_ice_snowmelt_sun_cups_gsp_cupDensity;
     q += 0.46 * float2(gs_ice_snowmelt_sun_cups_noise2(q * 0.64), gs_ice_snowmelt_sun_cups_noise2(q * 0.64 + 5.1));
     float basin = 4.0;
     for (int j = -1; j <= 1; j++)
@@ -70,11 +85,11 @@ float gs_ice_snowmelt_sun_cups_terrain(float2 p)
             d.x += 0.19 * d.y;
             float curve = dot(d, d) * (0.83 + 0.35 * gs_ice_snowmelt_sun_cups_hash(id + 4.6));
             float blend = max(0.0, 0.11 - abs(basin - curve)) / 0.11;
-            basin = min(basin, curve) - 0.0275 * blend * blend;
+            basin = min(basin, curve) - gs_ice_snowmelt_sun_cups_gsp_rimSoftness * blend * blend;
         }
     }
     float rolling = 0.126 * sin(1.26 * p.x + 0.49 * p.y) + 0.074 * sin(2.3 * p.y - 0.67 * p.x);
-    return rolling + 0.183 * (1.0 - exp(-3.6 * basin)) + 0.0065 * gs_ice_snowmelt_sun_cups_noise2(p * 26.0);
+    return rolling + gs_ice_snowmelt_sun_cups_gsp_cupDepth * (1.0 - exp(-3.6 * basin)) + 0.0065 * gs_ice_snowmelt_sun_cups_noise2(p * 26.0);
 }
 
 float gs_ice_snowmelt_sun_cups_trace(float3 ro, float3 rd)
@@ -129,11 +144,11 @@ void gs_ice_snowmelt_sun_cups_main()
     float localDepth = h - 0.126 * sin(1.26 * p.x + 0.49 * p.y) - 0.074 * sin(2.3 * p.y - 0.67 * p.x);
     float snowGrain = gs_ice_snowmelt_sun_cups_fbm(p.xy * 118.0);
     float light = max(dot(sun, n), 0.0) * visibility;
-    float3 shade = lerp(float3(0.47, 0.61, 0.73), float3(0.61, 0.72, 0.79), smoothstep(0.0, 0.14, localDepth));
+    float3 shade = lerp(gs_ice_snowmelt_sun_cups_gsp_snowShadeColor, gs_ice_snowmelt_sun_cups_gsp_snowColor, smoothstep(0.0, 0.14, localDepth));
     float3 snow = shade + float3(0.39, 0.30, 0.19) * light + 0.048 * light;
     float dirt = smoothstep(0.64, 0.83, snowGrain + 0.13 * gs_ice_snowmelt_sun_cups_noise2(p.xy * 23.0)) * smoothstep(0.22, 0.67, gs_ice_snowmelt_sun_cups_noise2(p.xy * 2.2)) * (1.0 - smoothstep(0.022, 0.082, localDepth));
-    snow *= 1.0 - 0.33 * dirt;
-    snow += 0.051 * (snowGrain - 0.5) + 0.075 * light * pow(gs_ice_snowmelt_sun_cups_noise2(p.xy * 213.0), 7.0);
+    snow *= 1.0 - gs_ice_snowmelt_sun_cups_gsp_dirtStrength * dirt;
+    snow += gs_ice_snowmelt_sun_cups_gsp_grainContrast * (snowGrain - 0.5) + 0.075 * light * pow(gs_ice_snowmelt_sun_cups_noise2(p.xy * 213.0), 7.0);
     gs_ice_snowmelt_sun_cups_fragColor = float4(snow, 1);
 }
 

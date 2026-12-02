@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   mechanical/lib/09_telescoping_tube_with_collar.glsl
-// Source SHA-1: 5749f264467646ccafc01849c9e6c71029c8c9fa
+// Source SHA-1: d60653542c2609f38699ad2dacc7918648680af7
 // </auto-generated>
 //
 // Filmic curve by Krzysztof Narkowicz. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_mechanical_telescoping_tube_with_collar_gl_FragCoord;
 static float2 gs_mechanical_telescoping_tube_with_collar_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_mechanical_telescoping_tube_with_collar_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_mechanical_telescoping_tube_with_collar_gsp_barrelColor = float3(0.09, 0.119, 0.139);
+
+static float gs_mechanical_telescoping_tube_with_collar_gsp_barrelRoughness = 0.32;
+
+static float3 gs_mechanical_telescoping_tube_with_collar_gsp_alloyColor = float3(0.72, 0.75, 0.76);
+
+static float3 gs_mechanical_telescoping_tube_with_collar_gsp_slidingTubeColor = float3(0.56, 0.61, 0.65);
+
+static float3 gs_mechanical_telescoping_tube_with_collar_gsp_colletColor = float3(0.76, 0.365, 0.116);
+
+static float3 gs_mechanical_telescoping_tube_with_collar_gsp_sealColor = float3(0.034, 0.038, 0.041);
+
+static float gs_mechanical_telescoping_tube_with_collar_gsp_knurlDepth = 0.019;
 
 static const float gs_mechanical_telescoping_tube_with_collar_PI = 3.14159265;
 static const float gs_mechanical_telescoping_tube_with_collar_TAU = 6.28318531;
@@ -111,7 +126,7 @@ float2 gs_mechanical_telescoping_tube_with_collar_scene(float3 p)
     collet = max(collet, -max(abs(slot.y) - 0.015, -0.16 - x));
     part = gs_mechanical_telescoping_tube_with_collar_unite(part, float2(collet, gs_mechanical_telescoping_tube_with_collar_BRASS));
     float diamond = min(abs(sin(36.0 * x + 13.0 * ang)), abs(sin(36.0 * x - 13.0 * ang)));
-    float knurl = 0.019 * smoothstep(0.04, 0.69, diamond);
+    float knurl = gs_mechanical_telescoping_tube_with_collar_gsp_knurlDepth * smoothstep(0.04, 0.69, diamond);
     float gripBand = smoothstep(-0.285, -0.247, x) * (1.0 - smoothstep(0.116, 0.152, x));
     float outer = 0.539 + gripBand * knurl - 0.073 * smoothstep(0.149, 0.262, x);
     float lock = gs_mechanical_telescoping_tube_with_collar_tube(r, x, -0.319, 0.271, outer, colletOuter + 0.010, 0.012);
@@ -263,27 +278,27 @@ float3 gs_mechanical_telescoping_tube_with_collar_render(float2 samplePos)
         float tooth = frac(52.9829189 * frac(dot(samplePos, float2(0.06711056, 0.00583715))));
         return gs_mechanical_telescoping_tube_with_collar_exposure(gs_mechanical_telescoping_tube_with_collar_FLOOR_TINT * (0.44 + 0.61 * falloff) * (0.29 + 0.71 * shadow) * ao * (0.985 + 0.030 * tooth));
     }
-    float3 tint = float3(0.56, 0.61, 0.65);
+    float3 tint = gs_mechanical_telescoping_tube_with_collar_gsp_slidingTubeColor;
     float rough = 0.20;
     float metal = 0.94;
     if (hit.y == gs_mechanical_telescoping_tube_with_collar_BRASS)
     {
-        tint = float3(0.76, 0.365, 0.116);
+        tint = gs_mechanical_telescoping_tube_with_collar_gsp_colletColor;
         rough = 0.24;
     }
     if (hit.y == gs_mechanical_telescoping_tube_with_collar_OXIDE)
     {
-        tint = float3(0.090, 0.119, 0.139);
-        rough = 0.32;
+        tint = gs_mechanical_telescoping_tube_with_collar_gsp_barrelColor;
+        rough = gs_mechanical_telescoping_tube_with_collar_gsp_barrelRoughness;
     }
     if (hit.y == gs_mechanical_telescoping_tube_with_collar_ALLOY)
     {
-        tint = float3(0.72, 0.75, 0.76);
+        tint = gs_mechanical_telescoping_tube_with_collar_gsp_alloyColor;
         rough = 0.29;
     }
     if (hit.y == gs_mechanical_telescoping_tube_with_collar_RUBBER)
     {
-        tint = float3(0.034, 0.038, 0.041);
+        tint = gs_mechanical_telescoping_tube_with_collar_gsp_sealColor;
         rough = 0.64;
         metal = 0.03;
     }

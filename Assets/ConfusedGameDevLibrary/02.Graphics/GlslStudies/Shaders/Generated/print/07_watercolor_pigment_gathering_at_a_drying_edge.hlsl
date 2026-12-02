@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   print/lib/07_watercolor_pigment_gathering_at_a_drying_edge.glsl
-// Source SHA-1: 0b71c7581707d1cb63315315fcdfd890bd0e9c94
+// Source SHA-1: c602507675e91f976f79797209cd6ef935e48b12
 // </auto-generated>
 //
 // Watercolor pigment gathering at a drying edge
@@ -18,6 +18,21 @@ static float4 gs_print_watercolor_pigment_gathering_at_a_drying_edge_gl_FragCoor
 static float2 gs_print_watercolor_pigment_gathering_at_a_drying_edge_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_print_watercolor_pigment_gathering_at_a_drying_edge_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_paperColor = float3(0.947, 0.92, 0.847);
+
+static float gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_paperRoughness = 1.27;
+
+static float3 gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_backgroundColor = float3(0.157, 0.168, 0.157);
+
+static float gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_washDensity = 0.46;
+
+static float gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_terraceStrength = 0.4;
+
+static float gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_edgeGathering = 1.05;
+
+static float gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_edgeWaviness = 0.062;
 
 float gs_print_watercolor_pigment_gathering_at_a_drying_edge_hashCell(int2 p)
 {
@@ -120,21 +135,21 @@ void gs_print_watercolor_pigment_gathering_at_a_drying_edge_main()
     float tooth = gs_print_watercolor_pigment_gathering_at_a_drying_edge_pulpHeight(w);
     float f = gs_print_watercolor_pigment_gathering_at_a_drying_edge_strands(w);
     float flow = gs_print_watercolor_pigment_gathering_at_a_drying_edge_cloud(s * 5.0 + float2(0.7, 5.8));
-    float ridge = s.y + 0.19 + 0.062 * sin(7.0 * s.x) + 0.064 * sin(2.2 + s.x * 15.0) + 0.056 * (gs_print_watercolor_pigment_gathering_at_a_drying_edge_cloud(s * 19.0) - 0.48);
+    float ridge = s.y + 0.19 + gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_edgeWaviness * sin(7.0 * s.x) + 0.064 * sin(2.2 + s.x * 15.0) + 0.056 * (gs_print_watercolor_pigment_gathering_at_a_drying_edge_cloud(s * 19.0) - 0.48);
     float edge = ridge + 0.007 * (tooth - 0.5) - 0.0025 * f;
     float shoulder = s.x - 0.83 + 0.071 * (gs_print_watercolor_pigment_gathering_at_a_drying_edge_cloud(s * 13.0) - 0.5);
     float wet = gs_print_watercolor_pigment_gathering_at_a_drying_edge_inside(max(-edge, shoulder));
-    float bead = exp(-abs(edge - 0.004) / (0.004 + 0.013 * flow)) * (1.05 + 1.15 * flow);
+    float bead = exp(-abs(edge - 0.004) / (0.004 + 0.013 * flow)) * (gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_edgeGathering + 1.15 * flow);
     float terrace = exp(-abs(edge - 0.043 - 0.025 * (gs_print_watercolor_pigment_gathering_at_a_drying_edge_cloud(s * 16.0) - 0.5)) / 0.009) * smoothstep(0.32, 0.66, flow);
     float packed = (1.0 - smoothstep(0.28, 0.56, tooth)) * (0.26 + 0.99 * smoothstep(0.36, 0.67, flow));
     float diffusion = 0.10 + 0.65 * flow + 0.57 * smoothstep(-0.04, 0.44, s.y);
-    float3 c = gs_print_watercolor_pigment_gathering_at_a_drying_edge_stock(w, float3(0.947, 0.92, 0.847), 1.27);
-    float3 pigment = float3(2.18, 0.79, 0.43) * (0.46 * diffusion + bead + 0.40 * terrace) + float3(1.28, 0.95, 0.60) * packed;
+    float3 c = gs_print_watercolor_pigment_gathering_at_a_drying_edge_stock(w, gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_paperColor, gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_paperRoughness);
+    float3 pigment = float3(2.18, 0.79, 0.43) * (gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_washDensity * diffusion + bead + gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_terraceStrength * terrace) + float3(1.28, 0.95, 0.60) * packed;
     c *= exp(-wet * pigment);
     float old = edge + 0.081 + 0.052 * (gs_print_watercolor_pigment_gathering_at_a_drying_edge_cloud(s * 7.0 + 9.0) - 0.52);
     c *= exp(-float3(0.36, 0.26, 0.15) * (gs_print_watercolor_pigment_gathering_at_a_drying_edge_inside(-old) * (0.10 + 0.11 * flow) + (0.11 + 0.47 * smoothstep(0.29, 0.63, flow + 0.24 * (0.5 - tooth))) * exp(-abs(old) * 250.0)));
     float page = w.x + 0.608 + 0.071 * w.y + gs_print_watercolor_pigment_gathering_at_a_drying_edge_deckle(w);
-    float3 table = float3(0.157, 0.168, 0.157) * (0.66 + 0.28 * smoothstep(-0.02, -0.003, -page));
+    float3 table = gs_print_watercolor_pigment_gathering_at_a_drying_edge_gsp_backgroundColor * (0.66 + 0.28 * smoothstep(-0.02, -0.003, -page));
     c = lerp(table, c, gs_print_watercolor_pigment_gathering_at_a_drying_edge_inside(-page));
     gs_print_watercolor_pigment_gathering_at_a_drying_edge_fragColor = float4(c, 1.0);
 }

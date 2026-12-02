@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   print/lib/05_offset_halftone_rosette.glsl
-// Source SHA-1: 00a476845934e3528eadd726b66f7d9a6f65439d
+// Source SHA-1: dfa6b988c69870b1ec5b0192e4b4776df75adea5
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-print-lib-05-offset-halftone-rosette
@@ -20,6 +20,17 @@ static float2 gs_print_offset_halftone_rosette_uResolution;   // upstream unifor
 static float gs_print_offset_halftone_rosette_uOpen;   // upstream uniform 'uOpen'
 
 static float4 gs_print_offset_halftone_rosette_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_print_offset_halftone_rosette_gsp_paperColor = float3(0.91, 0.838, 0.69);
+
+static float gs_print_offset_halftone_rosette_gsp_screenRuling = 34.0;
+
+static float gs_print_offset_halftone_rosette_gsp_inkDensity = 0.9;
+
+static float gs_print_offset_halftone_rosette_gsp_dotRoughness = 0.085;
+
+static float gs_print_offset_halftone_rosette_gsp_inkGloss = 0.012;
 
 float gs_print_offset_halftone_rosette_hash2(float2 cell)
 {
@@ -137,7 +148,7 @@ float2 gs_print_offset_halftone_rosette_plate(float2 p, float angle, float freq,
     int i = int(area);
     float limit = lerp(cut[i], cut[i + 1], frac(area)) * sign(0.5 - cov);
     float tooth = paper.x - 0.16;
-    float edge = v - limit + 0.085 * tooth + 0.037 * (gs_print_offset_halftone_rosette_noise2(p * 340.0 + float(channel) * 21.0) - 0.5);
+    float edge = v - limit + gs_print_offset_halftone_rosette_gsp_dotRoughness * tooth + 0.037 * (gs_print_offset_halftone_rosette_noise2(p * 340.0 + float(channel) * 21.0) - 0.5);
     float aa = clamp(0.54 * fwidth(v), 0.024, 0.62);
     float weight = smoothstep(-aa, aa, edge) * smoothstep(0.00025, 0.012, cov);
     float ridge = weight * exp(-edge * edge / 0.060);
@@ -147,10 +158,10 @@ float2 gs_print_offset_halftone_rosette_plate(float2 p, float angle, float freq,
 float3 gs_print_offset_halftone_rosette_spot(float2 p)
 {
     float2 relief = gs_print_offset_halftone_rosette_pulpMat(p * 0.94);
-    float2 c = gs_print_offset_halftone_rosette_plate(p, 0.261799, 34.0, 0, float2(0.04, 0.15), relief);
-    float2 m = gs_print_offset_halftone_rosette_plate(p, 1.308997, 34.0, 1, float2(0.13, -0.06), relief);
-    float2 y = gs_print_offset_halftone_rosette_plate(p, 0.0, 34.0, 2, float2(0.23, 0.13), relief);
-    float2 k = gs_print_offset_halftone_rosette_plate(p, 0.785398, 34.0, 3, float2(-0.03, 0.09), relief);
+    float2 c = gs_print_offset_halftone_rosette_plate(p, 0.261799, gs_print_offset_halftone_rosette_gsp_screenRuling, 0, float2(0.04, 0.15), relief);
+    float2 m = gs_print_offset_halftone_rosette_plate(p, 1.308997, gs_print_offset_halftone_rosette_gsp_screenRuling, 1, float2(0.13, -0.06), relief);
+    float2 y = gs_print_offset_halftone_rosette_plate(p, 0.0, gs_print_offset_halftone_rosette_gsp_screenRuling, 2, float2(0.23, 0.13), relief);
+    float2 k = gs_print_offset_halftone_rosette_plate(p, 0.785398, gs_print_offset_halftone_rosette_gsp_screenRuling, 3, float2(-0.03, 0.09), relief);
     float fibers = 0.00084 * relief.x + 0.00051 * gs_print_offset_halftone_rosette_cloud(p * 82.0);
     float h = fibers + 0.00066 * c.x + 0.00071 * m.x + 0.00052 * y.x + 0.00084 * k.x + 0.00075 * (c.y + m.y + y.y + k.y);
     float2 dx = ddx(p);
@@ -158,12 +169,12 @@ float3 gs_print_offset_halftone_rosette_spot(float2 p)
     float det = dx.x * dy.y - dx.y * dy.x;
     float2 grad = float2(ddx(h) * dy.y - ddy(h) * dx.y, dx.x * ddy(h) - dy.x * ddx(h)) / max(0.0000001, det);
     float3 n = normalize(float3(-grad, 1.0));
-    float pores = 0.90 + 0.22 * gs_print_offset_halftone_rosette_noise2(p * 280.0) - 0.06 * relief.y;
+    float pores = gs_print_offset_halftone_rosette_gsp_inkDensity + 0.22 * gs_print_offset_halftone_rosette_noise2(p * 280.0) - 0.06 * relief.y;
     float3 density = c.x * float3(2.20, 0.47, 0.25) + m.x * float3(0.14, 2.14, 1.01) + y.x * float3(0.016, 0.14, 2.46) + k.x * float3(1.85, 1.82, 1.71);
-    float3 paperColor = float3(0.91, 0.838, 0.690) * (0.96 + 0.043 * gs_print_offset_halftone_rosette_cloud(p * 11.0));
+    float3 paperColor = gs_print_offset_halftone_rosette_gsp_paperColor * (0.96 + 0.043 * gs_print_offset_halftone_rosette_cloud(p * 11.0));
     float3 body = paperColor * exp(-density * pores);
     float stacked = c.x + m.x + y.x + k.x;
-    float spec = 0.012 * stacked * pow(max(0.0, dot(n, normalize(float3(-0.26, 0.16, 1.0)))), 32.0);
+    float spec = gs_print_offset_halftone_rosette_gsp_inkGloss * stacked * pow(max(0.0, dot(n, normalize(float3(-0.26, 0.16, 1.0)))), 32.0);
     float3 light = normalize(float3(-0.73, 0.46, 0.73));
     return body * (0.49 + 0.78 * max(0.0, dot(n, light))) + spec;
 }

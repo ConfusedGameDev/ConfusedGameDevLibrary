@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/01_human_iris_fibres_responding_to_pupil_dilation.glsl
-// Source SHA-1: 1e5eeae2bd3911a2f53d72679f7ac2ce7646a4bd
+// Source SHA-1: efe84d69d987dc9758d536ce2cb0ac123d4ce80d
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -21,6 +21,23 @@ static float2 gs_animal_human_iris_fibres_responding_to_pupil_dilation_uResoluti
 static float gs_animal_human_iris_fibres_responding_to_pupil_dilation_uDilation;   // upstream uniform 'uDilation'
 
 static float4 gs_animal_human_iris_fibres_responding_to_pupil_dilation_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_irisColor = float3(0.58, 0.62, 0.46);
+
+static float3 gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_irisShadeColor = float3(0.18, 0.265, 0.235);
+
+static float3 gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_collaretteColor = float3(0.76, 0.51, 0.235);
+
+static float gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_collaretteWidth = 0.17;
+
+static float gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_cryptDepth = 0.53;
+
+static float3 gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_scleraColor = float3(0.91, 0.87, 0.78);
+
+static float3 gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_veinColor = float3(0.65, 0.34, 0.31);
+
+static float gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_veinStrength = 0.22;
 
 float gs_animal_human_iris_fibres_responding_to_pupil_dilation_pixel()
 {
@@ -111,17 +128,17 @@ void gs_animal_human_iris_fibres_responding_to_pupil_dilation_main()
     float relief = 0.0033 * lace + 0.007 * bundles + 0.0042 * fibre + 0.014 * cuff - 0.010 * crypt - 0.009 * furrow;
     float3 n = gs_animal_human_iris_fibres_responding_to_pupil_dilation_bump(relief);
     float3 L = normalize(float3(-0.55, 0.59, 0.65));
-    float3 green = lerp(float3(0.18, 0.265, 0.235), float3(0.58, 0.62, 0.46), 0.68 * bundles + 0.32 * fibre);
-    float honey = (1.0 - smoothstep(collar - 0.13, collar + 0.17, t)) * (0.48 + 0.40 * gs_animal_human_iris_fibres_responding_to_pupil_dilation_periodicNoise(a, 13.0, 1.0));
-    float3 stroma = lerp(green, lerp(float3(0.37, 0.24, 0.11), float3(0.76, 0.51, 0.235), fibre), honey);
-    stroma *= (0.65 + 0.4 * max(dot(n, L), 0.0)) * (1.0 - 0.53 * crypt - 0.29 * furrow);
+    float3 green = lerp(gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_irisShadeColor, gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_irisColor, 0.68 * bundles + 0.32 * fibre);
+    float honey = (1.0 - smoothstep(collar - 0.13, collar + gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_collaretteWidth, t)) * (0.48 + 0.40 * gs_animal_human_iris_fibres_responding_to_pupil_dilation_periodicNoise(a, 13.0, 1.0));
+    float3 stroma = lerp(green, lerp(float3(0.37, 0.24, 0.11), gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_collaretteColor, fibre), honey);
+    stroma *= (0.65 + 0.4 * max(dot(n, L), 0.0)) * (1.0 - gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_cryptDepth * crypt - 0.29 * furrow);
     stroma += float3(0.105, 0.105, 0.071) * lace;
     stroma += float3(0.13, 0.107, 0.062) * (cuff + 0.18 * ridge) * (0.33 + 0.60 * bundles);
     stroma *= 1.0 - 0.66 * smoothstep(0.86, 1.0, t);
     stroma = lerp(float3(0.115, 0.080, 0.052), stroma, smoothstep(0.009, 0.045, t + 0.01 * (bundles - 0.5)));
-    float3 sclera = lerp(float3(0.70, 0.63, 0.57), float3(0.91, 0.87, 0.78), 0.6 + 0.22 * gs_animal_human_iris_fibres_responding_to_pupil_dilation_fbm(p * 8.0));
+    float3 sclera = lerp(float3(0.70, 0.63, 0.57), gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_scleraColor, 0.6 + 0.22 * gs_animal_human_iris_fibres_responding_to_pupil_dilation_fbm(p * 8.0));
     float vessel = abs(sin(14.0 * a + 1.9 * sin(5.0 * r + 7.0 * a) + 1.1 * sin(13.0 * r + 3.0 * a)));
-    sclera = lerp(sclera, float3(0.65, 0.34, 0.31), 0.22 * exp(-23.0 * vessel) * smoothstep(0.83, 1.29, r));
+    sclera = lerp(sclera, gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_veinColor, gs_animal_human_iris_fibres_responding_to_pupil_dilation_gsp_veinStrength * exp(-23.0 * vessel) * smoothstep(0.83, 1.29, r));
     sclera *= 0.90 - 0.15 * exp(-18.0 * abs(r - gs_animal_human_iris_fibres_responding_to_pupil_dilation_limbus)) + 0.04 * p.y;
     float3 col = lerp(stroma, sclera, smoothstep(gs_animal_human_iris_fibres_responding_to_pupil_dilation_limbus - 0.009, gs_animal_human_iris_fibres_responding_to_pupil_dilation_limbus + 0.013, r));
     col = lerp(float3(0.014, 0.019, 0.018), col, smoothstep(pupil - gs_animal_human_iris_fibres_responding_to_pupil_dilation_pixel(), pupil + gs_animal_human_iris_fibres_responding_to_pupil_dilation_pixel(), r));

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/16_water_staining.glsl
-// Source SHA-1: bbfd9efd8763f7e61c5745b3cf2cc0abafa5eaed
+// Source SHA-1: 8588fd13b5054d857c6973cf39924077c357e779
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -22,6 +22,23 @@ static float2 gs_wear_water_staining_uResolution;   // upstream uniform 'uResolu
 static float gs_wear_water_staining_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_wear_water_staining_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_water_staining_gsp_plasterColor = float3(0.884, 0.846, 0.734);
+
+static float3 gs_wear_water_staining_gsp_plasterShadeColor = float3(0.755, 0.715, 0.596);
+
+static float3 gs_wear_water_staining_gsp_stainColor = float3(0.65, 0.503, 0.305);
+
+static float gs_wear_water_staining_gsp_stainStrength = 0.23;
+
+static float3 gs_wear_water_staining_gsp_dampColor = float3(0.465, 0.417, 0.329);
+
+static float gs_wear_water_staining_gsp_stainSize = 1.0;
+
+static float gs_wear_water_staining_gsp_tideLineDarkness = 0.15;
+
+static float gs_wear_water_staining_gsp_edgeRoughness = 0.134;
 
 float gs_wear_water_staining_hash(float2 v)
 {
@@ -102,7 +119,7 @@ float gs_wear_water_staining_footprint(float2 p, float extent)
     float basin = length((q - float2(0.06, -0.26)) * float2(1.02, 1.18)) - 0.46 * extent;
     float channel = length((q - float2(-0.10, -0.45)) * float2(2.8, 1.04)) - 0.44 * extent;
     float side = length((q - float2(0.28, -0.23)) * float2(1.52, 1.24)) - 0.30 * extent;
-    return min(basin, min(channel, side)) + 0.134 * noise_g + 0.012 * (gs_wear_water_staining_fbm(p * 47.0) - 0.5);
+    return min(basin, min(channel, side)) + gs_wear_water_staining_gsp_edgeRoughness * noise_g + 0.012 * (gs_wear_water_staining_fbm(p * 47.0) - 0.5);
 }
 
 void gs_wear_water_staining_main()
@@ -111,19 +128,19 @@ void gs_wear_water_staining_main()
     float2 c = p - float2(-0.18, 0.385);
     float stoneGrain = gs_wear_water_staining_fbm(p * 56.0);
     float mottling = gs_wear_water_staining_fbm(p * 8.0);
-    float edge = gs_wear_water_staining_footprint(p, 1.0 + 0.049 * (1.0 - exp(-0.13 * max(gs_wear_water_staining_uTime, 0.0))));
+    float edge = gs_wear_water_staining_footprint(p, gs_wear_water_staining_gsp_stainSize + 0.049 * (1.0 - exp(-0.13 * max(gs_wear_water_staining_uTime, 0.0))));
     float inner = edge + 0.112 + 0.042 * sin(5.0 * p.x + 2.8 * p.y);
     float recent = edge + 0.228 + 0.09 * p.x + 0.077 * sin(6.0 * p.y);
     float salt = exp(-abs(edge + 0.011) * 45.0) * smoothstep(0.31, 0.70, stoneGrain);
     float roughness = 0.012 * gs_wear_water_staining_fbm(p * 11.0) + 0.0037 * stoneGrain + 0.003 * salt;
-    float3 plaster = lerp(float3(0.755, 0.715, 0.596), float3(0.884, 0.846, 0.734), mottling);
+    float3 plaster = lerp(gs_wear_water_staining_gsp_plasterShadeColor, gs_wear_water_staining_gsp_plasterColor, mottling);
     float3 col = plaster * (0.79 + 0.23 * gs_wear_water_staining_bump(roughness) + 0.06 * stoneGrain);
-    col = lerp(col, float3(0.65, 0.503, 0.305) * (0.89 + 0.18 * mottling), (1.0 - smoothstep(-0.030, 0.036, edge)) * (0.23 + 0.21 * mottling));
-    col *= 1.0 - (0.15 + 0.18 * stoneGrain) * exp(-abs(edge) * 115.0);
+    col = lerp(col, gs_wear_water_staining_gsp_stainColor * (0.89 + 0.18 * mottling), (1.0 - smoothstep(-0.030, 0.036, edge)) * (gs_wear_water_staining_gsp_stainStrength + 0.21 * mottling));
+    col *= 1.0 - (gs_wear_water_staining_gsp_tideLineDarkness + 0.18 * stoneGrain) * exp(-abs(edge) * 115.0);
     col += float3(0.19, 0.18, 0.14) * salt;
     col *= 1.0 - 0.26 * exp(-abs(inner) * 72.0) * (0.49 + 0.73 * mottling) - 0.045 * gs_wear_water_staining_inside(inner);
     col += float3(0.081, 0.071, 0.052) * gs_wear_water_staining_gauss((inner + 0.020) / 0.015) * stoneGrain;
-    col = lerp(col, float3(0.465, 0.417, 0.329) * (0.77 + 0.37 * mottling), 0.40 * (1.0 - smoothstep(-0.055, 0.04, recent)));
+    col = lerp(col, gs_wear_water_staining_gsp_dampColor * (0.77 + 0.37 * mottling), 0.40 * (1.0 - smoothstep(-0.055, 0.04, recent)));
     float wick = gs_wear_water_staining_gauss((c.x - 0.024 * sin(c.y * 12.0)) / 0.030) * smoothstep(0.05, 0.31, -c.y) * (1.0 - smoothstep(0.60, 0.78, -c.y));
     col *= 1.0 - 0.14 * wick;
     float2 e = c * float2(1.0, 1.15);

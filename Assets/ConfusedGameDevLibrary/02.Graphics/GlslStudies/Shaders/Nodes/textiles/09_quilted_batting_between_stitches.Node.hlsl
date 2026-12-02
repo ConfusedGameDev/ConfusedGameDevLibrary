@@ -24,17 +24,32 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_topClothColor"><sg:DisplayName>Top Cloth Colour</sg:DisplayName><sg:Default>0.0549717, 0.204902, 0.195994</sg:Default></paramhints>
+/// <paramhints name = "c_stitchColor"><sg:DisplayName>Stitch Colour</sg:DisplayName><sg:Default>0.67386, 0.554222, 0.2957</sg:Default></paramhints>
+/// <paramhints name = "c_battingColor"><sg:DisplayName>Batting Colour</sg:DisplayName><sg:Default>0.748414, 0.692071, 0.477</sg:Default></paramhints>
+/// <paramhints name = "c_backingColor"><sg:DisplayName>Backing Colour</sg:DisplayName><sg:Default>0.0889815, 0.147319, 0.100482</sg:Default></paramhints>
+/// <paramhints name = "c_backgroundColor"><sg:DisplayName>Background Colour</sg:DisplayName><sg:Default>0.178868, 0.120601, 0.073239</sg:Default></paramhints>
+/// <paramhints name = "p_loft"><sg:DisplayName>Loft</sg:DisplayName><sg:Range>0, 0.3</sg:Range><sg:Default>0.165</sg:Default></paramhints>
+/// <paramhints name = "p_quiltingDensity"><sg:DisplayName>Quilting Density</sg:DisplayName><sg:Range>0.8, 3</sg:Range><sg:Default>1.53</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Textiles_QuiltedBattingBetweenStitches(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_topClothColor, float3 c_stitchColor, float3 c_battingColor, float3 c_backingColor, float3 c_backgroundColor, float p_loft, float p_quiltingDensity, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_textiles_quilted_batting_between_stitches_gsp_topClothColor = GlslStudies_LinearToSRGB(c_topClothColor);
+    gs_textiles_quilted_batting_between_stitches_gsp_stitchColor = GlslStudies_LinearToSRGB(c_stitchColor);
+    gs_textiles_quilted_batting_between_stitches_gsp_battingColor = GlslStudies_LinearToSRGB(c_battingColor);
+    gs_textiles_quilted_batting_between_stitches_gsp_backingColor = GlslStudies_LinearToSRGB(c_backingColor);
+    gs_textiles_quilted_batting_between_stitches_gsp_backgroundColor = GlslStudies_LinearToSRGB(c_backgroundColor);
+    gs_textiles_quilted_batting_between_stitches_gsp_loft = p_loft;
+    gs_textiles_quilted_batting_between_stitches_gsp_quiltingDensity = p_quiltingDensity;
     float4 c;
     gs_textiles_quilted_batting_between_stitches_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

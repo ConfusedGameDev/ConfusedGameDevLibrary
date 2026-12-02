@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/13_pine_bark_plates.glsl
-// Source SHA-1: 83a7add50c0befc1fca41b6eaf953bbcd66da6f9
+// Source SHA-1: d794343aeb15603229f58cb31f4e12ed2b95b58b
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -19,6 +19,23 @@ static float4 gs_plants_pine_bark_plates_gl_FragCoord;
 static float2 gs_plants_pine_bark_plates_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_pine_bark_plates_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_pine_bark_plates_gsp_barkColor = float3(0.7, 0.434, 0.246);
+
+static float3 gs_plants_pine_bark_plates_gsp_barkShadeColor = float3(0.4, 0.235, 0.155);
+
+static float3 gs_plants_pine_bark_plates_gsp_freshFlakeColor = float3(0.64, 0.285, 0.135);
+
+static float3 gs_plants_pine_bark_plates_gsp_creviceColor = float3(0.3, 0.168, 0.103);
+
+static float gs_plants_pine_bark_plates_gsp_plateColumns = 3.15;
+
+static float gs_plants_pine_bark_plates_gsp_plateRows = 1.63;
+
+static float gs_plants_pine_bark_plates_gsp_crackWidth = 0.039;
+
+static float gs_plants_pine_bark_plates_gsp_flakingAmount = 0.26;
 
 float gs_plants_pine_bark_plates_pixel()
 {
@@ -102,14 +119,14 @@ gs_plants_pine_bark_plates_Plate gs_plants_pine_bark_plates_fracture(float2 g)
 void gs_plants_pine_bark_plates_main()
 {
     float2 p = gs_plants_pine_bark_plates_screen();
-    float2 g = p * float2(3.15, 1.63);
+    float2 g = p * float2(gs_plants_pine_bark_plates_gsp_plateColumns, gs_plants_pine_bark_plates_gsp_plateRows);
     g += float2(0.35 * sin(3.3 * p.y) + 0.78 * (gs_plants_pine_bark_plates_fbm(p * float2(5.0, 3.0)) - 0.5), 0.60 * (gs_plants_pine_bark_plates_fbm(p * 6.0 + 4.0) - 0.5));
     gs_plants_pine_bark_plates_Plate block = gs_plants_pine_bark_plates_fracture(g);
     float2 wood = float2(p.x + 0.07 * sin(5.0 * p.y + block.id.x), p.y);
     float fibre = gs_plants_pine_bark_plates_fbm(wood * float2(33.0, 7.0));
     float grain = gs_plants_pine_bark_plates_fbm(p * 115.0);
     gs_plants_pine_bark_plates_Plate flake = gs_plants_pine_bark_plates_fracture(g * float2(2.4, 2.9) + 0.30 * fibre + block.id * 0.3);
-    float edge = block.gap - 0.039 - 0.051 * (fibre - 0.5);
+    float edge = block.gap - gs_plants_pine_bark_plates_gsp_crackWidth - 0.051 * (fibre - 0.5);
     float depth = smoothstep(-0.028, 0.15, edge);
     float stepHeight = smoothstep(0.002, 0.12, flake.gap + 0.025 * (fibre - 0.5));
     float crown = 0.036 * depth + 0.011 * depth * stepHeight + 0.007 * depth * fibre;
@@ -119,16 +136,16 @@ void gs_plants_pine_bark_plates_main()
     float illumination = max(0.0, dot(n, normalize(float3(-0.59, 0.56, 0.58))));
     float age = gs_plants_pine_bark_plates_hash(block.id + 22.0);
     float scaleAge = gs_plants_pine_bark_plates_hash(flake.id + 2.0);
-    float3 old = lerp(float3(0.40, 0.235, 0.155), float3(0.70, 0.434, 0.246), age);
-    float3 exposed = lerp(float3(0.64, 0.285, 0.135), float3(0.81, 0.51, 0.28), scaleAge);
+    float3 old = lerp(gs_plants_pine_bark_plates_gsp_barkShadeColor, gs_plants_pine_bark_plates_gsp_barkColor, age);
+    float3 exposed = lerp(gs_plants_pine_bark_plates_gsp_freshFlakeColor, float3(0.81, 0.51, 0.28), scaleAge);
     float3 face = lerp(old, exposed, (0.24 + 0.46 * scaleAge) * stepHeight);
     float stria = gs_plants_pine_bark_plates_fbm(wood * float2(112.0, 17.0) + block.id);
     float fibreSplit = smoothstep(0.61, 0.77, stria) * smoothstep(0.12, 0.32, edge);
     face *= 0.62 + 0.29 * fibre + 0.27 * grain + 0.18 * stria - 0.23 * fibreSplit;
-    float3 crevice = lerp(float3(0.079, 0.057, 0.050), float3(0.30, 0.168, 0.103), fibre * grain * 1.6);
+    float3 crevice = lerp(float3(0.079, 0.057, 0.050), gs_plants_pine_bark_plates_gsp_creviceColor, fibre * grain * 1.6);
     face = lerp(crevice, face, smoothstep(-0.013, 0.075, edge));
     float slough = gs_plants_pine_bark_plates_fbm(g * float2(6.0, 3.0) + fibre);
-    face = lerp(face, float3(0.57, 0.401, 0.275) * (0.70 + 0.36 * stria), 0.26 * smoothstep(0.38, 0.76, slough) * depth);
+    face = lerp(face, float3(0.57, 0.401, 0.275) * (0.70 + 0.36 * stria), gs_plants_pine_bark_plates_gsp_flakingAmount * smoothstep(0.38, 0.76, slough) * depth);
     face *= 0.48 + 0.69 * illumination + 0.07 * depth;
     face += float3(0.097, 0.067, 0.037) * exp(-34.0 * abs(flake.gap - 0.09)) * depth * stepHeight;
     gs_plants_pine_bark_plates_fragColor = float4(face * (0.98 - 0.045 * dot(p, p)), 1);

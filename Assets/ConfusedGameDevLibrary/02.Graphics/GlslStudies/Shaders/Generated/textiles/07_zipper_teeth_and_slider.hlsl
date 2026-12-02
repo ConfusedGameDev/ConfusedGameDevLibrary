@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   textiles/lib/07_zipper_teeth_and_slider.glsl
-// Source SHA-1: a6e9df758a50165b4c808489ae00051a9d13d509
+// Source SHA-1: c9f72f599147703df3da8f9b2612282f49e595e8
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_textiles_zipper_teeth_and_slider_gl_FragCoord;
 static float2 gs_textiles_zipper_teeth_and_slider_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_textiles_zipper_teeth_and_slider_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_textiles_zipper_teeth_and_slider_gsp_denimColor = float3(0.19, 0.29, 0.36);
+
+static float3 gs_textiles_zipper_teeth_and_slider_gsp_tapeColor = float3(0.27, 0.32, 0.32);
+
+static float3 gs_textiles_zipper_teeth_and_slider_gsp_stitchColor = float3(0.78, 0.57, 0.32);
+
+static float3 gs_textiles_zipper_teeth_and_slider_gsp_metalColor = float3(0.4, 0.308, 0.197);
+
+static float3 gs_textiles_zipper_teeth_and_slider_gsp_metalHighlightColor = float3(0.57, 0.5, 0.37);
+
+static float3 gs_textiles_zipper_teeth_and_slider_gsp_backgroundColor = float3(0.122, 0.105, 0.093);
+
+static float gs_textiles_zipper_teeth_and_slider_gsp_openingSpread = 0.55;
 
 static const float gs_textiles_zipper_teeth_and_slider_PI = 3.14159265359;
 
@@ -112,7 +127,7 @@ float gs_textiles_zipper_teeth_and_slider_weave(float2 uv, float fp)
 
 float gs_textiles_zipper_teeth_and_slider_spread(float y)
 {
-    return 0.018 + 0.55 * pow(max(y + 0.01, 0.0), 1.38);
+    return 0.018 + gs_textiles_zipper_teeth_and_slider_gsp_openingSpread * pow(max(y + 0.01, 0.0), 1.38);
 }
 
 float gs_textiles_zipper_teeth_and_slider_hardware(float2 p, int part)
@@ -169,8 +184,8 @@ float3 gs_textiles_zipper_teeth_and_slider_metal(float2 p, int part, float d)
         panel += 0.13 * exp(-gs_textiles_zipper_teeth_and_slider_sq((p.x + 0.085) * 9.0));
     }
     float burnish = gs_textiles_zipper_teeth_and_slider_noise(p * 36.0);
-    float3 bronze = float3(0.40, 0.308, 0.197) * (0.63 + 0.38 * max(0.0, n.y) + 0.19 * burnish);
-    bronze += float3(0.57, 0.50, 0.37) * panel;
+    float3 bronze = gs_textiles_zipper_teeth_and_slider_gsp_metalColor * (0.63 + 0.38 * max(0.0, n.y) + 0.19 * burnish);
+    bronze += gs_textiles_zipper_teeth_and_slider_gsp_metalHighlightColor * panel;
     bronze *= 0.96 + 0.035 * gs_textiles_zipper_teeth_and_slider_band(p.y * 653.0 + 7.0 * gs_textiles_zipper_teeth_and_slider_noise(p * 39.0), gs_textiles_zipper_teeth_and_slider_pixel() * 653.0);
     float patina = gs_textiles_zipper_teeth_and_slider_noise(p * 90.0) * 0.55 + gs_textiles_zipper_teeth_and_slider_noise(p * 28.0) * 0.45;
     bronze *= 0.88 + 0.18 * patina + 0.05 * bevel;
@@ -184,11 +199,11 @@ void gs_textiles_zipper_teeth_and_slider_main()
     float side = abs(p.x) - gs_textiles_zipper_teeth_and_slider_spread(p.y);
     float twill = gs_textiles_zipper_teeth_and_slider_weave(p * 95.0, fp * 95.0);
     float bias = gs_textiles_zipper_teeth_and_slider_band(365.0 * (p.x + 0.59 * p.y) + 3.0 * gs_textiles_zipper_teeth_and_slider_noise(p * 27.0), fp * 365.0);
-    float3 denim = float3(0.19, 0.29, 0.36) * (0.69 + 0.36 * twill + 0.12 * bias);
+    float3 denim = gs_textiles_zipper_teeth_and_slider_gsp_denimColor * (0.69 + 0.36 * twill + 0.12 * bias);
     denim += float3(0.08, 0.079, 0.06) * pow(gs_textiles_zipper_teeth_and_slider_noise(p * 104.0), 4.0);
-    float3 c = gs_textiles_zipper_teeth_and_slider_backdrop(p, float3(0.122, 0.105, 0.093));
+    float3 c = gs_textiles_zipper_teeth_and_slider_backdrop(p, gs_textiles_zipper_teeth_and_slider_gsp_backgroundColor);
     float tape = gs_textiles_zipper_teeth_and_slider_aa(0.096 - side, fp);
-    float3 webbing = float3(0.27, 0.32, 0.32) * gs_textiles_zipper_teeth_and_slider_weave(float2(side * 120.0, p.y * 65.0), fp * 103.0);
+    float3 webbing = gs_textiles_zipper_teeth_and_slider_gsp_tapeColor * gs_textiles_zipper_teeth_and_slider_weave(float2(side * 120.0, p.y * 65.0), fp * 103.0);
     c = lerp(c, webbing, tape);
     float bead = abs(side - 0.123);
     c = lerp(c, float3(0.42, 0.39, 0.295) * (0.62 + 0.32 * sqrt(max(0.0, 1.0 - gs_textiles_zipper_teeth_and_slider_sq(bead / 0.032)))), gs_textiles_zipper_teeth_and_slider_aa(bead - 0.032, fp));
@@ -201,7 +216,7 @@ void gs_textiles_zipper_teeth_and_slider_main()
         float phase = glsl_mod(p.y + 0.038 * float(i), 0.113) - 0.0565;
         float stitch = gs_textiles_zipper_teeth_and_slider_segment(float2(q, phase), float2(0, -0.038), float2(0.003, 0.038));
         c *= 1.0 - 0.32 * exp(-gs_textiles_zipper_teeth_and_slider_sq(stitch / 0.012));
-        c = lerp(c, float3(0.78, 0.57, 0.32) * (0.81 + 0.13 * gs_textiles_zipper_teeth_and_slider_band(phase * 450.0 + q * 170.0, fp * 460.0)), gs_textiles_zipper_teeth_and_slider_aa(stitch - 0.0061, fp));
+        c = lerp(c, gs_textiles_zipper_teeth_and_slider_gsp_stitchColor * (0.81 + 0.13 * gs_textiles_zipper_teeth_and_slider_band(phase * 450.0 + q * 170.0, fp * 460.0)), gs_textiles_zipper_teeth_and_slider_aa(stitch - 0.0061, fp));
     }
     for (int layer = 0; layer < 4; layer++)
     {

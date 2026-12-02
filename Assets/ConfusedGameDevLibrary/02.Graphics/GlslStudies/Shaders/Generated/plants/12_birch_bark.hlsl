@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/12_birch_bark.glsl
-// Source SHA-1: df7fdcb0f5ba1dda1aa5b89abc9ab82960eeee4b
+// Source SHA-1: f0a0365443c2f5e8c7162a2fbcaa71a5a7b84fce
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -19,6 +19,25 @@ static float4 gs_plants_birch_bark_gl_FragCoord;
 static float2 gs_plants_birch_bark_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_birch_bark_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_birch_bark_gsp_barkColor = float3(0.95, 0.94, 0.88);
+
+static float3 gs_plants_birch_bark_gsp_barkShadeColor = float3(0.71, 0.66, 0.55);
+
+static float3 gs_plants_birch_bark_gsp_lenticelColor = float3(0.19, 0.165, 0.134);
+
+static float gs_plants_birch_bark_gsp_lenticelStrength = 0.73;
+
+static float gs_plants_birch_bark_gsp_lenticelLength = 0.39;
+
+static float gs_plants_birch_bark_gsp_lenticelRows = 14.0;
+
+static float3 gs_plants_birch_bark_gsp_innerBarkColor = float3(0.81, 0.6, 0.42);
+
+static float3 gs_plants_birch_bark_gsp_scarColor = float3(0.33, 0.25, 0.19);
+
+static float3 gs_plants_birch_bark_gsp_backgroundColor = float3(0.38, 0.39, 0.27);
 
 float gs_plants_birch_bark_pixel()
 {
@@ -83,13 +102,13 @@ float gs_plants_birch_bark_pores(float2 p)
     for (int band = 0; band < 2; band++)
     {
         float b = float(band);
-        float2 g = p * float2(2.8 + 2.0 * b, 14.0 + 17.0 * b);
+        float2 g = p * float2(2.8 + 2.0 * b, gs_plants_birch_bark_gsp_lenticelRows + 17.0 * b);
         g.y += 0.27 * sin(2.1 * p.x + 1.8 * p.y) + 0.10 * gs_plants_birch_bark_noise2(p * 4.0);
         g.x += gs_plants_birch_bark_hash(float2(floor(g.y), b)) * 12.0;
         float2 id = floor(g);
         precise float2 v = frac(g) - 0.5;
         precise float k = gs_plants_birch_bark_hash(id + 13.0);
-        float len = 0.04 + 0.39 * k * k;
+        float len = 0.04 + gs_plants_birch_bark_gsp_lenticelLength * k * k;
         float h = (0.018 + 0.106 * k) * (1.0 - pow(gs_plants_birch_bark_sat(abs(v.x) / len), 1.5));
         precise float d = max(abs(v.x) - len, abs(v.y + 0.18 * (gs_plants_birch_bark_hash(id + 7.0) - 0.5) + 0.023 * sin(v.x * 18.0)) - h);
         marks = max(marks, gs_plants_birch_bark_cover(d) * smoothstep(0.24, 0.72, k));
@@ -115,7 +134,7 @@ float3 gs_plants_birch_bark_sheet(float3 col, float2 uv, float2 center, float sp
     col *= 1.0 - 0.32 * shade * taper * (1.0 - smoothstep(0.9, 1.0, abs(q.x) * 2.0 / span));
     precise float flap = 0.17 * taper * (0.4 + 0.60 * gs_plants_birch_bark_noise2(float2(u * 6.0, 2.0)));
     float gap = max(abs(q.x) - span * 0.5, abs(q.y - edge + flap * 0.48) - flap * 0.52);
-    float3 under = lerp(float3(0.54, 0.34, 0.22), float3(0.81, 0.60, 0.42), gs_plants_birch_bark_fbm(uv * float2(12.0, 55.0)));
+    float3 under = lerp(float3(0.54, 0.34, 0.22), gs_plants_birch_bark_gsp_innerBarkColor, gs_plants_birch_bark_fbm(uv * float2(12.0, 55.0)));
     float inner = exp(-15.0 * abs(q.y - edge + lip));
     under = lerp(under, float3(0.72, 0.61, 0.49), 0.35 * gs_plants_birch_bark_pores(uv + float2(0.30, 0.12)));
     under *= 0.88 + 0.11 * gs_plants_birch_bark_noise2(uv * float2(9.0, 124.0)) - 0.22 * inner;
@@ -163,18 +182,18 @@ void gs_plants_birch_bark_main()
     float x = (p.x - 0.055 * p.y + 0.026 * sin(3.1 * p.y)) / 0.85;
     float z = sqrt(max(0.001, 1.0 - x * x));
     float2 uv = float2(asin(clamp(x, -1.0, 1.0)), p.y);
-    float3 bg = lerp(float3(0.15, 0.19, 0.16), float3(0.38, 0.39, 0.27), gs_plants_birch_bark_fbm(p * 2.0 + 2.0));
+    float3 bg = lerp(float3(0.15, 0.19, 0.16), gs_plants_birch_bark_gsp_backgroundColor, gs_plants_birch_bark_fbm(p * 2.0 + 2.0));
     float cloud = gs_plants_birch_bark_fbm(uv * float2(3.7, 5.7));
     float fibre = gs_plants_birch_bark_fbm(uv * float2(17.0, 105.0));
-    float3 bark = lerp(float3(0.71, 0.66, 0.55), float3(0.95, 0.94, 0.88), gs_plants_birch_bark_sat(0.32 + cloud * 0.70));
+    float3 bark = lerp(gs_plants_birch_bark_gsp_barkShadeColor, gs_plants_birch_bark_gsp_barkColor, gs_plants_birch_bark_sat(0.32 + cloud * 0.70));
     bark *= 0.92 + 0.1 * fibre;
     precise float marks = gs_plants_birch_bark_pores(uv) * (0.35 + 0.65 * smoothstep(0.21, 0.69, gs_plants_birch_bark_fbm(uv * float2(31.0, 13.0))));
-    bark = lerp(bark, float3(0.19, 0.165, 0.134) * (0.70 + 0.7 * fibre), marks * (0.73 + 0.25 * fibre));
+    bark = lerp(bark, gs_plants_birch_bark_gsp_lenticelColor * (0.70 + 0.7 * fibre), marks * (gs_plants_birch_bark_gsp_lenticelStrength + 0.25 * fibre));
     float2 scar = mul(uv - float2(-0.52, 0.27), gs_plants_birch_bark_turn(0.19)) / float2(0.23, 0.11);
     float ring = length(scar) + 0.13 * gs_plants_birch_bark_fbm(uv * 31.0);
     float split = abs(scar.y + 0.20 * sin(scar.x * 2.0));
     float wound = exp(-1.6 * ring * ring);
-    bark = lerp(bark, float3(0.33, 0.25, 0.19), wound * (0.66 + 0.25 * cos(18.0 * ring + 2.9 * gs_plants_birch_bark_fbm(uv * 22.0))));
+    bark = lerp(bark, gs_plants_birch_bark_gsp_scarColor, wound * (0.66 + 0.25 * cos(18.0 * ring + 2.9 * gs_plants_birch_bark_fbm(uv * 22.0))));
     bark *= 1.0 - 0.46 * exp(-6.0 * split) * exp(-1.8 * scar.x * scar.x);
     bark = gs_plants_birch_bark_sheet(bark, uv, float2(0.24, -0.47), 1.45, 1.0);
     bark = gs_plants_birch_bark_sheet(bark, uv, float2(-0.81, 0.72), 0.94, -1.0);

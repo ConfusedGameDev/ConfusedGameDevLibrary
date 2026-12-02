@@ -24,17 +24,32 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_paperColor"><sg:DisplayName>Paper Colour</sg:DisplayName><sg:Default>0.856377, 0.758055, 0.565575</sg:Default></paramhints>
+/// <paramhints name = "p_paperRoughness"><sg:DisplayName>Paper Roughness</sg:DisplayName><sg:Range>0, 3</sg:Range><sg:Default>1.22</sg:Default></paramhints>
+/// <paramhints name = "c_paintColor"><sg:DisplayName>Paint Colour</sg:DisplayName><sg:Default>0.00719441, 0.0219809, 0.031266</sg:Default></paramhints>
+/// <paramhints name = "c_bristleColor"><sg:DisplayName>Bristle Colour</sg:DisplayName><sg:Default>0.420033, 0.204902, 0.0707876</sg:Default></paramhints>
+/// <paramhints name = "p_dryness"><sg:DisplayName>Dryness</sg:DisplayName><sg:Range>0.1, 0.6</sg:Range><sg:Default>0.41</sg:Default></paramhints>
+/// <paramhints name = "p_bristleDensity"><sg:DisplayName>Bristle Density</sg:DisplayName><sg:Range>20, 200</sg:Range><sg:Default>75</sg:Default></paramhints>
+/// <paramhints name = "p_underlayerStrength"><sg:DisplayName>Ochre Underlayer Strength</sg:DisplayName><sg:Range>0, 2</sg:Range><sg:Default>0.96</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Print_DryBrushBristleSkips(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_paperColor, float p_paperRoughness, float3 c_paintColor, float3 c_bristleColor, float p_dryness, float p_bristleDensity, float p_underlayerStrength, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_print_dry_brush_bristle_skips_gsp_paperColor = GlslStudies_LinearToSRGB(c_paperColor);
+    gs_print_dry_brush_bristle_skips_gsp_paperRoughness = p_paperRoughness;
+    gs_print_dry_brush_bristle_skips_gsp_paintColor = GlslStudies_LinearToSRGB(c_paintColor);
+    gs_print_dry_brush_bristle_skips_gsp_bristleColor = GlslStudies_LinearToSRGB(c_bristleColor);
+    gs_print_dry_brush_bristle_skips_gsp_dryness = p_dryness;
+    gs_print_dry_brush_bristle_skips_gsp_bristleDensity = p_bristleDensity;
+    gs_print_dry_brush_bristle_skips_gsp_underlayerStrength = p_underlayerStrength;
     float4 c;
     gs_print_dry_brush_bristle_skips_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

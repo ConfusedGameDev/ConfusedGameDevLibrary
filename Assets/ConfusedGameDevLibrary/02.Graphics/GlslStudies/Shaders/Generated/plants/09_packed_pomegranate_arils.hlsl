@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/09_packed_pomegranate_arils.glsl
-// Source SHA-1: 6f15de1ae5153989528f992277be4ca6a85ee046
+// Source SHA-1: 48a490a4fc60ea1b61358c91e0a4b0aac4bfd749
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -19,6 +19,21 @@ static float4 gs_plants_packed_pomegranate_arils_gl_FragCoord;
 static float2 gs_plants_packed_pomegranate_arils_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_packed_pomegranate_arils_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_packed_pomegranate_arils_gsp_arilColor = float3(0.86, 0.064, 0.14);
+
+static float3 gs_plants_packed_pomegranate_arils_gsp_arilShadeColor = float3(0.43, 0.012, 0.055);
+
+static float gs_plants_packed_pomegranate_arils_gsp_arilDensity = 9.1;
+
+static float3 gs_plants_packed_pomegranate_arils_gsp_rindColor = float3(0.8, 0.16, 0.107);
+
+static float3 gs_plants_packed_pomegranate_arils_gsp_pithColor = float3(0.98, 0.88, 0.68);
+
+static float gs_plants_packed_pomegranate_arils_gsp_pithWallWidth = 0.01;
+
+static float3 gs_plants_packed_pomegranate_arils_gsp_backgroundColor = float3(0.27, 0.203, 0.197);
 
 float gs_plants_packed_pomegranate_arils_pixel()
 {
@@ -105,13 +120,13 @@ void gs_plants_packed_pomegranate_arils_main()
     float2 p = gs_plants_packed_pomegranate_arils_screen();
     float2 q = mul(p - float2(-0.025, 0.105), gs_plants_packed_pomegranate_arils_turn(-0.19));
     q.y /= 0.81;
-    float3 table = lerp(float3(0.112, 0.086, 0.091), float3(0.27, 0.203, 0.197), 0.58 + 0.28 * gs_plants_packed_pomegranate_arils_fbm(p * 4.0) - 0.13 * dot(p, p));
+    float3 table = lerp(float3(0.112, 0.086, 0.091), gs_plants_packed_pomegranate_arils_gsp_backgroundColor, 0.58 + 0.28 * gs_plants_packed_pomegranate_arils_fbm(p * 4.0) - 0.13 * dot(p, p));
     float2 shadow = (p - float2(0.08, -0.20)) * float2(1.1, 1.65);
     table *= 1.0 - 0.51 * exp(-2.8 * dot(shadow, shadow));
     float side = gs_plants_packed_pomegranate_arils_boundary(q + float2(0.014, 0.20));
     float face = gs_plants_packed_pomegranate_arils_boundary(q);
     float mottled = gs_plants_packed_pomegranate_arils_fbm(q * 19.0);
-    float3 rind = lerp(float3(0.31, 0.034, 0.043), float3(0.80, 0.16, 0.107), mottled);
+    float3 rind = lerp(float3(0.31, 0.034, 0.043), gs_plants_packed_pomegranate_arils_gsp_rindColor, mottled);
     rind *= 0.42 + 0.55 * gs_plants_packed_pomegranate_arils_sat(1.0 - 5.0 * abs(face)) + 0.13 * (1.0 - gs_plants_packed_pomegranate_arils_sat(q.x + 0.45));
     rind += float3(0.09, 0.045, 0.031) * pow(gs_plants_packed_pomegranate_arils_sat(1.0 - abs(face - 0.052) * 11.0), 4.0);
     float3 col = lerp(table, rind, gs_plants_packed_pomegranate_arils_cover(min(side, face)));
@@ -124,14 +139,14 @@ void gs_plants_packed_pomegranate_arils_main()
         second = min(second, max(ds, first));
         first = min(first, ds);
     }
-    float tissue = 0.5 * (second - first) - 0.010 + 0.018 * (gs_plants_packed_pomegranate_arils_fbm(q * 20.0) - 0.5);
+    float tissue = 0.5 * (second - first) - gs_plants_packed_pomegranate_arils_gsp_pithWallWidth + 0.018 * (gs_plants_packed_pomegranate_arils_fbm(q * 20.0) - 0.5);
     float inner = -face - 0.055 - 0.031 * gs_plants_packed_pomegranate_arils_noise2(q * 8.0);
     float cavity = min(tissue, inner);
     float sponge = gs_plants_packed_pomegranate_arils_fbm(q * 78.0);
-    float3 pith = lerp(float3(0.78, 0.55, 0.36), float3(0.98, 0.88, 0.68), sponge);
+    float3 pith = lerp(float3(0.78, 0.55, 0.36), gs_plants_packed_pomegranate_arils_gsp_pithColor, sponge);
     pith *= 1.0 - 0.25 * exp(-200.0 * abs(cavity + 0.007));
     col = lerp(col, pith, gs_plants_packed_pomegranate_arils_cover(face + 0.013));
-    float2 g = q * 9.1 + float2(0.25 * sin(q.y * 8.0), 0.20 * cos(q.x * 7.0));
+    float2 g = q * gs_plants_packed_pomegranate_arils_gsp_arilDensity + float2(0.25 * sin(q.y * 8.0), 0.20 * cos(q.x * 7.0));
     float2 base = floor(g);
     float best = -8.0;
     float behind = -8.0;
@@ -160,7 +175,7 @@ void gs_plants_packed_pomegranate_arils_main()
                 float rimLight = pow(1.0 - max(n.z, 0.0), 2.0);
                 float pulp = gs_plants_packed_pomegranate_arils_fbm(e * float2(4.0, 8.0) + id);
                 float innerSeed = exp(-8.0 * dot(e - float2(0.14, -0.22), e - float2(0.14, -0.22)));
-                float3 juice = lerp(float3(0.43, 0.012, 0.055), float3(0.86, 0.064, 0.14), a);
+                float3 juice = lerp(gs_plants_packed_pomegranate_arils_gsp_arilShadeColor, gs_plants_packed_pomegranate_arils_gsp_arilColor, a);
                 juice *= 0.47 + 0.58 * max(0.0, dot(n, l));
                 juice *= 0.82 + 0.25 * pulp;
                 juice += float3(0.36, 0.134, 0.095) * innerSeed * (0.24 + b);

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   mechanical/lib/04_roller_chain_links.glsl
-// Source SHA-1: 52badbcfc27a5d55a026e5e4043ab7135437ab74
+// Source SHA-1: 5532593367694f698abca52433eabb954ba1cbb2
 // </auto-generated>
 //
 // Filmic curve by Krzysztof Narkowicz. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_mechanical_roller_chain_links_gl_FragCoord;
 static float2 gs_mechanical_roller_chain_links_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_mechanical_roller_chain_links_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_mechanical_roller_chain_links_gsp_outerPlateColor = float3(0.09, 0.119, 0.139);
+
+static float3 gs_mechanical_roller_chain_links_gsp_innerPlateColor = float3(0.56, 0.61, 0.65);
+
+static float gs_mechanical_roller_chain_links_gsp_plateRoughness = 0.2;
+
+static float3 gs_mechanical_roller_chain_links_gsp_rollerColor = float3(0.69, 0.73, 0.76);
+
+static float gs_mechanical_roller_chain_links_gsp_rollerRoughness = 0.065;
+
+static float3 gs_mechanical_roller_chain_links_gsp_pinColor = float3(0.72, 0.75, 0.76);
+
+static float gs_mechanical_roller_chain_links_gsp_plateWaist = 0.67;
+
+static float gs_mechanical_roller_chain_links_gsp_rollerRadius = 0.23;
 
 static const float gs_mechanical_roller_chain_links_PI = 3.14159265;
 static const float gs_mechanical_roller_chain_links_TAU = 6.28318531;
@@ -96,7 +113,7 @@ float gs_mechanical_roller_chain_links_cheek(float3 p, float2 a, float2 b, float
     float2 mid = p.xy - (a + b) * 0.5;
     float2 uv = float2(dot(mid, dir), dot(mid, float2(-dir.y, dir.x)));
     float profile = gs_mechanical_roller_chain_links_segment(uv, float2(-0.5 * gs_mechanical_roller_chain_links_pitch, 0), float2(0.5 * gs_mechanical_roller_chain_links_pitch, 0)) - radius;
-    profile = max(profile, 0.485 - length(float2(uv.x, abs(uv.y) - (0.485 + radius * 0.67))));
+    profile = max(profile, 0.485 - length(float2(uv.x, abs(uv.y) - (0.485 + radius * gs_mechanical_roller_chain_links_gsp_plateWaist))));
     return gs_mechanical_roller_chain_links_extrude(profile + 0.014, abs(p.z - level) - 0.037) - 0.014;
 }
 
@@ -125,7 +142,7 @@ float2 gs_mechanical_roller_chain_links_scene(float3 p)
         {
             continue;
         }
-        float roller = gs_mechanical_roller_chain_links_roundDisk(float3(q, p.z - 0.46), 0.230, 0.233, 0.020);
+        float roller = gs_mechanical_roller_chain_links_roundDisk(float3(q, p.z - 0.46), gs_mechanical_roller_chain_links_gsp_rollerRadius, 0.233, 0.020);
         if (i > 0 && i < 5)
         {
             assembly = gs_mechanical_roller_chain_links_unite(assembly, float2(roller, gs_mechanical_roller_chain_links_POLISHED));
@@ -299,8 +316,8 @@ float3 gs_mechanical_roller_chain_links_render(float2 samplePos)
         float tooth = frac(52.9829189 * frac(dot(samplePos, float2(0.06711056, 0.00583715))));
         return gs_mechanical_roller_chain_links_exposure(gs_mechanical_roller_chain_links_FLOOR_TINT * (0.44 + 0.61 * falloff) * (0.29 + 0.71 * shadow) * ao * (0.985 + 0.030 * tooth));
     }
-    float3 tint = float3(0.56, 0.61, 0.65);
-    float rough = 0.20;
+    float3 tint = gs_mechanical_roller_chain_links_gsp_innerPlateColor;
+    float rough = gs_mechanical_roller_chain_links_gsp_plateRoughness;
     float metal = 0.94;
     if (hit.y == gs_mechanical_roller_chain_links_BRASS)
     {
@@ -309,12 +326,12 @@ float3 gs_mechanical_roller_chain_links_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_roller_chain_links_OXIDE)
     {
-        tint = float3(0.090, 0.119, 0.139);
+        tint = gs_mechanical_roller_chain_links_gsp_outerPlateColor;
         rough = 0.32;
     }
     if (hit.y == gs_mechanical_roller_chain_links_ALLOY)
     {
-        tint = float3(0.72, 0.75, 0.76);
+        tint = gs_mechanical_roller_chain_links_gsp_pinColor;
         rough = 0.29;
     }
     if (hit.y == gs_mechanical_roller_chain_links_RUBBER)
@@ -336,8 +353,8 @@ float3 gs_mechanical_roller_chain_links_render(float2 samplePos)
     }
     if (hit.y == gs_mechanical_roller_chain_links_POLISHED)
     {
-        tint = float3(0.69, 0.73, 0.76);
-        rough = 0.065;
+        tint = gs_mechanical_roller_chain_links_gsp_rollerColor;
+        rough = gs_mechanical_roller_chain_links_gsp_rollerRoughness;
     }
     float lay = gs_mechanical_roller_chain_links_toolPhase(p, hit.y);
     float filtering = 1.0 - smoothstep(0.7, 2.8, gs_mechanical_roller_chain_links_pixel * 215.0);

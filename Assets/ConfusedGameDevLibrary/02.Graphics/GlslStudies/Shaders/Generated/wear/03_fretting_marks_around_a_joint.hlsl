@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/03_fretting_marks_around_a_joint.glsl
-// Source SHA-1: a399b962733f4eb3146e8ea77acb2435cc299607
+// Source SHA-1: a4be6b4f06af68e14fce6f19b86a2a0525985672
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-wear-lib-03-fretting-marks-around-a-joint
@@ -19,6 +19,21 @@ static float4 gs_wear_fretting_marks_around_a_joint_gl_FragCoord;
 static float2 gs_wear_fretting_marks_around_a_joint_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_wear_fretting_marks_around_a_joint_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_fretting_marks_around_a_joint_gsp_metalColor = float3(0.43, 0.47, 0.48);
+
+static float3 gs_wear_fretting_marks_around_a_joint_gsp_compactedColor = float3(0.18, 0.144, 0.121);
+
+static float3 gs_wear_fretting_marks_around_a_joint_gsp_oxideColor = float3(0.26, 0.105, 0.053);
+
+static float3 gs_wear_fretting_marks_around_a_joint_gsp_oxideHighlightColor = float3(0.64, 0.279, 0.106);
+
+static float3 gs_wear_fretting_marks_around_a_joint_gsp_washerColor = float3(0.48, 0.51, 0.52);
+
+static float gs_wear_fretting_marks_around_a_joint_gsp_frettingPressure = 0.45;
+
+static float gs_wear_fretting_marks_around_a_joint_gsp_oxideThreshold = 0.19;
 
 float gs_wear_fretting_marks_around_a_joint_hash(float2 p)
 {
@@ -95,18 +110,18 @@ float3 gs_wear_fretting_marks_around_a_joint_study(float2 p)
     float rough = gs_wear_fretting_marks_around_a_joint_fbm(q * 17.0);
     float grit = gs_wear_fretting_marks_around_a_joint_noise(q * 195.0);
     float seam = abs(plate.y + 0.62);
-    float3 base = float3(0.43, 0.47, 0.48) * (0.66 + 0.23 * tool + 0.14 * gs_wear_fretting_marks_around_a_joint_fbm(p * 5.0));
+    float3 base = gs_wear_fretting_marks_around_a_joint_gsp_metalColor * (0.66 + 0.23 * tool + 0.14 * gs_wear_fretting_marks_around_a_joint_fbm(p * 5.0));
     base += 0.12 * gs_wear_fretting_marks_around_a_joint_gauss((p.x - 0.36 * p.y + 0.24) / 0.69);
     base *= 0.36 + 0.64 * smoothstep(0.002, 0.013, seam);
     float band = smoothstep(0.274, 0.31, r) * (1.0 - smoothstep(0.56, 0.588, r));
-    float pressure = 0.45 + 0.33 * cos(2.0 * a - 0.73) + 0.20 * cos(3.0 * a) + 0.12 * cos(a + 0.35);
+    float pressure = gs_wear_fretting_marks_around_a_joint_gsp_frettingPressure + 0.33 * cos(2.0 * a - 0.73) + 0.20 * cos(3.0 * a) + 0.12 * cos(a + 0.35);
     float scar = smoothstep(0.28, 0.68, pressure + 0.74 * (rough - 0.44)) * band;
     float slip = length((q + float2(0.045, -0.018)) * float2(1.0, 1.02));
     float fibers = gs_wear_fretting_marks_around_a_joint_noise(float2(188.0 * slip, 5.0 * a + 19.0));
-    float oxide = scar * smoothstep(0.19, 0.73, 0.56 * rough + 0.40 * fibers + 0.19 * grit);
+    float oxide = scar * smoothstep(gs_wear_fretting_marks_around_a_joint_gsp_oxideThreshold, 0.73, 0.56 * rough + 0.40 * fibers + 0.19 * grit);
     float compacted = scar * (0.37 + 0.48 * fibers);
-    base = lerp(base, float3(0.18, 0.144, 0.121), compacted);
-    base = lerp(base, lerp(float3(0.26, 0.105, 0.053), float3(0.64, 0.279, 0.106), rough), oxide);
+    base = lerp(base, gs_wear_fretting_marks_around_a_joint_gsp_compactedColor, compacted);
+    base = lerp(base, lerp(gs_wear_fretting_marks_around_a_joint_gsp_oxideColor, gs_wear_fretting_marks_around_a_joint_gsp_oxideHighlightColor, rough), oxide);
     float abrasion = scar * pow(max(0.0, cos(241.0 * slip + 20.0 * gs_wear_fretting_marks_around_a_joint_noise(float2(22.0 * slip, 1.3 * a)) + 3.0 * rough)), 6.0) * smoothstep(0.37, 0.58, rough);
     base += float3(0.23, 0.19, 0.15) * abrasion;
     float powder = gs_wear_fretting_marks_around_a_joint_gauss((r - 0.591) / 0.046) * smoothstep(0.51, 0.76, rough + 0.21 * (grit - 0.4)) * pressure;
@@ -128,7 +143,7 @@ float3 gs_wear_fretting_marks_around_a_joint_study(float2 p)
     base = lerp(base, float3(0.17, 0.19, 0.19) * (0.81 + 0.30 * sin(wa) + 0.11 * grit), gs_wear_fretting_marks_around_a_joint_inside(lower));
     float z = 0.055 * smoothstep(0.26, 0.31, wr) * (1.0 - smoothstep(0.54, 0.59, wr));
     float3 n = gs_wear_fretting_marks_around_a_joint_heightNormal(z);
-    float3 washer = float3(0.48, 0.51, 0.52) * (0.41 + 0.65 * gs_wear_fretting_marks_around_a_joint_studio(n, 0.21));
+    float3 washer = gs_wear_fretting_marks_around_a_joint_gsp_washerColor * (0.41 + 0.65 * gs_wear_fretting_marks_around_a_joint_studio(n, 0.21));
     washer += 0.093 * cos(wa - 2.0) + 0.061 * (gs_wear_fretting_marks_around_a_joint_noise(float2(185.0 * wr, 2.0)) - 0.5);
     washer *= 0.85 + 0.19 * gs_wear_fretting_marks_around_a_joint_fbm(w * 16.0);
     washer += 0.22 * gs_wear_fretting_marks_around_a_joint_gauss((wr - 0.568) / 0.008) * (0.5 + 0.5 * sin(wa));

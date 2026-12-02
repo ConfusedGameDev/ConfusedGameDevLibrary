@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/05_buttress_root_flare.glsl
-// Source SHA-1: 8cb0ccf3ddf55bacde928c64f4a19a545becf919
+// Source SHA-1: e0dbb5b173650ceb97b8e09d97c030e942e794d4
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_plants_buttress_root_flare_gl_FragCoord;
 static float2 gs_plants_buttress_root_flare_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_buttress_root_flare_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_buttress_root_flare_gsp_barkColor = float3(0.57, 0.51, 0.402);
+
+static float3 gs_plants_buttress_root_flare_gsp_barkShadeColor = float3(0.29, 0.255, 0.213);
+
+static float3 gs_plants_buttress_root_flare_gsp_mossColor = float3(0.29, 0.327, 0.177);
+
+static float gs_plants_buttress_root_flare_gsp_mossAmount = 0.56;
+
+static float gs_plants_buttress_root_flare_gsp_rootReach = 0.81;
+
+static float gs_plants_buttress_root_flare_gsp_rootThickness = 0.139;
+
+static float3 gs_plants_buttress_root_flare_gsp_soilColor = float3(0.38, 0.299, 0.178);
+
+static float3 gs_plants_buttress_root_flare_gsp_leafLitterColor = float3(0.62, 0.45, 0.215);
 
 static const float gs_plants_buttress_root_flare_PI = 3.14159265;
 
@@ -143,10 +160,10 @@ float gs_plants_buttress_root_flare_tree(float3 p)
         float run = dot(q, dir);
         float lateral = dot(q, perp);
         float height = 1.08 + 0.61 * gs_plants_buttress_root_flare_hash(float2(j, 9.0));
-        float longRoot = 0.81 + 0.65 * gs_plants_buttress_root_flare_hash(float2(j, 12.0));
+        float longRoot = gs_plants_buttress_root_flare_gsp_rootReach + 0.65 * gs_plants_buttress_root_flare_hash(float2(j, 12.0));
         float reach = radius + longRoot * pow(max(0.0, 1.0 - y / height), 2.2);
         float bend = 0.10 * sin(2.9 * run + j) * run * run;
-        float thickness = 0.139 * exp(-1.14 * max(0.0, run)) + 0.014;
+        float thickness = gs_plants_buttress_root_flare_gsp_rootThickness * exp(-1.14 * max(0.0, run)) + 0.014;
         float side = abs(lateral - bend) - thickness;
         float plank = length(max(float2(side, run - reach), 0.0)) + min(max(side, run - reach), 0.0) - 0.037;
         d = gs_plants_buttress_root_flare_softUnion(d, max(plank, 0.08 - run), 0.19);
@@ -164,7 +181,7 @@ float3 gs_plants_buttress_root_flare_unproject(float2 p, float z)
 float3 gs_plants_buttress_root_flare_floorColor(float2 p, float depth)
 {
     float grain = gs_plants_buttress_root_flare_fbm(p * 16.0);
-    float3 ground = lerp(float3(0.175, 0.132, 0.090), float3(0.38, 0.299, 0.178), grain);
+    float3 ground = lerp(float3(0.175, 0.132, 0.090), gs_plants_buttress_root_flare_gsp_soilColor, grain);
     float2 grid = p * 8.0;
     float2 id = floor(grid);
     float2 q = frac(grid) - 0.5;
@@ -175,7 +192,7 @@ float3 gs_plants_buttress_root_flare_floorColor(float2 p, float depth)
     q.y += 0.075 * sin(5.0 * q.x + seed * 4.0);
     float leaf = length(q / float2(0.19 + 0.20 * seed, 0.094 + 0.056 * seed)) - 1.0;
     float litter = (1.0 - smoothstep(-0.08, 0.09, leaf)) * smoothstep(0.20, 0.51, seed);
-    float3 blade = lerp(float3(0.29, 0.165, 0.080), float3(0.62, 0.45, 0.215), seed * 0.62 + 0.35 * grain);
+    float3 blade = lerp(float3(0.29, 0.165, 0.080), gs_plants_buttress_root_flare_gsp_leafLitterColor, seed * 0.62 + 0.35 * grain);
     blade *= 0.78 + 0.22 * smoothstep(-0.012, 0.018, q.y);
     ground = lerp(ground, blade, litter);
     float contact = 1.0 - smoothstep(0.0, 0.46, gs_plants_buttress_root_flare_tree(float3(p.x, 0.035, p.y)));
@@ -250,8 +267,8 @@ void gs_plants_buttress_root_flare_main()
             float grain = gs_plants_buttress_root_flare_fbm(float2(angle * 22.0 + 0.9 * sin(2.7 * p.y), p.y * 6.0));
             float fleck = gs_plants_buttress_root_flare_fbm(float2(angle * 100.0, p.y * 46.0));
             float algae = gs_plants_buttress_root_flare_fbm(float2(angle * 5.0, p.y * 4.0)) + 0.27 * exp(-p.y * 3.0);
-            float3 timber = lerp(float3(0.29, 0.255, 0.213), float3(0.57, 0.51, 0.402), grain * 0.68 + fleck * 0.32);
-            timber = lerp(timber, float3(0.29, 0.327, 0.177), 0.56 * smoothstep(0.56, 0.80, algae));
+            float3 timber = lerp(gs_plants_buttress_root_flare_gsp_barkShadeColor, gs_plants_buttress_root_flare_gsp_barkColor, grain * 0.68 + fleck * 0.32);
+            timber = lerp(timber, gs_plants_buttress_root_flare_gsp_mossColor, gs_plants_buttress_root_flare_gsp_mossAmount * smoothstep(0.56, 0.80, algae));
             float ao = 0.63 + 0.37 * smoothstep(-0.04, 0.31, p.y);
             float sun = max(dot(n, normalize(float3(-0.72, 0.71, 0.54))), 0.0);
             float visibility = 1.0;

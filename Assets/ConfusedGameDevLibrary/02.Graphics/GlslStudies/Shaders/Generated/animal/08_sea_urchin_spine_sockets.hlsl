@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   animal/lib/08_sea_urchin_spine_sockets.glsl
-// Source SHA-1: 32dd759f63f42755efa641ab3348b151282ff92f
+// Source SHA-1: 43aa57e0338e4734dbacc1065b71a6ae1301f06b
 // </auto-generated>
 //
 // Sea-urchin spine sockets
@@ -18,6 +18,23 @@ static float4 gs_animal_sea_urchin_spine_sockets_gl_FragCoord;
 static float2 gs_animal_sea_urchin_spine_sockets_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_animal_sea_urchin_spine_sockets_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_animal_sea_urchin_spine_sockets_gsp_testColor = float3(0.74, 0.62, 0.51);
+
+static float3 gs_animal_sea_urchin_spine_sockets_gsp_testShadeColor = float3(0.46, 0.335, 0.305);
+
+static float3 gs_animal_sea_urchin_spine_sockets_gsp_tubercleColor = float3(0.95, 0.85, 0.66);
+
+static float gs_animal_sea_urchin_spine_sockets_gsp_tubercleHeight = 0.033;
+
+static float gs_animal_sea_urchin_spine_sockets_gsp_poreDepth = 0.01;
+
+static float gs_animal_sea_urchin_spine_sockets_gsp_tubercleSize = 0.44;
+
+static float gs_animal_sea_urchin_spine_sockets_gsp_poreDarkness = 0.37;
+
+static float3 gs_animal_sea_urchin_spine_sockets_gsp_sandColor = float3(0.34, 0.325, 0.287);
 
 static const float gs_animal_sea_urchin_spine_sockets_PI = 3.14159265359;
 static const float gs_animal_sea_urchin_spine_sockets_TAU = 6.28318530718;
@@ -103,14 +120,14 @@ float4 gs_animal_sea_urchin_spine_sockets_plates(float3 dir)
     float2 secondary = float2(atan2(v.y, v.x) * 12.0 / gs_animal_sea_urchin_spine_sockets_TAU, r);
     float beads = gs_animal_sea_urchin_spine_sockets_gauss((r - 0.91) / 0.093) * pow(0.5 + 0.5 * cos(gs_animal_sea_urchin_spine_sockets_TAU * secondary.x), 2.0);
     float collar = gs_animal_sea_urchin_spine_sockets_gauss((r - 0.325) / 0.081);
-    float cone = gs_animal_sea_urchin_spine_sockets_gauss(r / 0.44);
+    float cone = gs_animal_sea_urchin_spine_sockets_gauss(r / gs_animal_sea_urchin_spine_sockets_gsp_tubercleSize);
     float head = gs_animal_sea_urchin_spine_sockets_gauss(r / 0.203);
     float pit = gs_animal_sea_urchin_spine_sockets_gauss(r / 0.060);
     float pore = length(float2((abs(abs(u) - 0.439) - 0.023) * sin(lat) * 1.255, (frac(lat * 12.4 + 0.19 * side) - 0.5) / 12.4));
     float holes = gs_animal_sea_urchin_spine_sockets_gauss(pore / 0.0145);
     float suture = gs_animal_sea_urchin_spine_sockets_gauss((abs(frac(f) - 0.5) - 0.497) / 0.023) * smoothstep(0.03, 0.13, abs(u));
     float areole = gs_animal_sea_urchin_spine_sockets_gauss(r / 0.68);
-    float height = 0.033 * cone + 0.026 * head + 0.006 * collar + 0.007 * beads - 0.014 * pit - 0.010 * holes - 0.004 * suture;
+    float height = gs_animal_sea_urchin_spine_sockets_gsp_tubercleHeight * cone + 0.026 * head + 0.006 * collar + 0.007 * beads - 0.014 * pit - gs_animal_sea_urchin_spine_sockets_gsp_poreDepth * holes - 0.004 * suture;
     float cap = smoothstep(0.17, 0.32, lat);
     float apicalPores = gs_animal_sea_urchin_spine_sockets_gauss((lat - 0.132) / 0.022) * pow(0.5 + 0.5 * cos(5.0 * a), 13.0);
     float apicalRim = gs_animal_sea_urchin_spine_sockets_gauss((lat - 0.060) / 0.020);
@@ -137,16 +154,16 @@ float3 gs_animal_sea_urchin_spine_sockets_colorHit(float3 p, float3 n, float3 v,
 {
     if (id < 0.5)
     {
-        return gs_animal_sea_urchin_spine_sockets_softLight(float3(0.34, 0.325, 0.287) * (0.81 + 0.28 * gs_animal_sea_urchin_spine_sockets_grain(p.xy * 25.0)), n, v, l, 0.03, 20.0, sh);
+        return gs_animal_sea_urchin_spine_sockets_softLight(gs_animal_sea_urchin_spine_sockets_gsp_sandColor * (0.81 + 0.28 * gs_animal_sea_urchin_spine_sockets_grain(p.xy * 25.0)), n, v, l, 0.03, 20.0, sh);
     }
     float3 q = normalize(gs_animal_sea_urchin_spine_sockets_testSpace(p));
     float4 s = gs_animal_sea_urchin_spine_sockets_plates(q);
     float a = atan2(q.y, q.x);
     float grit = gs_animal_sea_urchin_spine_sockets_grain(q.xy * 88.0 + q.z * 14.0);
-    float3 cortex = lerp(float3(0.46, 0.335, 0.305), float3(0.74, 0.62, 0.51), 0.30 + 0.28 * cos(5.0 * a) + 0.37 * grit);
-    float3 calcite = lerp(float3(0.74, 0.633, 0.49), float3(0.95, 0.85, 0.66), grit);
+    float3 cortex = lerp(gs_animal_sea_urchin_spine_sockets_gsp_testShadeColor, gs_animal_sea_urchin_spine_sockets_gsp_testColor, 0.30 + 0.28 * cos(5.0 * a) + 0.37 * grit);
+    float3 calcite = lerp(float3(0.74, 0.633, 0.49), gs_animal_sea_urchin_spine_sockets_gsp_tubercleColor, grit);
     float3 color = lerp(cortex, calcite, gs_animal_sea_urchin_spine_sockets_sat(s.y * 0.96 + s.w * 0.73));
-    color *= 1.0 - 0.37 * gs_animal_sea_urchin_spine_sockets_sat(s.z);
+    color *= 1.0 - gs_animal_sea_urchin_spine_sockets_gsp_poreDarkness * gs_animal_sea_urchin_spine_sockets_sat(s.z);
     float lat = acos(clamp(q.z, -1.0, 1.0));
     color = lerp(float3(0.29, 0.212, 0.188), color, smoothstep(0.044, 0.062, lat));
     return gs_animal_sea_urchin_spine_sockets_softLight(color, n, v, l, 0.10, 27.0, sh);

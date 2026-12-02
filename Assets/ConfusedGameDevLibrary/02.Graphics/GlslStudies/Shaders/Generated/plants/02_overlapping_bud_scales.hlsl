@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/02_overlapping_bud_scales.glsl
-// Source SHA-1: 035857ebf71c98d294a856b71461f9f46b86a09e
+// Source SHA-1: 05986538fd51fd7e1a32fa445cbbac3ccc804880
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,21 @@ static float4 gs_plants_overlapping_bud_scales_gl_FragCoord;
 static float2 gs_plants_overlapping_bud_scales_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_overlapping_bud_scales_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_overlapping_bud_scales_gsp_scaleColor = float3(0.59, 0.254, 0.108);
+
+static float3 gs_plants_overlapping_bud_scales_gsp_scaleShadeColor = float3(0.235, 0.071, 0.037);
+
+static float3 gs_plants_overlapping_bud_scales_gsp_scaleEdgeColor = float3(0.57, 0.31, 0.158);
+
+static float gs_plants_overlapping_bud_scales_gsp_scaleEdgeStrength = 0.72;
+
+static float gs_plants_overlapping_bud_scales_gsp_outerScaleWidth = 1.26;
+
+static float3 gs_plants_overlapping_bud_scales_gsp_twigColor = float3(0.55, 0.45, 0.31);
+
+static float3 gs_plants_overlapping_bud_scales_gsp_backgroundColor = float3(0.68, 0.62, 0.5);
 
 static const float gs_plants_overlapping_bud_scales_PI = 3.14159265;
 
@@ -270,7 +285,7 @@ gs_plants_overlapping_bud_scales_Hit gs_plants_overlapping_bud_scales_intersectB
         }
         float az = float(i) * 2.40 + 0.32;
         float t = (p.y - base) / (tip - base);
-        float width = lerp(0.85, 1.26, rank);
+        float width = lerp(0.85, gs_plants_overlapping_bud_scales_gsp_outerScaleWidth, rank);
         float lo = floor(t * 13.0) / 13.0;
         float hi = min(1.0, lo + 1.0 / 13.0);
         for (int j = 0; j < 12; j++)
@@ -291,7 +306,7 @@ gs_plants_overlapping_bud_scales_Hit gs_plants_overlapping_bud_scales_intersectB
 float3 gs_plants_overlapping_bud_scales_renderBud(float2 uv)
 {
     float2 p = mul(uv, float2x2(0.984, -0.178, 0.178, 0.984));
-    precise float3 bg = gs_plants_overlapping_bud_scales_backdrop(uv, float3(0.14, 0.135, 0.15), float3(0.68, 0.62, 0.50), 5.0);
+    precise float3 bg = gs_plants_overlapping_bud_scales_backdrop(uv, float3(0.14, 0.135, 0.15), gs_plants_overlapping_bud_scales_gsp_backgroundColor, 5.0);
     gs_plants_overlapping_bud_scales_Hit h = gs_plants_overlapping_bud_scales_blank();
     gs_plants_overlapping_bud_scales_tube(h, p, float3(-0.103, -1.65, -0.025), float3(-0.008, -0.12, 0), 0.159, 0.132, 1.0, 0.0);
     gs_plants_overlapping_bud_scales_tube(h, p, float3(-0.027, -0.40, -0.06), float3(-0.18, -0.285, -0.12), 0.070, 0.031, 1.0, 0.5);
@@ -311,7 +326,7 @@ float3 gs_plants_overlapping_bud_scales_renderBud(float2 uv)
     if (h.id < 1.5)
     {
         float fibers = gs_plants_overlapping_bud_scales_fbm(float2(p.x * 74.0, p.y * 9.0));
-        float3 wood = lerp(float3(0.27, 0.211, 0.16), float3(0.55, 0.45, 0.31), fibers);
+        float3 wood = lerp(float3(0.27, 0.211, 0.16), gs_plants_overlapping_bud_scales_gsp_twigColor, fibers);
         float2 scar = (p - float2(-0.035, -0.39)) / float2(0.098, 0.077);
         float d = length(float2(scar.x * (1.0 - 0.27 * scar.y), scar.y + 0.22 * scar.x * scar.x)) - 1.0 + 0.053 * (gs_plants_overlapping_bud_scales_fbm(p * 66.0) - 0.5);
         float scarMask = (1.0 - smoothstep(-0.04, 0.04, d)) * step(0.0, h.z);
@@ -337,9 +352,9 @@ float3 gs_plants_overlapping_bud_scales_renderBud(float2 uv)
     float line_g = gs_plants_overlapping_bud_scales_fbm(float2(u * 24.0 + 0.8 * t, t * 3.0) + h.seed * 37.0);
     float striation = gs_plants_overlapping_bud_scales_fbm(float2(u * 64.0 + 1.25 * sin(4.0 * t + h.seed), t * 7.0) + h.seed * 91.0);
     float skinGrain = gs_plants_overlapping_bud_scales_fbm(p * 85.0);
-    float3 shell = lerp(float3(0.235, 0.071, 0.037), float3(0.59, 0.254, 0.108), 0.30 + 0.43 * t + 0.24 * line_g);
+    float3 shell = lerp(gs_plants_overlapping_bud_scales_gsp_scaleShadeColor, gs_plants_overlapping_bud_scales_gsp_scaleColor, 0.30 + 0.43 * t + 0.24 * line_g);
     shell *= 0.68 + 0.32 * smoothstep(0.0, 0.62, t);
-    shell = lerp(shell, float3(0.57, 0.31, 0.158), 0.72 * edge);
+    shell = lerp(shell, gs_plants_overlapping_bud_scales_gsp_scaleEdgeColor, gs_plants_overlapping_bud_scales_gsp_scaleEdgeStrength * edge);
     shell += 0.029 * sin(17.0 * u + 0.8 * t) * smoothstep(0.2, 0.7, t);
     shell += float3(0.058, 0.038, 0.025) * (striation - 0.5) + 0.030 * (skinGrain - 0.5);
     shell *= 1.0 - 0.20 * gs_plants_overlapping_bud_scales_gauss((abs(u) - 0.94) / 0.043);
@@ -352,7 +367,7 @@ float3 gs_plants_overlapping_bud_scales_renderBud(float2 uv)
         float base = lerp(0.30, -0.225, rank);
         float tip = lerp(0.844, 0.14, rank) + 0.035 * sin(i * 2.42);
         float az = i * 2.4 + 0.32;
-        float width = lerp(0.85, 1.26, rank);
+        float width = lerp(0.85, gs_plants_overlapping_bud_scales_gsp_outerScaleWidth, rank);
         float3 du = gs_plants_overlapping_bud_scales_bract(u + 0.002, t, az, base, tip, width, rank).pos - gs_plants_overlapping_bud_scales_bract(u - 0.002, t, az, base, tip, width, rank).pos;
         float3 dt = gs_plants_overlapping_bud_scales_bract(u, min(t + 0.002, 1.0), az, base, tip, width, rank).pos - gs_plants_overlapping_bud_scales_bract(u, max(0.0, t - 0.002), az, base, tip, width, rank).pos;
         n = normalize(cross(du, dt));

@@ -396,6 +396,16 @@ namespace ConfusedGameDev.GlslStudies.Editor
                 Debug.LogError("[GLSL Studies] Shader errors:\n" + string.Join("\n", errs));
         }
 
+        /// <summary>Batch entry: -executeMethod ConfusedGameDev.GlslStudies.Editor.GlslStudiesBatch.CheckShaderErrorsBatch. Exits 1 on any error.</summary>
+        public static void CheckShaderErrorsBatch()
+        {
+            AssetDatabase.Refresh();
+            var errs = CollectShaderMessages().ToList();
+            Debug.Log(errs.Count == 0 ? "[GLSL Studies] No shader errors." : "[GLSL Studies] Shader errors:\n" + string.Join("\n", errs));
+            if (Application.isBatchMode)
+                EditorApplication.Exit(errs.Count == 0 ? 0 : 1);
+        }
+
         static string Arg(string name)
         {
             var args = Environment.GetCommandLineArgs();

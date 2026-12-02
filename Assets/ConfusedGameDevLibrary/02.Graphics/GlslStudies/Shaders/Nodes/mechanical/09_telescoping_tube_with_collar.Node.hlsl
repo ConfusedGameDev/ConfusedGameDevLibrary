@@ -24,17 +24,32 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_barrelColor"><sg:DisplayName>Barrel Colour</sg:DisplayName><sg:Default>0.00854038, 0.0132286, 0.0171759</sg:Default></paramhints>
+/// <paramhints name = "p_barrelRoughness"><sg:DisplayName>Barrel Roughness</sg:DisplayName><sg:Range>0.02, 0.9</sg:Range><sg:Default>0.32</sg:Default></paramhints>
+/// <paramhints name = "c_alloyColor"><sg:DisplayName>Alloy Colour</sg:DisplayName><sg:Default>0.477, 0.522522, 0.538236</sg:Default></paramhints>
+/// <paramhints name = "c_slidingTubeColor"><sg:DisplayName>Sliding Tube Colour</sg:DisplayName><sg:Default>0.273838, 0.330344, 0.380056</sg:Default></paramhints>
+/// <paramhints name = "c_colletColor"><sg:DisplayName>Collet Colour</sg:DisplayName><sg:Default>0.538236, 0.109646, 0.0126878</sg:Default></paramhints>
+/// <paramhints name = "c_sealColor"><sg:DisplayName>Seal Colour</sg:DisplayName><sg:Default>0.00263158, 0.00294118, 0.00317428</sg:Default></paramhints>
+/// <paramhints name = "p_knurlDepth"><sg:DisplayName>Knurl Depth</sg:DisplayName><sg:Range>0, 0.04</sg:Range><sg:Default>0.019</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Mechanical_TelescopingTubeWithCollar(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_barrelColor, float p_barrelRoughness, float3 c_alloyColor, float3 c_slidingTubeColor, float3 c_colletColor, float3 c_sealColor, float p_knurlDepth, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_mechanical_telescoping_tube_with_collar_gsp_barrelColor = GlslStudies_LinearToSRGB(c_barrelColor);
+    gs_mechanical_telescoping_tube_with_collar_gsp_barrelRoughness = p_barrelRoughness;
+    gs_mechanical_telescoping_tube_with_collar_gsp_alloyColor = GlslStudies_LinearToSRGB(c_alloyColor);
+    gs_mechanical_telescoping_tube_with_collar_gsp_slidingTubeColor = GlslStudies_LinearToSRGB(c_slidingTubeColor);
+    gs_mechanical_telescoping_tube_with_collar_gsp_colletColor = GlslStudies_LinearToSRGB(c_colletColor);
+    gs_mechanical_telescoping_tube_with_collar_gsp_sealColor = GlslStudies_LinearToSRGB(c_sealColor);
+    gs_mechanical_telescoping_tube_with_collar_gsp_knurlDepth = p_knurlDepth;
     float4 c;
     gs_mechanical_telescoping_tube_with_collar_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

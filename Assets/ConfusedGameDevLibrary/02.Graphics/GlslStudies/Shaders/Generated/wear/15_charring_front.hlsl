@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/15_charring_front.glsl
-// Source SHA-1: eb8cf9e3bb3b792daf8d5b5feeed69bfb1f4666c
+// Source SHA-1: cd1d20ade6d1693237b40b60426d9d97a5596e52
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -22,6 +22,23 @@ static float2 gs_wear_charring_front_uResolution;   // upstream uniform 'uResolu
 static float gs_wear_charring_front_uTime;   // upstream uniform 'uTime'
 
 static float4 gs_wear_charring_front_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_charring_front_gsp_woodColor = float3(0.8, 0.559, 0.32);
+
+static float3 gs_wear_charring_front_gsp_woodShadeColor = float3(0.5, 0.267, 0.136);
+
+static float3 gs_wear_charring_front_gsp_charColor = float3(0.093, 0.087, 0.083);
+
+static float3 gs_wear_charring_front_gsp_ashColor = float3(0.32, 0.304, 0.273);
+
+static float3 gs_wear_charring_front_gsp_emberColor = float3(1.03, 0.257, 0.038);
+
+static float gs_wear_charring_front_gsp_charSpread = 0.19;
+
+static float gs_wear_charring_front_gsp_emberBandSharpness = 6.8;
+
+static float gs_wear_charring_front_gsp_grainDensity = 119.0;
 
 float gs_wear_charring_front_hash(float2 v)
 {
@@ -147,14 +164,14 @@ void gs_wear_charring_front_main()
     float side = gs_wear_charring_front_inside(q.y - edge) * gs_wear_charring_front_inside(base - q.y);
     float knot = length((q - float2(0.56, 0.035)) * float2(0.86, 2.8));
     float grainCoord = q.y + 0.061 * sin(q.x * 2.8 + q.y) + 0.098 * exp(-knot * 3.5) + 0.019 * (fibers - 0.5);
-    float annual = 119.0 * grainCoord + 0.91 * sin(34.0 * grainCoord) + 2.5 * exp(-knot * 2.9) * sin(knot * 15.0);
+    float annual = gs_wear_charring_front_gsp_grainDensity * grainCoord + 0.91 * sin(34.0 * grainCoord) + 2.5 * exp(-knot * 2.9) * sin(knot * 15.0);
     float grain = smoothstep(-0.40, 0.94, sin(annual));
-    float3 oak = lerp(float3(0.50, 0.267, 0.136), float3(0.80, 0.559, 0.32), 0.39 + 0.37 * fibers + 0.22 * grain);
+    float3 oak = lerp(gs_wear_charring_front_gsp_woodShadeColor, gs_wear_charring_front_gsp_woodColor, 0.39 + 0.37 * fibers + 0.22 * grain);
     float vessels = gs_wear_charring_front_fbm(q * float2(19.0, 225.0));
     oak *= 0.87 + 0.19 * vessels + 0.09 * grit;
     oak -= float3(0.12, 0.093, 0.060) * smoothstep(0.56, 0.79, vessels) * (0.32 + 0.68 * grain);
     oak *= 1.0 - 0.33 * gs_wear_charring_front_gauss((knot - 0.142) / 0.022) - 0.46 * gs_wear_charring_front_gauss(knot / 0.073);
-    float f = q.x + 0.31 * q.y + 0.15 * sin(5.1 * q.y) + 0.29 * (gs_wear_charring_front_fbm(q * 5.1) - 0.5) - 0.19 * (1.0 - exp(-0.20 * max(gs_wear_charring_front_uTime, 0.0)));
+    float f = q.x + 0.31 * q.y + 0.15 * sin(5.1 * q.y) + 0.29 * (gs_wear_charring_front_fbm(q * 5.1) - 0.5) - gs_wear_charring_front_gsp_charSpread * (1.0 - exp(-0.20 * max(gs_wear_charring_front_uTime, 0.0)));
     oak *= 0.48 + 0.52 * smoothstep(-0.02, 0.25, f);
     float3 cells = gs_wear_charring_front_charCells(q * float2(6.5, 12.0) + 0.54 * float2(fibers, gs_wear_charring_front_fbm(q * 9.0)));
     float gap = cells.x;
@@ -162,11 +179,11 @@ void gs_wear_charring_front_main()
     float edgeLift = smoothstep(0.012, 0.22, gap);
     float h = 0.021 * edgeLift + 0.010 * grit + 0.004 * grain;
     float ash = gs_wear_charring_front_fbm(q * 7.2);
-    float3 coal = lerp(float3(0.093, 0.087, 0.083), float3(0.32, 0.304, 0.273), smoothstep(0.32, 0.74, ash + 0.14 * (cells.z - 0.5)));
+    float3 coal = lerp(gs_wear_charring_front_gsp_charColor, gs_wear_charring_front_gsp_ashColor, smoothstep(0.32, 0.74, ash + 0.14 * (cells.z - 0.5)));
     coal *= 0.54 + 0.56 * gs_wear_charring_front_bump(h) + 0.14 * grain;
     coal *= 1.0 - 0.83 * crack;
-    float ember = exp(-abs(f + 0.10) * 6.8) * (0.24 + 0.76 * smoothstep(0.23, 0.73, ash));
-    coal += float3(1.03, 0.257, 0.038) * pow(crack, 0.89) * ember;
+    float ember = exp(-abs(f + 0.10) * gs_wear_charring_front_gsp_emberBandSharpness) * (0.24 + 0.76 * smoothstep(0.23, 0.73, ash));
+    coal += gs_wear_charring_front_gsp_emberColor * pow(crack, 0.89) * ember;
     coal += float3(0.64, 0.107, 0.011) * exp(-gap * 5.0) * ember * 0.33;
     float3 surface = lerp(oak, coal, gs_wear_charring_front_inside(f));
     surface += float3(0.61, 0.167, 0.034) * exp(-abs(f) * 104.0) * (0.20 + 0.80 * grit);

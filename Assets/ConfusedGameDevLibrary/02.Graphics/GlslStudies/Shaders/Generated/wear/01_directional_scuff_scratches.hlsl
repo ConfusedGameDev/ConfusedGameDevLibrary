@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/01_directional_scuff_scratches.glsl
-// Source SHA-1: 6ec533f7ab11e67005e5f98f5760cac2bcd72097
+// Source SHA-1: 6e18e89ba8089ce875e1afb7d2206937ac22a668
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-wear-lib-01-directional-scuff-scratches
@@ -19,6 +19,23 @@ static float4 gs_wear_directional_scuff_scratches_gl_FragCoord;
 static float2 gs_wear_directional_scuff_scratches_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_wear_directional_scuff_scratches_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_directional_scuff_scratches_gsp_steelColor = float3(0.31, 0.373, 0.415);
+
+static float3 gs_wear_directional_scuff_scratches_gsp_burrColor = float3(0.49, 0.48, 0.42);
+
+static float gs_wear_directional_scuff_scratches_gsp_grooveDarkening = 0.46;
+
+static float gs_wear_directional_scuff_scratches_gsp_scrapeBrightening = 0.065;
+
+static float gs_wear_directional_scuff_scratches_gsp_scratchWidth = 0.0038;
+
+static float gs_wear_directional_scuff_scratches_gsp_scratchLength = 1.32;
+
+static float gs_wear_directional_scuff_scratches_gsp_swipeWidth = 0.17;
+
+static float gs_wear_directional_scuff_scratches_gsp_scratchContinuity = 0.65;
 
 float gs_wear_directional_scuff_scratches_hash(float2 p)
 {
@@ -91,22 +108,22 @@ float3 gs_wear_directional_scuff_scratches_study(float2 p)
         {
             axis = 0.39;
         }
-        float band = gs_wear_directional_scuff_scratches_gauss((y - axis) / (k == 3.0 ? 0.078 : 0.17));
+        float band = gs_wear_directional_scuff_scratches_gauss((y - axis) / (k == 3.0 ? 0.078 : gs_wear_directional_scuff_scratches_gsp_swipeWidth));
         float row = floor((y - axis) * 70.0);
         for (int n = -1; n <= 1; n++)
         {
             float2 id = float2(row + float(n), k * 29.0);
             float seed = gs_wear_directional_scuff_scratches_hash(id + 3.0);
             float x0 = -0.68 + 1.08 * gs_wear_directional_scuff_scratches_hash(id + 13.0);
-            float end = x0 + 0.16 + 1.32 * seed;
+            float end = x0 + 0.16 + gs_wear_directional_scuff_scratches_gsp_scratchLength * seed;
             float extent = smoothstep(x0 - 0.14, x0 + 0.04, s.x) * (1.0 - smoothstep(end - 0.045, end + 0.085, s.x));
             float d = y - axis - (id.x + 0.86 * gs_wear_directional_scuff_scratches_hash(id + 9.0)) / 70.0;
             d += 0.002 * (gs_wear_directional_scuff_scratches_noise(float2(s.x * 15.0, id.x + 90.0 * k)) - 0.5);
-            float w = 0.0009 + 0.0038 * seed;
+            float w = 0.0009 + gs_wear_directional_scuff_scratches_gsp_scratchWidth * seed;
             float footprint = max(w, gs_wear_directional_scuff_scratches_pixel() * 0.57);
             float trench = gs_wear_directional_scuff_scratches_gauss(d / footprint) * w / footprint;
             float lipEdge = gs_wear_directional_scuff_scratches_gauss((d - w * 1.45) / footprint);
-            float interrupted = 0.65 + 0.35 * smoothstep(0.21, 0.68, gs_wear_directional_scuff_scratches_noise(float2(s.x * 9.0, id.x + 13.0 * k)));
+            float interrupted = gs_wear_directional_scuff_scratches_gsp_scratchContinuity + 0.35 * smoothstep(0.21, 0.68, gs_wear_directional_scuff_scratches_noise(float2(s.x * 9.0, id.x + 13.0 * k)));
             float trayFace = 1.0 - smoothstep(1.94, 2.07, formed);
             float contact = band * extent * (0.3 + 0.7 * seed) * interrupted * trayFace;
             relief += contact * w * (-1.2 * trench + 0.67 * lipEdge);
@@ -118,10 +135,10 @@ float3 gs_wear_directional_scuff_scratches_study(float2 p)
     float3 n_2 = gs_wear_directional_scuff_scratches_heightNormal(relief);
     n_2 = normalize(n_2 + float3(0.13 * p.x + 0.11 * p.y, 0.16 * p.y, 0.0));
     float beam = gs_wear_directional_scuff_scratches_gauss((q.x + 0.36 * q.y + 0.34) / 0.53);
-    float3 steel = float3(0.31, 0.373, 0.415) * (0.38 + 0.52 * gs_wear_directional_scuff_scratches_studio(n_2, 0.40) + 0.39 * beam);
+    float3 steel = gs_wear_directional_scuff_scratches_gsp_steelColor * (0.38 + 0.52 * gs_wear_directional_scuff_scratches_studio(n_2, 0.40) + 0.39 * beam);
     steel += 0.044 * (fiber - 0.5) + 0.014 * (gs_wear_directional_scuff_scratches_noise(p * 310.0) - 0.5);
-    steel *= 1.0 - 0.46 * groove;
-    steel += float3(0.49, 0.48, 0.42) * burr * (0.69 + 0.28 * beam) + 0.065 * bare;
+    steel *= 1.0 - gs_wear_directional_scuff_scratches_gsp_grooveDarkening * groove;
+    steel += gs_wear_directional_scuff_scratches_gsp_burrColor * burr * (0.69 + 0.28 * beam) + gs_wear_directional_scuff_scratches_gsp_scrapeBrightening * bare;
     return steel;
 }
 

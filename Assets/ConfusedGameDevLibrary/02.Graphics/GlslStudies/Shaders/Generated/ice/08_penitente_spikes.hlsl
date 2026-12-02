@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   ice/lib/08_penitente_spikes.glsl
-// Source SHA-1: fb96798cc19b2c22bba48bb743f42cedc59225c0
+// Source SHA-1: cdfbde8bddcd341156fd15b105b585278fc263fa
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_ice_penitente_spikes_gl_FragCoord;
 static float2 gs_ice_penitente_spikes_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_ice_penitente_spikes_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_ice_penitente_spikes_gsp_iceColor = float3(0.48, 0.61, 0.69);
+
+static float3 gs_ice_penitente_spikes_gsp_groundColor = float3(0.53, 0.54, 0.51);
+
+static float3 gs_ice_penitente_spikes_gsp_mountainColor = float3(0.62, 0.56, 0.49);
+
+static float gs_ice_penitente_spikes_gsp_spikeHeight = 1.68;
+
+static float gs_ice_penitente_spikes_gsp_spikeLean = 0.17;
+
+static float gs_ice_penitente_spikes_gsp_spireTaper = 0.75;
+
+static float gs_ice_penitente_spikes_gsp_fluteDepth = 0.068;
+
+static float gs_ice_penitente_spikes_gsp_channelContrast = 0.092;
 
 float gs_ice_penitente_spikes_hash(float2 p)
 {
@@ -112,8 +129,8 @@ float gs_ice_penitente_spikes_carved(float3 local, float2 axes, float height, fl
     float breadth = max(0.04, 1.0 - 0.90 * t);
     float twisted = q.x + 0.12 * sin(q.y * 6.8 + 3.1 * t + seed);
     float profile = sqrt(twisted * twisted + 0.74 * q.y * q.y);
-    float flute = 0.068 * sin(q.y * 12.0 + 3.1 * t + seed) + 0.037 * sin(15.0 * q.x - 2.9 * t);
-    return profile + pow(t, 0.75) - 1.0 + flute * breadth;
+    float flute = gs_ice_penitente_spikes_gsp_fluteDepth * sin(q.y * 12.0 + 3.1 * t + seed) + 0.037 * sin(15.0 * q.x - 2.9 * t);
+    return profile + pow(t, gs_ice_penitente_spikes_gsp_spireTaper) - 1.0 + flute * breadth;
 }
 
 void gs_ice_penitente_spikes_blade(inout gs_ice_penitente_spikes_Hit hit, float3 ro, float3 rd, float2 id)
@@ -125,10 +142,10 @@ void gs_ice_penitente_spikes_blade(inout gs_ice_penitente_spikes_Hit hit, float3
     float2x2 rotation = gs_ice_penitente_spikes_rotate2(spin);
     float3 org = float3(mul(ro.xy - center, rotation), ro.z);
     float3 ray = float3(mul(rd.xy, rotation), rd.z);
-    float height = 0.35 + 1.68 * seed + 0.35 * sin(id.x * 0.84 + id.y * 0.49);
+    float height = 0.35 + gs_ice_penitente_spikes_gsp_spikeHeight * seed + 0.35 * sin(id.x * 0.84 + id.y * 0.49);
     float wide = 0.23 + 0.25 * gs_ice_penitente_spikes_hash(id + 0.91);
     float longSide = 0.47 + 0.23 * gs_ice_penitente_spikes_hash(id + 4.2);
-    float2 lean = float2(0.17 + 0.34 * seed, -0.04 - 0.10 * seed);
+    float2 lean = float2(gs_ice_penitente_spikes_gsp_spikeLean + 0.34 * seed, -0.04 - 0.10 * seed);
     org.xy -= lean * org.z;
     ray.xy -= lean * ray.z;
     float nearT = 0.0001;
@@ -208,7 +225,7 @@ float3 gs_ice_penitente_spikes_horizon(float3 rd)
     float3 sky = lerp(float3(0.67, 0.78, 0.83), float3(0.16, 0.37, 0.59), smoothstep(0.04, 0.53, uv.y));
     float rock = gs_ice_penitente_spikes_fbm(float2(uv.x * 23.0 + uv.y * 9.0, uv.y * 44.0));
     float ravine = sin(33.0 * uv.x + 11.0 * uv.y + 3.6 * gs_ice_penitente_spikes_noise2(uv * 12.0));
-    float3 mountain = lerp(float3(0.37, 0.41, 0.45), float3(0.62, 0.56, 0.49), rock * 0.58 + 0.28 + 0.14 * ravine);
+    float3 mountain = lerp(float3(0.37, 0.41, 0.45), gs_ice_penitente_spikes_gsp_mountainColor, rock * 0.58 + 0.28 + 0.14 * ravine);
     mountain = lerp(mountain, float3(0.80, 0.83, 0.83), smoothstep(0.64, 0.80, rock + 0.1 * ravine + above * 0.66));
     return lerp(mountain, sky, smoothstep(-0.0015, 0.0015, above));
 }
@@ -251,12 +268,12 @@ void gs_ice_penitente_spikes_main()
     }
     float lit_g = blocker.seed < 0.0 ? 1.0 : 0.16;
     float cavity = 0.71 + 0.29 * smoothstep(0.0, 0.90, p.z);
-    float3 c = float3(0.48, 0.61, 0.69) * cavity + float3(0.49, 0.39, 0.27) * sun * lit_g;
+    float3 c = gs_ice_penitente_spikes_gsp_iceColor * cavity + float3(0.49, 0.39, 0.27) * sun * lit_g;
     if (h.seed < 0.0)
     {
-        c = lerp(c, float3(0.53, 0.54, 0.51), 0.36 * gs_ice_penitente_spikes_fbm(p.xy * 2.5));
+        c = lerp(c, gs_ice_penitente_spikes_gsp_groundColor, 0.36 * gs_ice_penitente_spikes_fbm(p.xy * 2.5));
     }
-    c += (0.092 * channels + 0.046 * grains - 0.066) * cavity;
+    c += (gs_ice_penitente_spikes_gsp_channelContrast * channels + 0.046 * grains - 0.066) * cavity;
     c = lerp(c, float3(0.72, 0.77, 0.78), smoothstep(8.0, 46.0, h.t) * 0.56);
     gs_ice_penitente_spikes_fragColor = float4(c, 1);
 }

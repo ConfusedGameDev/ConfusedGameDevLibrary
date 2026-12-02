@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   ice/lib/11_meltwater_channels_incised_into_ice.glsl
-// Source SHA-1: fcb42d98c55509f1f7f79073587f7124eb0db2ab
+// Source SHA-1: 6b3dda9613af249ca001a4585568ccd76dcf8bae
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_ice_meltwater_channels_incised_into_ice_gl_FragCoord;
 static float2 gs_ice_meltwater_channels_incised_into_ice_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_ice_meltwater_channels_incised_into_ice_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_ice_meltwater_channels_incised_into_ice_gsp_iceColor = float3(0.94, 0.97, 0.97);
+
+static float3 gs_ice_meltwater_channels_incised_into_ice_gsp_iceShadeColor = float3(0.51, 0.72, 0.8);
+
+static float3 gs_ice_meltwater_channels_incised_into_ice_gsp_wallColor = float3(0.25, 0.55, 0.65);
+
+static float3 gs_ice_meltwater_channels_incised_into_ice_gsp_shallowWaterColor = float3(0.28, 0.67, 0.66);
+
+static float3 gs_ice_meltwater_channels_incised_into_ice_gsp_deepWaterColor = float3(0.025, 0.36, 0.47);
+
+static float gs_ice_meltwater_channels_incised_into_ice_gsp_channelWidth = 0.249;
+
+static float gs_ice_meltwater_channels_incised_into_ice_gsp_meander = 0.29;
+
+static float gs_ice_meltwater_channels_incised_into_ice_gsp_crackStrength = 0.17;
 
 static const float gs_ice_meltwater_channels_incised_into_ice_PI = 3.14159265;
 
@@ -63,13 +80,13 @@ float2 gs_ice_meltwater_channels_incised_into_ice_viewport()
 
 float gs_ice_meltwater_channels_incised_into_ice_center(float y)
 {
-    return 0.29 * sin(2.8 * y + 0.46) + 0.11 * sin(5.4 * y - 0.35) - 0.12 * y;
+    return gs_ice_meltwater_channels_incised_into_ice_gsp_meander * sin(2.8 * y + 0.46) + 0.11 * sin(5.4 * y - 0.35) - 0.12 * y;
 }
 
 float gs_ice_meltwater_channels_incised_into_ice_channel(float2 p)
 {
     float x = p.x - gs_ice_meltwater_channels_incised_into_ice_center(p.y);
-    float width = 0.249 + 0.068 * sin(2.1 * p.y + 0.3) + 0.048 * gs_ice_meltwater_channels_incised_into_ice_gauss(2.0 * (p.y + 0.3));
+    float width = gs_ice_meltwater_channels_incised_into_ice_gsp_channelWidth + 0.068 * sin(2.1 * p.y + 0.3) + 0.048 * gs_ice_meltwater_channels_incised_into_ice_gauss(2.0 * (p.y + 0.3));
     float mainCut = abs(x) - width;
     float tributary = abs(p.y - 0.35 - 0.80 * x - 0.071 * sin(6.0 * x)) - 0.113;
     return min(mainCut, max(tributary, -x)) + 0.014 * (gs_ice_meltwater_channels_incised_into_ice_noise2(p * 16.0) - 0.5);
@@ -134,14 +151,14 @@ float3 gs_ice_meltwater_channels_incised_into_ice_shade(float2 screen)
     float chip = gs_ice_meltwater_channels_incised_into_ice_noise2(p * 136.0);
     float layers = gs_ice_meltwater_channels_incised_into_ice_fbm(q * float2(36.0, 4.0) + 0.53 * gs_ice_meltwater_channels_incised_into_ice_fbm(p * 8.0));
     float hairline = gs_ice_meltwater_channels_incised_into_ice_gauss((p.x + 0.54 + 0.16 * p.y + 0.071 * sin(5.0 * p.y) + 0.014 * gs_ice_meltwater_channels_incised_into_ice_noise2(p * 26.0)) / 0.006);
-    float3 ice = lerp(float3(0.51, 0.72, 0.80), float3(0.94, 0.97, 0.97), 0.58 * bubbles + 0.42 * layers);
-    ice *= 1.0 - 0.17 * hairline;
+    float3 ice = lerp(gs_ice_meltwater_channels_incised_into_ice_gsp_iceShadeColor, gs_ice_meltwater_channels_incised_into_ice_gsp_iceColor, 0.58 * bubbles + 0.42 * layers);
+    ice *= 1.0 - gs_ice_meltwater_channels_incised_into_ice_gsp_crackStrength * hairline;
     float wallGrain = gs_ice_meltwater_channels_incised_into_ice_fbm(float2(p.y * 19.0 + p.x * 9.0, h * 21.0));
     float inclusions = smoothstep(0.56, 0.71, gs_ice_meltwater_channels_incised_into_ice_fbm(float2(p.y * 130.0, h * 145.0)));
-    float3 wall = lerp(float3(0.25, 0.55, 0.65), float3(0.63, 0.83, 0.85), wallGrain) + 0.09 * seam + 0.09 * inclusions;
+    float3 wall = lerp(gs_ice_meltwater_channels_incised_into_ice_gsp_wallColor, float3(0.63, 0.83, 0.85), wallGrain) + 0.09 * seam + 0.09 * inclusions;
     float3 c = lerp(ice, wall, bank) * (0.78 + 0.32 * diffuse) + 0.019 * (chip - 0.5);
     float depth = waterLevel - gs_ice_meltwater_channels_incised_into_ice_solid(p + float2(0.018, 0.012));
-    float3 liquid = lerp(float3(0.28, 0.67, 0.66), float3(0.025, 0.36, 0.47), smoothstep(0.0, 0.22, depth));
+    float3 liquid = lerp(gs_ice_meltwater_channels_incised_into_ice_gsp_shallowWaterColor, gs_ice_meltwater_channels_incised_into_ice_gsp_deepWaterColor, smoothstep(0.0, 0.22, depth));
     float shoreShadow = exp(-abs(d + 0.064) * 7.0) * (0.5 + 0.5 * sin(p.y * 4.0));
     liquid *= 0.92 - 0.32 * shoreShadow;
     float sky = wave * 0.64 + 0.36 * gs_ice_meltwater_channels_incised_into_ice_noise2(flow * float2(8.0, 17.0));

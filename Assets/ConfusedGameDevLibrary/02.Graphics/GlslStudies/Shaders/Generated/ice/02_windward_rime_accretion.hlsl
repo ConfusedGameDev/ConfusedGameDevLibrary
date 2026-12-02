@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   ice/lib/02_windward_rime_accretion.glsl
-// Source SHA-1: 95be5a7709a3c9e9bb298d6ec06d1186125bed96
+// Source SHA-1: 74a836ea4cce5518a39b4385d0b36a3a0d91f10e
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_ice_windward_rime_accretion_gl_FragCoord;
 static float2 gs_ice_windward_rime_accretion_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_ice_windward_rime_accretion_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_ice_windward_rime_accretion_gsp_rimeColor = float3(0.96, 0.97, 0.91);
+
+static float3 gs_ice_windward_rime_accretion_gsp_rimeShadeColor = float3(0.3, 0.42, 0.45);
+
+static float3 gs_ice_windward_rime_accretion_gsp_barkColor = float3(0.48, 0.345, 0.23);
+
+static float3 gs_ice_windward_rime_accretion_gsp_barkShadeColor = float3(0.117, 0.087, 0.066);
+
+static float gs_ice_windward_rime_accretion_gsp_featherLength = 8.8;
+
+static float gs_ice_windward_rime_accretion_gsp_lobeWidth = 0.52;
+
+static float gs_ice_windward_rime_accretion_gsp_edgeRoughness = 0.46;
+
+static float3 gs_ice_windward_rime_accretion_gsp_fogColor = float3(0.53, 0.61, 0.63);
 
 float gs_ice_windward_rime_accretion_hash(float2 p)
 {
@@ -89,7 +106,7 @@ void gs_ice_windward_rime_accretion_branch(inout float3 color, float2 p, float2 
     float width = radius * lerp(1.0, 0.24, t);
     float barkD = distance(p, lerp(a, b, t)) - width;
     float barkN = 0.5 + 0.45 * clamp(st.y / width, -1.0, 1.0);
-    float3 bark = lerp(float3(0.117, 0.087, 0.066), float3(0.48, 0.345, 0.23), barkN * gs_ice_windward_rime_accretion_fbm(float2(st.x * 16.0, st.y * 101.0)));
+    float3 bark = lerp(gs_ice_windward_rime_accretion_gsp_barkShadeColor, gs_ice_windward_rime_accretion_gsp_barkColor, barkN * gs_ice_windward_rime_accretion_fbm(float2(st.x * 16.0, st.y * 101.0)));
     color = lerp(color, bark, gs_ice_windward_rime_accretion_edgeMask(barkD, softness));
     float2 wind = normalize(float2(-0.70, 0.72));
     float2 crosswind = float2(wind.y, -wind.x);
@@ -106,21 +123,21 @@ void gs_ice_windward_rime_accretion_branch(inout float3 color, float2 p, float2 
         }
         float2 base = a + axis * root;
         float strength = 0.36 + 0.75 * gs_ice_windward_rime_accretion_noise2(float2(root * 3.8, seed));
-        float growth = radius * (1.1 + 8.8 * s) * strength;
+        float growth = radius * (1.1 + gs_ice_windward_rime_accretion_gsp_featherLength * s) * strength;
         float2 off = p - base;
         float h = dot(off, wind) / growth;
         float k = clamp(h, 0.0, 1.0);
         float v = dot(off, crosswind) - radius * (s - 0.38) * k * k * 2.6;
         float grain = gs_ice_windward_rime_accretion_fbm(p * 65.0 + id);
-        float scale = radius * (0.52 + 0.69 * s) * (1.12 + 0.32 * sin(4.2 * k) - 0.61 * k);
+        float scale = radius * (gs_ice_windward_rime_accretion_gsp_lobeWidth + 0.69 * s) * (1.12 + 0.32 * sin(4.2 * k) - 0.61 * k);
         float cleft = exp(-pow(abs(v / scale - 0.16) * 4.0, 2.0));
         float cap = (h - 1.0) * growth + 0.90 * abs(v) - 0.43 * v + radius * cleft * (0.45 + 0.72 * s) * smoothstep(0.51, 0.82, s);
         float d = max(max(abs(v) - scale, cap), -h * growth - radius * 0.52);
-        d += radius * (0.46 * (grain - 0.48) + 0.19 * (gs_ice_windward_rime_accretion_noise2(p * 153.0) - 0.5));
+        d += radius * (gs_ice_windward_rime_accretion_gsp_edgeRoughness * (grain - 0.48) + 0.19 * (gs_ice_windward_rime_accretion_noise2(p * 153.0) - 0.5));
         float facet = clamp(v / max(0.001, scale), -1.0, 1.0);
         float folded = abs(frac(3.4 * facet + 1.6 * k + grain * 0.8) - 0.5);
         float light = clamp(0.41 - 0.42 * facet + 0.35 * k + 0.47 * (grain - 0.5) + 0.24 * folded, 0.0, 1.0);
-        float3 frost = lerp(float3(0.30, 0.42, 0.45), float3(0.96, 0.97, 0.91), light);
+        float3 frost = lerp(gs_ice_windward_rime_accretion_gsp_rimeShadeColor, gs_ice_windward_rime_accretion_gsp_rimeColor, light);
         frost *= 0.86 + 0.14 * smoothstep(-0.12, 0.23, h);
         color = lerp(color, frost, gs_ice_windward_rime_accretion_edgeMask(d, softness));
     }
@@ -130,7 +147,7 @@ void gs_ice_windward_rime_accretion_main()
 {
     float2 p = gs_ice_windward_rime_accretion_sceneCoord();
     float aa = fwidth(p.x) * 1.15;
-    float3 c = lerp(gs_ice_windward_rime_accretion_woods(p * 0.87 + float2(0.5, -0.52)), float3(0.53, 0.61, 0.63), 0.25);
+    float3 c = lerp(gs_ice_windward_rime_accretion_woods(p * 0.87 + float2(0.5, -0.52)), gs_ice_windward_rime_accretion_gsp_fogColor, 0.25);
     gs_ice_windward_rime_accretion_branch(c, p, float2(-1.44, -1.31), float2(0.14, 1.20), 0.032, 24.3, 0.009);
     gs_ice_windward_rime_accretion_branch(c, p, float2(-0.06, -0.15), float2(1.28, 0.48), 0.037, 13.4, aa);
     gs_ice_windward_rime_accretion_branch(c, p, float2(-0.43, -0.66), float2(-0.44, 0.47), 0.032, 8.2, aa);

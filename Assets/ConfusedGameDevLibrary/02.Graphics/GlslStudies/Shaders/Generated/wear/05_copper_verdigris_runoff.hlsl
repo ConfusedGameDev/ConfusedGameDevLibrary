@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/05_copper_verdigris_runoff.glsl
-// Source SHA-1: eceae5d6c174620d49656e714645d82ec6c60908
+// Source SHA-1: 5672b9d7eb7bfe8e8d77b29e38b22b53c5b6f0f3
 // </auto-generated>
 //
 // Credits: https://github.com/gokayfem/glsl-studies/blob/main/credit.md#shader-wear-lib-05-copper-verdigris-runoff
@@ -19,6 +19,19 @@ static float4 gs_wear_copper_verdigris_runoff_gl_FragCoord;
 static float2 gs_wear_copper_verdigris_runoff_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_wear_copper_verdigris_runoff_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_copper_verdigris_runoff_gsp_copperColor = float3(0.68, 0.355, 0.228);
+
+static float3 gs_wear_copper_verdigris_runoff_gsp_verdigrisColor = float3(0.09, 0.31, 0.25);
+
+static float3 gs_wear_copper_verdigris_runoff_gsp_verdigrisLightColor = float3(0.52, 0.73, 0.58);
+
+static float gs_wear_copper_verdigris_runoff_gsp_runoffSpread = 0.3;
+
+static float gs_wear_copper_verdigris_runoff_gsp_streakThreshold = 0.38;
+
+static float gs_wear_copper_verdigris_runoff_gsp_oxidationThreshold = 0.68;
 
 float gs_wear_copper_verdigris_runoff_hash(float2 p)
 {
@@ -87,9 +100,9 @@ float3 gs_wear_copper_verdigris_runoff_studio(float3 n, float rough)
 
 float3 gs_wear_copper_verdigris_runoff_copper(float3 n, float oxide, float grain)
 {
-    float3 metal = float3(0.68, 0.355, 0.228) * (0.32 + 0.62 * gs_wear_copper_verdigris_runoff_studio(n, 0.36));
+    float3 metal = gs_wear_copper_verdigris_runoff_gsp_copperColor * (0.32 + 0.62 * gs_wear_copper_verdigris_runoff_studio(n, 0.36));
     metal *= 0.85 + 0.20 * grain;
-    float3 crust = lerp(float3(0.09, 0.31, 0.25), float3(0.52, 0.73, 0.58), grain);
+    float3 crust = lerp(gs_wear_copper_verdigris_runoff_gsp_verdigrisColor, gs_wear_copper_verdigris_runoff_gsp_verdigrisLightColor, grain);
     return lerp(metal, crust, clamp(oxide, 0.0, 1.0));
 }
 
@@ -99,7 +112,7 @@ float3 gs_wear_copper_verdigris_runoff_study(float2 p)
     float weather = gs_wear_copper_verdigris_runoff_fbm(q * 5.0);
     float grains = gs_wear_copper_verdigris_runoff_fbm(q * 70.0);
     float run = 0.36 - q.y;
-    float fan = 0.16 + 0.30 * smoothstep(0.0, 1.35, run);
+    float fan = 0.16 + gs_wear_copper_verdigris_runoff_gsp_runoffSpread * smoothstep(0.0, 1.35, run);
     float wander = 0.072 * sin(3.0 * run) + 0.028 * sin(8.0 * run);
     float x = q.x + 0.32 - wander;
     float flow = gs_wear_copper_verdigris_runoff_fbm(float2((x + 0.02 * sin(8.0 * q.y)) * 16.0, q.y * 2.6));
@@ -108,13 +121,13 @@ float3 gs_wear_copper_verdigris_runoff_study(float2 p)
     float wet = shelf * (1.0 - smoothstep(fan * 0.49, fan * 1.39, abs(x) + 0.12 * (flow - 0.5)));
     float edgeFlow = gs_wear_copper_verdigris_runoff_gauss((abs(x + 0.024) - fan * 0.64) / (0.023 + 0.025 * smoothstep(0.0, 1.0, run)));
     float trace = wet * (0.16 + 0.48 * flow + 0.45 * trickle + 0.12 * weather + 0.22 * edgeFlow);
-    float streak = smoothstep(0.38, 0.83, trace + 0.19 * (grains - 0.5));
+    float streak = smoothstep(gs_wear_copper_verdigris_runoff_gsp_streakThreshold, 0.83, trace + 0.19 * (grains - 0.5));
     float margin = gs_wear_copper_verdigris_runoff_gauss((abs(x) - fan * 0.84) / 0.083) * shelf;
     float lap = q.x - 0.81 - 0.045 * q.y;
     float standing = 0.09 * gs_wear_copper_verdigris_runoff_gauss(lap / 0.050) + 0.025 * gs_wear_copper_verdigris_runoff_gauss((lap - 0.070) / 0.028);
     float dents = 0.0034 * gs_wear_copper_verdigris_runoff_fbm(q * 13.0) + 0.0003 * grains;
     float3 n = gs_wear_copper_verdigris_runoff_heightNormal(standing + dents + 0.005 * streak);
-    float general = smoothstep(0.68, 0.85, weather + 0.15 * grains + 0.21 * gs_wear_copper_verdigris_runoff_gauss(lap / 0.14));
+    float general = smoothstep(gs_wear_copper_verdigris_runoff_gsp_oxidationThreshold, 0.85, weather + 0.15 * grains + 0.21 * gs_wear_copper_verdigris_runoff_gauss(lap / 0.14));
     float3 col = gs_wear_copper_verdigris_runoff_copper(n, max(streak, general * 0.70), 0.51 * flow + 0.49 * grains);
     col *= 0.65 + 0.20 * weather + 0.17 * gs_wear_copper_verdigris_runoff_gauss((q.x + 0.2 * q.y + 0.5) / 0.74) + 0.15 * streak;
     col += float3(0.06, 0.14, 0.12) * streak * trickle;

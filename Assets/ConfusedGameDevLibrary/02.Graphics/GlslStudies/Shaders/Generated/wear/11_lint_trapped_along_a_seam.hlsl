@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   wear/lib/11_lint_trapped_along_a_seam.glsl
-// Source SHA-1: 93a2a9c5979b5cb9bef6d9a66de0c75f56bd1548
+// Source SHA-1: 27c4ccb5d45674936bf7682adaf82d83405212c1
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_wear_lint_trapped_along_a_seam_gl_FragCoord;
 static float2 gs_wear_lint_trapped_along_a_seam_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_wear_lint_trapped_along_a_seam_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_wear_lint_trapped_along_a_seam_gsp_clothColor = float3(0.228, 0.307, 0.329);
+
+static float3 gs_wear_lint_trapped_along_a_seam_gsp_clothWarpColor = float3(0.094, 0.197, 0.265);
+
+static float3 gs_wear_lint_trapped_along_a_seam_gsp_stitchColor = float3(0.79, 0.54, 0.264);
+
+static float3 gs_wear_lint_trapped_along_a_seam_gsp_lintColor = float3(0.86, 0.822, 0.7);
+
+static float3 gs_wear_lint_trapped_along_a_seam_gsp_lintShadeColor = float3(0.3, 0.383, 0.392);
+
+static float gs_wear_lint_trapped_along_a_seam_gsp_clumpSize = 0.067;
+
+static float gs_wear_lint_trapped_along_a_seam_gsp_fibreLength = 1.34;
+
+static float gs_wear_lint_trapped_along_a_seam_gsp_fibreCurl = 0.25;
 
 float gs_wear_lint_trapped_along_a_seam_hash(float2 v)
 {
@@ -122,7 +139,7 @@ float3 gs_wear_lint_trapped_along_a_seam_twill(float2 p, float shade)
     float twist = 0.5 + 0.5 * sin((loom.x * 0.78 + loom.y * 1.6) * 6.283);
     float filterWidth = length(fwidth(loom));
     twist = lerp(twist, 0.5, smoothstep(0.30, 1.0, filterWidth));
-    float3 c = lerp(float3(0.228, 0.307, 0.329), float3(0.094, 0.197, 0.265), warp);
+    float3 c = lerp(gs_wear_lint_trapped_along_a_seam_gsp_clothColor, gs_wear_lint_trapped_along_a_seam_gsp_clothWarpColor, warp);
     float slub = gs_wear_lint_trapped_along_a_seam_noise2(float2(id.x * 0.7, loom.y * 0.11));
     float3 cloth = c * (0.62 + 0.26 * raised + 0.17 * gs_wear_lint_trapped_along_a_seam_bump(h) + 0.15 * twist) * (0.89 + 0.20 * slub);
     float distant = smoothstep(0.36, 0.95, filterWidth);
@@ -147,12 +164,12 @@ void gs_wear_lint_trapped_along_a_seam_main()
     s.y -= 0.007 * arch;
     float stitch = gs_wear_lint_trapped_along_a_seam_seg(s, float2(-0.096, 0), float2(0.096, 0)) - 0.004 - 0.010 * arch;
     float ply = 0.5 + 0.5 * cos(320.0 * s.x + 146.0 * s.y);
-    col = lerp(col, float3(0.79, 0.54, 0.264) * (0.62 + 0.20 * ply + 0.17 * arch + 0.10 * clamp(s.y / 0.014, -1.0, 1.0)), gs_wear_lint_trapped_along_a_seam_inside(stitch));
+    col = lerp(col, gs_wear_lint_trapped_along_a_seam_gsp_stitchColor * (0.62 + 0.20 * ply + 0.17 * arch + 0.10 * clamp(s.y / 0.014, -1.0, 1.0)), gs_wear_lint_trapped_along_a_seam_inside(stitch));
     float cell = floor(q.x / 0.28);
     for (int k = -1; k <= 1; k++)
     {
         float id = cell + float(k);
-        float bulk = 0.035 + 0.067 * gs_wear_lint_trapped_along_a_seam_hash(float2(id, 6));
+        float bulk = 0.035 + gs_wear_lint_trapped_along_a_seam_gsp_clumpSize * gs_wear_lint_trapped_along_a_seam_hash(float2(id, 6));
         float2 anchor = float2((id + 0.23 + 0.51 * gs_wear_lint_trapped_along_a_seam_hash(float2(id, 8))) * 0.28, -0.020 + 0.028 * gs_wear_lint_trapped_along_a_seam_hash(float2(id, 5)));
         float2 d = q - anchor;
         float knot = length(d / float2(1.23, 0.67));
@@ -165,13 +182,13 @@ void gs_wear_lint_trapped_along_a_seam_main()
             float h = gs_wear_lint_trapped_along_a_seam_hash(seed + 1.7);
             float2 offset = (gs_wear_lint_trapped_along_a_seam_hash2(seed + 11.1) - 0.5) * bulk * float2(1.24, 0.78);
             float2 local = mul(d - offset, gs_wear_lint_trapped_along_a_seam_rot(6.283 * gs_wear_lint_trapped_along_a_seam_hash(seed + 4.3)));
-            float len = bulk * (0.42 + 1.34 * h);
+            float len = bulk * (0.42 + gs_wear_lint_trapped_along_a_seam_gsp_fibreLength * h);
             float u = clamp(local.x / len, -1.0, 1.0);
-            float curl = 0.25 * len * sin((u + 0.57) * 3.9 + 5.6 * h) + 0.16 * len * u * u;
+            float curl = gs_wear_lint_trapped_along_a_seam_gsp_fibreCurl * len * sin((u + 0.57) * 3.9 + 5.6 * h) + 0.16 * len * u * u;
             float dist = length(float2(max(abs(local.x) - len, 0.0), local.y - curl));
             float radius = (0.0015 + 0.0025 * h) * (1.0 - 0.46 * abs(u));
             float fibre = gs_wear_lint_trapped_along_a_seam_inside(dist - radius);
-            float3 lint = lerp(float3(0.30, 0.383, 0.392), float3(0.86, 0.822, 0.70), gs_wear_lint_trapped_along_a_seam_hash(seed + 3.6));
+            float3 lint = lerp(gs_wear_lint_trapped_along_a_seam_gsp_lintShadeColor, gs_wear_lint_trapped_along_a_seam_gsp_lintColor, gs_wear_lint_trapped_along_a_seam_hash(seed + 3.6));
             col = lerp(col, lint * (0.77 + 0.22 * h), fibre * 0.93);
         }
     }

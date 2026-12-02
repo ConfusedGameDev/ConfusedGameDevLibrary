@@ -24,17 +24,32 @@
 /// </paramhints>
 /// <paramhints name = "scale"><sg:DisplayName>Scale</sg:DisplayName><sg:Default>1</sg:Default></paramhints>
 /// <paramhints name = "resolution"><sg:DisplayName>Resolution (0 = auto)</sg:DisplayName><sg:Default>0</sg:Default></paramhints>
+/// <paramhints name = "c_denimColor"><sg:DisplayName>Denim Colour</sg:DisplayName><sg:Default>0.0300741, 0.0683849, 0.106539</sg:Default></paramhints>
+/// <paramhints name = "c_tapeColor"><sg:DisplayName>Tape Colour</sg:DisplayName><sg:Default>0.0592535, 0.0835351, 0.0835351</sg:Default></paramhints>
+/// <paramhints name = "c_stitchColor"><sg:DisplayName>Stitch Colour</sg:DisplayName><sg:Default>0.570482, 0.284647, 0.0835351</sg:Default></paramhints>
+/// <paramhints name = "c_metalColor"><sg:DisplayName>Metal Colour</sg:DisplayName><sg:Default>0.132868, 0.0772627, 0.0321777</sg:Default></paramhints>
+/// <paramhints name = "c_metalHighlightColor"><sg:DisplayName>Metal Highlight Colour</sg:DisplayName><sg:Default>0.284647, 0.214041, 0.112805</sg:Default></paramhints>
+/// <paramhints name = "c_backgroundColor"><sg:DisplayName>Background Colour</sg:DisplayName><sg:Default>0.0137826, 0.0108164, 0.00897061</sg:Default></paramhints>
+/// <paramhints name = "p_openingSpread"><sg:DisplayName>Opening Spread</sg:DisplayName><sg:Range>0, 1.2</sg:Range><sg:Default>0.55</sg:Default></paramhints>
 /// <paramhints name = "normalStrength"><sg:DisplayName>Normal Strength</sg:DisplayName><sg:Default>0.01</sg:Default></paramhints>
 /// <paramhints name = "color"><sg:DisplayName>Color</sg:DisplayName></paramhints>
 /// <paramhints name = "height"><sg:DisplayName>Height</sg:DisplayName></paramhints>
 /// <paramhints name = "normalTS"><sg:DisplayName>Normal (Tangent)</sg:DisplayName></paramhints>
 UNITY_EXPORT_REFLECTION
 void GlslStudies_Textiles_ZipperTeethAndSlider(
-    float2 uv, float scale, float resolution, float normalStrength,
+    float2 uv, float scale, float resolution, float3 c_denimColor, float3 c_tapeColor, float3 c_stitchColor, float3 c_metalColor, float3 c_metalHighlightColor, float3 c_backgroundColor, float p_openingSpread, float normalStrength,
     out float3 color, out float height, out float3 normalTS)
 {
     float res;
     float2 fragCoord = GlslStudies_PatternFragCoord(uv, scale, resolution, res);
+    // study parameters (Tools~/transpiler/params)
+    gs_textiles_zipper_teeth_and_slider_gsp_denimColor = GlslStudies_LinearToSRGB(c_denimColor);
+    gs_textiles_zipper_teeth_and_slider_gsp_tapeColor = GlslStudies_LinearToSRGB(c_tapeColor);
+    gs_textiles_zipper_teeth_and_slider_gsp_stitchColor = GlslStudies_LinearToSRGB(c_stitchColor);
+    gs_textiles_zipper_teeth_and_slider_gsp_metalColor = GlslStudies_LinearToSRGB(c_metalColor);
+    gs_textiles_zipper_teeth_and_slider_gsp_metalHighlightColor = GlslStudies_LinearToSRGB(c_metalHighlightColor);
+    gs_textiles_zipper_teeth_and_slider_gsp_backgroundColor = GlslStudies_LinearToSRGB(c_backgroundColor);
+    gs_textiles_zipper_teeth_and_slider_gsp_openingSpread = p_openingSpread;
     float4 c;
     gs_textiles_zipper_teeth_and_slider_mainImage(fragCoord, float2(res, res), 0.0, c);
     color = GlslStudies_SRGBToLinear(c.rgb);

@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   plants/lib/06_hanging_aerial_roots.glsl
-// Source SHA-1: d218f0a2a00764ff39b257b8d1d38dc5c63d8cdb
+// Source SHA-1: 02ecccb846c6072c1409246a518e17b1f42a7c76
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_plants_hanging_aerial_roots_gl_FragCoord;
 static float2 gs_plants_hanging_aerial_roots_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_plants_hanging_aerial_roots_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_plants_hanging_aerial_roots_gsp_rootColor = float3(0.61, 0.37, 0.198);
+
+static float3 gs_plants_hanging_aerial_roots_gsp_rootShadeColor = float3(0.26, 0.144, 0.09);
+
+static float3 gs_plants_hanging_aerial_roots_gsp_rootTipColor = float3(0.79, 0.58, 0.352);
+
+static float gs_plants_hanging_aerial_roots_gsp_rootLength = 0.9;
+
+static float3 gs_plants_hanging_aerial_roots_gsp_branchColor = float3(0.48, 0.397, 0.284);
+
+static float3 gs_plants_hanging_aerial_roots_gsp_mossColor = float3(0.36, 0.405, 0.215);
+
+static float gs_plants_hanging_aerial_roots_gsp_mossAmount = 0.83;
+
+static float3 gs_plants_hanging_aerial_roots_gsp_backgroundColor = float3(0.72, 0.735, 0.565);
 
 static const float gs_plants_hanging_aerial_roots_PI = 3.14159265;
 
@@ -252,7 +269,7 @@ gs_plants_hanging_aerial_roots_Hit gs_plants_hanging_aerial_roots_fig(float2 p)
             precise float offset = 0.82 * (gs_plants_hanging_aerial_roots_hash(float2(j, k) + 5.0) - 0.5);
             base.z += gs_plants_hanging_aerial_roots_diameter(bx) * offset;
             base.y -= gs_plants_hanging_aerial_roots_diameter(bx) * sqrt(1.0 - offset * offset) * 0.91;
-            float len = 0.24 + (0.43 + 0.90 * large) * (0.35 + 0.71 * seed);
+            float len = 0.24 + (0.43 + gs_plants_hanging_aerial_roots_gsp_rootLength * large) * (0.35 + 0.71 * seed);
             if (k == 0)
             {
                 len += 0.25;
@@ -315,7 +332,7 @@ float3 gs_plants_hanging_aerial_roots_foliage(float3 c, float2 p, float2 base, f
 
 float3 gs_plants_hanging_aerial_roots_banyan(float2 p)
 {
-    precise float3 bg = gs_plants_hanging_aerial_roots_backdrop(p, float3(0.165, 0.216, 0.165), float3(0.72, 0.735, 0.565), 7.0);
+    precise float3 bg = gs_plants_hanging_aerial_roots_backdrop(p, float3(0.165, 0.216, 0.165), gs_plants_hanging_aerial_roots_gsp_backgroundColor, 7.0);
     bg = gs_plants_hanging_aerial_roots_foliage(bg, p, float2(0.68, 0.84), 1.99, 0.59);
     bg = gs_plants_hanging_aerial_roots_foliage(bg, p, float2(0.82, 0.91), -1.32, 0.54);
     bg = gs_plants_hanging_aerial_roots_foliage(bg, p, float2(-0.89, 0.63), 2.48, 0.43);
@@ -331,8 +348,8 @@ float3 gs_plants_hanging_aerial_roots_banyan(float2 p)
     {
         precise float grain = gs_plants_hanging_aerial_roots_fbm(float2(p.x * 6.5, 19.0 * (p.y - gs_plants_hanging_aerial_roots_branch(p.x).y) + 0.31 * gs_plants_hanging_aerial_roots_noise2(p * 18.0)));
         float moss = gs_plants_hanging_aerial_roots_fbm(p * 18.0) + 0.38 * h.normal.y;
-        float3 wood = lerp(float3(0.249, 0.208, 0.163), float3(0.48, 0.397, 0.284), grain);
-        wood = lerp(wood, float3(0.36, 0.405, 0.215), 0.83 * smoothstep(0.57, 0.89, moss));
+        float3 wood = lerp(float3(0.249, 0.208, 0.163), gs_plants_hanging_aerial_roots_gsp_branchColor, grain);
+        wood = lerp(wood, gs_plants_hanging_aerial_roots_gsp_mossColor, gs_plants_hanging_aerial_roots_gsp_mossAmount * smoothstep(0.57, 0.89, moss));
         {
             precise float3 precise_ret_ = gs_plants_hanging_aerial_roots_lit(wood, h.normal, 0.045, 24.0);
             return precise_ret_;
@@ -340,8 +357,8 @@ float3 gs_plants_hanging_aerial_roots_banyan(float2 p)
     }
     float t = h.seed;
     float fibers = gs_plants_hanging_aerial_roots_fbm(float2(h.uv.y * 7.0, p.y * 27.0));
-    float3 root = lerp(float3(0.26, 0.144, 0.090), float3(0.61, 0.37, 0.198), fibers);
-    root = lerp(root, float3(0.79, 0.58, 0.352), smoothstep(0.77, 0.97, t) * 0.87);
+    float3 root = lerp(gs_plants_hanging_aerial_roots_gsp_rootShadeColor, gs_plants_hanging_aerial_roots_gsp_rootColor, fibers);
+    root = lerp(root, gs_plants_hanging_aerial_roots_gsp_rootTipColor, smoothstep(0.77, 0.97, t) * 0.87);
     float diffuse = 0.68 + 0.32 * smoothstep(0.0, 0.19, t);
     {
         precise float3 precise_ret_ = gs_plants_hanging_aerial_roots_lit(root, h.normal, 0.095, 24.0) * diffuse;

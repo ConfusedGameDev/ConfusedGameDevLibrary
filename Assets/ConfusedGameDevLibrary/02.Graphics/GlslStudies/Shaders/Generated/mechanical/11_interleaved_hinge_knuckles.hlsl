@@ -3,7 +3,7 @@
 // by Sync. Put hand-written code in Shaders/Nodes instead.
 // Upstream: gokayfem/glsl-studies @ 913ad1cca33ddd114e77fb6083ac20e2c9250603
 // Source:   mechanical/lib/11_interleaved_hinge_knuckles.glsl
-// Source SHA-1: 8fba588bfd2f38e56f48658d954ebb81733603e4
+// Source SHA-1: c4a3f6150852837ab36a0b7f4e947a2262022462
 // </auto-generated>
 //
 // Hash adapted from David Hoskins, Hash without Sine. See THIRD_PARTY_NOTICES.md.
@@ -20,6 +20,23 @@ static float4 gs_mechanical_interleaved_hinge_knuckles_gl_FragCoord;
 static float2 gs_mechanical_interleaved_hinge_knuckles_uResolution;   // upstream uniform 'uResolution'
 
 static float4 gs_mechanical_interleaved_hinge_knuckles_fragColor;   // upstream output 'fragColor'
+
+// GLSL Studies parameters (Tools~/transpiler/params)
+static float3 gs_mechanical_interleaved_hinge_knuckles_gsp_woodColor = float3(0.59, 0.337, 0.156);
+
+static float3 gs_mechanical_interleaved_hinge_knuckles_gsp_lateWoodColor = float3(0.24, 0.108, 0.052);
+
+static float gs_mechanical_interleaved_hinge_knuckles_gsp_ringDensity = 15.3;
+
+static float3 gs_mechanical_interleaved_hinge_knuckles_gsp_brassColor = float3(0.92, 0.73, 0.405);
+
+static float3 gs_mechanical_interleaved_hinge_knuckles_gsp_bronzeColor = float3(0.61, 0.54, 0.36);
+
+static float gs_mechanical_interleaved_hinge_knuckles_gsp_dirtAmount = 0.23;
+
+static float3 gs_mechanical_interleaved_hinge_knuckles_gsp_pinColor = float3(0.63, 0.655, 0.64);
+
+static float3 gs_mechanical_interleaved_hinge_knuckles_gsp_backgroundColor = float3(0.23, 0.267, 0.277);
 
 static const float gs_mechanical_interleaved_hinge_knuckles_PI = 3.14159265359;
 
@@ -121,7 +138,7 @@ gs_mechanical_interleaved_hinge_knuckles_Finish gs_mechanical_interleaved_hinge_
     float2 section = float2(g.y + sweep, g.z + 0.86 + 0.065 * sin(g.x * 0.85)) * float2(1.0, 0.85);
     float radius = length(section);
     float variation = gs_mechanical_interleaved_hinge_knuckles_grainNoise(float2(g.x * 0.48, radius * 2.6) + seed);
-    float cycle = radius * 15.3 + 0.59 * sin(radius * 9.0) + 0.67 * variation + 0.17 * gs_mechanical_interleaved_hinge_knuckles_noise(float2(radius * 32.0, g.x * 0.9));
+    float cycle = radius * gs_mechanical_interleaved_hinge_knuckles_gsp_ringDensity + 0.59 * sin(radius * 9.0) + 0.67 * variation + 0.17 * gs_mechanical_interleaved_hinge_knuckles_noise(float2(radius * 32.0, g.x * 0.9));
     float growth = frac(cycle);
     float late = smoothstep(0.58, 0.91, growth) * (1.0 - smoothstep(0.91, 1.0, growth));
     float resolve = 1.0 - smoothstep(0.018, 0.065, gs_mechanical_interleaved_hinge_knuckles_pixelSize);
@@ -207,16 +224,16 @@ gs_mechanical_interleaved_hinge_knuckles_Finish gs_mechanical_interleaved_hinge_
     if (id <= 2)
     {
         float3 q = gs_mechanical_interleaved_hinge_knuckles_leafPoint(p, id == 1 ? -1.0 : 1.0);
-        return gs_mechanical_interleaved_hinge_knuckles_wood(q.zyx, n.zyx, float3(0.59, 0.337, 0.156), float3(0.24, 0.108, 0.052), float(id));
+        return gs_mechanical_interleaved_hinge_knuckles_wood(q.zyx, n.zyx, gs_mechanical_interleaved_hinge_knuckles_gsp_woodColor, gs_mechanical_interleaved_hinge_knuckles_gsp_lateWoodColor, float(id));
     }
     float3 q = gs_mechanical_interleaved_hinge_knuckles_leafPoint(p, id == 3 ? -1.0 : 1.0);
     float lines = gs_mechanical_interleaved_hinge_knuckles_noise(float2(q.z * 6.0, (q.x + q.y * 0.45) * 235.0));
     float tarnish = 0.72 * gs_mechanical_interleaved_hinge_knuckles_grainNoise(p.xz * 5.3 + p.y * 0.3) + 0.28 * gs_mechanical_interleaved_hinge_knuckles_grainNoise(p.xz * 19.0);
-    float3 brass = lerp(float3(0.56, 0.36, 0.135), float3(0.92, 0.73, 0.405), 0.36 + 0.52 * tarnish);
+    float3 brass = lerp(float3(0.56, 0.36, 0.135), gs_mechanical_interleaved_hinge_knuckles_gsp_brassColor, 0.36 + 0.52 * tarnish);
     float dirt = smoothstep(0.57, 0.82, tarnish);
-    brass = lerp(brass, float3(0.27, 0.29, 0.18), dirt * 0.23);
-    float3 agedBronze = lerp(float3(0.34, 0.255, 0.155), float3(0.61, 0.54, 0.36), 0.30 + 0.55 * tarnish);
-    float3 c = id == 3 ? brass : id == 4 ? agedBronze : float3(0.63, 0.655, 0.64);
+    brass = lerp(brass, float3(0.27, 0.29, 0.18), dirt * gs_mechanical_interleaved_hinge_knuckles_gsp_dirtAmount);
+    float3 agedBronze = lerp(float3(0.34, 0.255, 0.155), gs_mechanical_interleaved_hinge_knuckles_gsp_bronzeColor, 0.30 + 0.55 * tarnish);
+    float3 c = id == 3 ? brass : id == 4 ? agedBronze : gs_mechanical_interleaved_hinge_knuckles_gsp_pinColor;
     return gs_mechanical_interleaved_hinge_knuckles_finish(c * (0.935 + 0.11 * lines), id == 6 ? 0.19 : 0.26 + 0.15 * tarnish, 0.93, 0.09 * lines);
 }
 
@@ -343,7 +360,7 @@ float3 gs_mechanical_interleaved_hinge_knuckles_renderSample(float2 screen)
     else
     {
         float grit = gs_mechanical_interleaved_hinge_knuckles_grainNoise(p.xz * 4.3);
-        float3 c = float3(0.23, 0.267, 0.277) * (0.80 + 0.024 * grit + 0.21 * exp(-0.095 * dot(p.xz + float2(0.9, -1.3), p.xz + float2(0.9, -1.3))));
+        float3 c = gs_mechanical_interleaved_hinge_knuckles_gsp_backgroundColor * (0.80 + 0.024 * grit + 0.21 * exp(-0.095 * dot(p.xz + float2(0.9, -1.3), p.xz + float2(0.9, -1.3))));
         f = gs_mechanical_interleaved_hinge_knuckles_finish(c, 0.91, 0.0, 0.0);
         ao = 1.0 - 0.16 * exp(-2.7 * max(0.0, gs_mechanical_interleaved_hinge_knuckles_model(p).d));
     }
